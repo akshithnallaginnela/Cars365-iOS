@@ -14,6 +14,8 @@ struct SellScreen: View {
     @State private var requestId: String?
     @State private var errorMessage: String?
     @State private var clientSubmissionId = UUID().uuidString
+    @State private var history: [RequestStatus] = []
+    @State private var historyError: String?
 
     private var validYear: Int? {
         guard let value = Int(year), value >= 1980,
@@ -108,6 +110,7 @@ struct SellScreen: View {
                                             city: city.trimmingCharacters(in: .whitespacesAndNewlines)),
                                             clientSubmissionId: clientSubmissionId)
                                         errorMessage = nil
+                                        await loadHistory()
                                     } catch { errorMessage = error.localizedDescription }
                                 }
                             } label: {
@@ -121,7 +124,16 @@ struct SellScreen: View {
                             .disabled(!canSubmit)
                         }
                     }
+                    if !history.isEmpty {
+                        Section("Your sell requests") {
+                            ForEach(history) { request in RequestStatusRow(request: request) }
+                        }
+                    }
+                    if let historyError {
+                        Section { Text(historyError).font(.footnote).foregroundStyle(.secondary) }
+                    }
                 }
+                .refreshable { await loadHistory() }
             }
         }
         .navigationTitle("Sell")
@@ -139,7 +151,10 @@ struct SellScreen: View {
             requestId = nil
             errorMessage = nil
             clientSubmissionId = UUID().uuidString
+            history = []
+            historyError = nil
         }
+        .task(id: auth.customer?.id) { await loadHistory() }
     }
 
     private func newRequest() {
@@ -149,5 +164,13 @@ struct SellScreen: View {
     private func fillFromAccount() {
         if ownerName.isEmpty { ownerName = auth.customer?.name ?? "" }
         if city.isEmpty { city = auth.customer?.city ?? "" }
+    }
+
+    private func loadHistory() async {
+        guard auth.session != nil else { return }
+        do {
+            history = try await auth.sellHistory()
+            historyError = nil
+        } catch { historyError = "Sell request history is unavailable. Pull to try again." }
     }
 }

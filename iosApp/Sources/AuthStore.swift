@@ -89,6 +89,29 @@ private struct SellReceipt: Decodable {
     let status: String?
     let message: String?
 }
+struct RequestStatus: Identifiable {
+    let id: String
+    let title: String
+    let status: String
+}
+private struct SellHistoryPayload: Decodable { let submissions: [SellHistoryEntry]? }
+private struct SellHistoryEntry: Decodable {
+    let id: String?
+    let carName: String?
+    let status: String?
+}
+private struct LoanHistoryPayload: Decodable { let loanRequests: [LoanHistoryEntry]? }
+private struct LoanHistoryEntry: Decodable {
+    let id: String?
+    let carName: String?
+    let status: String?
+}
+private struct EnquiriesPayload: Decodable { let enquiries: [EnquiryHistoryEntry]? }
+private struct EnquiryHistoryEntry: Decodable {
+    let id: String?
+    let message: String?
+    let status: String?
+}
 
 enum LoanConsent {
     static let version = "cars365-loan-callback-v6"
@@ -202,6 +225,33 @@ private struct AuthAPI {
         let submitted: SellReceipt = try await request("api/v1/sell-submissions/\(encodedId)/submit",
             method: "POST", body: JSONEncoder().encode(SellSubmitBody()), token: token)
         return submitted.requestId ?? submitted.id ?? id
+    }
+
+    func sellHistory(token: String) async throws -> [RequestStatus] {
+        let payload: SellHistoryPayload = try await request("api/v1/sell-submissions", token: token)
+        return (payload.submissions ?? []).compactMap { entry in
+            guard let id = entry.id else { return nil }
+            return RequestStatus(id: id, title: entry.carName ?? "Sell request",
+                status: entry.status ?? "Pending")
+        }
+    }
+
+    func loanHistory(token: String) async throws -> [RequestStatus] {
+        let payload: LoanHistoryPayload = try await request("api/v1/loan-requests", token: token)
+        return (payload.loanRequests ?? []).compactMap { entry in
+            guard let id = entry.id else { return nil }
+            return RequestStatus(id: id, title: entry.carName ?? "Loan callback",
+                status: entry.status ?? "Pending")
+        }
+    }
+
+    func enquiryHistory(token: String) async throws -> [RequestStatus] {
+        let payload: EnquiriesPayload = try await request("api/v1/enquiries", token: token)
+        return (payload.enquiries ?? []).compactMap { entry in
+            guard let id = entry.id else { return nil }
+            return RequestStatus(id: id, title: entry.message ?? "Car enquiry",
+                status: entry.status ?? "New")
+        }
     }
 
     func logout(refreshToken: String) async {
@@ -371,6 +421,18 @@ final class AuthStore: ObservableObject {
             try await api.submitSell(token: $0, form: form,
                 clientSubmissionId: clientSubmissionId)
         }
+    }
+
+    func sellHistory() async throws -> [RequestStatus] {
+        try await withSession { try await api.sellHistory(token: $0) }
+    }
+
+    func loanHistory() async throws -> [RequestStatus] {
+        try await withSession { try await api.loanHistory(token: $0) }
+    }
+
+    func enquiryHistory() async throws -> [RequestStatus] {
+        try await withSession { try await api.enquiryHistory(token: $0) }
     }
 
     func saveProfile(name: String, email: String, city: String) async -> Bool {

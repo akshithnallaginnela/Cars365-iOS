@@ -11,6 +11,8 @@ struct LoansScreen: View {
     @State private var requestId: String?
     @State private var errorMessage: String?
     @State private var idempotencyKey = UUID().uuidString
+    @State private var history: [RequestStatus] = []
+    @State private var historyError: String?
 
     private var validPhone: Bool {
         phone.count == 10 && phone.first.map { "6789".contains($0) } == true
@@ -66,6 +68,7 @@ struct LoansScreen: View {
                                     idempotencyKey = UUID().uuidString
                                 }
                         }
+                        .disabled(busy)
                         Section("Consent") {
                             Toggle(isOn: $agreed) {
                                 Text(LoanConsent.text)
@@ -75,6 +78,7 @@ struct LoansScreen: View {
                             Link("Read Privacy Policy", destination: URL(string: "https://cars365.co/privacy/")!)
                                 .font(.footnote.weight(.semibold))
                         }
+                        .disabled(busy)
                         if let errorMessage {
                             Section { Text(errorMessage).foregroundStyle(.red) }
                         }
@@ -87,6 +91,7 @@ struct LoansScreen: View {
                                         requestId = try await auth.requestLoan(name: normalizedName,
                                             phone: phone, idempotencyKey: idempotencyKey)
                                         errorMessage = nil
+                                        await loadHistory()
                                     } catch { errorMessage = error.localizedDescription }
                                 }
                             } label: {
@@ -100,7 +105,16 @@ struct LoansScreen: View {
                             .disabled(busy || normalizedName.count < 2 || !validPhone || !agreed)
                         }
                     }
+                    if !history.isEmpty {
+                        Section("Your loan requests") {
+                            ForEach(history) { request in RequestStatusRow(request: request) }
+                        }
+                    }
+                    if let historyError {
+                        Section { Text(historyError).font(.footnote).foregroundStyle(.secondary) }
+                    }
                 }
+                .refreshable { await loadHistory() }
             }
         }
         .navigationTitle("Loans")
@@ -115,7 +129,10 @@ struct LoansScreen: View {
             requestId = nil
             errorMessage = nil
             idempotencyKey = UUID().uuidString
+            history = []
+            historyError = nil
         }
+        .task(id: auth.customer?.id) { await loadHistory() }
     }
 
     private func fillFromAccount() {
@@ -128,5 +145,13 @@ struct LoansScreen: View {
         let digits = (raw ?? "").filter(\.isNumber)
         if digits.count == 12 && digits.hasPrefix("91") { return String(digits.suffix(10)) }
         return digits
+    }
+
+    private func loadHistory() async {
+        guard auth.session != nil else { return }
+        do {
+            history = try await auth.loanHistory()
+            historyError = nil
+        } catch { historyError = "Loan request history is unavailable. Pull to try again." }
     }
 }

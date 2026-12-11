@@ -28,6 +28,13 @@ struct ProfileScreen: View {
                         NavigationLink("Saved cars") {
                             SavedCarsScreen(auth: auth, inventory: inventory)
                         }
+                        NavigationLink("My enquiries") {
+                            MyEnquiriesScreen(auth: auth)
+                        }
+                    }
+                    Section("Legal") {
+                        Link("Privacy Policy", destination: URL(string: "https://cars365.co/privacy/")!)
+                        Link("Terms and Conditions", destination: URL(string: "https://cars365.co/terms/")!)
                     }
                     Section {
                         Button {
@@ -81,6 +88,11 @@ struct ProfileScreen: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(Cars365Style.green, in: RoundedRectangle(cornerRadius: 14))
+                    HStack(spacing: 20) {
+                        Link("Privacy", destination: URL(string: "https://cars365.co/privacy/")!)
+                        Link("Terms", destination: URL(string: "https://cars365.co/terms/")!)
+                    }
+                    .font(.footnote)
                 }
                 .padding(28)
             }

@@ -6,9 +6,9 @@ Separate iOS worktree for the CARS 365 customer app. The Android app and Worker 
 
 - Native SwiftUI tabs for Home, Buy Cars, Sell, Loans, and Profile.
 - Home, search/filter, paginated car inventory, car details/gallery, saved cars, and car enquiries use the Android app's v1 API contract.
-- Phone OTP sign-in, Keychain session storage, token refresh, profile edit, sign-out, and account deletion request are wired to the same backend.
+- Phone OTP sign-in, Keychain session storage, token refresh, profile edit, sign-out, and account deletion request are wired to the same backend. The Loans tab can submit a consented loan callback request. The Sell tab can submit the required owner and vehicle details.
 - Debug uses the existing staging Worker; Release uses `https://api.cars365.co/`. The URLs are defined in `iosApp/Sources/APIConfiguration.swift`.
-- Sell, Loans, Auctions, notifications, and localization still need iOS implementation. A real iPhone or simulator build has not yet been verified.
+- Sell media/draft recovery, loan status/withdrawal, Auctions, notifications, and localization still need iOS implementation. The simulator and unsigned device targets compile in macOS CI; real iPhone behavior has not yet been verified.
 
 The Apple-facing UI uses system tabs, navigation, and materials. iOS 26 uses Liquid Glass for the small glass panels; iOS 16–25 use system material. The shared Kotlin module remains as the KMP build and later common-code integration point.
 

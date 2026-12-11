@@ -39,11 +39,11 @@ struct Cars365App: App {
                 .tabItem { Label("Buy Cars", systemImage: "magnifyingglass") }
                 .tag(AppTab.buy)
 
-                NavigationStack { SellScreen() }
+                NavigationStack { SellScreen(auth: auth) }
                     .tabItem { Label("Sell", systemImage: "tag") }
                     .tag(AppTab.sell)
 
-                NavigationStack { LoansScreen() }
+                NavigationStack { LoansScreen(auth: auth) }
                     .tabItem { Label("Loans", systemImage: "banknote") }
                     .tag(AppTab.loans)
 

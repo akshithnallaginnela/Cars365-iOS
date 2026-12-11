@@ -55,6 +55,45 @@ private struct RefreshBody: Encodable { let refreshToken: String }
 private struct ProfilePatch: Encodable { let name: String; let email: String; let city: String }
 private struct EnquiryBody: Encodable { let idempotencyKey: String; let carId: String; let message: String }
 private struct EnquiryReceipt: Decodable { let enquiryId: String? }
+private struct LoanRequestBody: Encodable {
+    let idempotencyKey: String
+    let applicantName: String
+    let contactPhone: String
+    let purpose: String
+    let consentText: String
+    let consentVersion: String
+}
+private struct LoanReceipt: Decodable { let id: String? }
+struct SellForm {
+    let ownerName: String
+    let registrationNumber: String
+    let brand: String
+    let model: String
+    let year: Int
+    let city: String
+}
+private struct SellCreateBody: Encodable {
+    let clientSubmissionId: String
+    let ownerName: String
+    let rcNumber: String
+    let registrationNumber: String
+    let brand: String
+    let model: String
+    let year: Int
+    let city: String
+}
+private struct SellSubmitBody: Encodable { let source = "ios-sell" }
+private struct SellReceipt: Decodable {
+    let id: String?
+    let requestId: String?
+    let status: String?
+    let message: String?
+}
+
+enum LoanConsent {
+    static let version = "cars365-loan-callback-v6"
+    static let text = "I am 18 or older. I agree that CARS 365 (Markandeya Car Bazar) may share my name and mobile number with banks and NBFCs that finance vehicle purchases, only for this loan callback request, and that the bank or NBFC may call me on this number about vehicle-loan options. I have read the Privacy Policy and can withdraw this consent at any time."
+}
 
 private struct AuthAPI {
     private func request<Payload: Decodable>(
@@ -140,6 +179,29 @@ private struct AuthAPI {
         let _: EnquiryReceipt = try await request("api/v1/enquiries", method: "POST",
             body: JSONEncoder().encode(EnquiryBody(idempotencyKey: idempotencyKey,
                 carId: carId, message: message)), token: token)
+    }
+
+    func requestLoan(token: String, name: String, phone: String, idempotencyKey: String) async throws -> String {
+        let receipt: LoanReceipt = try await request("api/v1/loan-requests", method: "POST",
+            body: JSONEncoder().encode(LoanRequestBody(idempotencyKey: idempotencyKey,
+                applicantName: name, contactPhone: phone, purpose: "loan_eligibility",
+                consentText: LoanConsent.text, consentVersion: LoanConsent.version)), token: token)
+        guard let id = receipt.id, !id.isEmpty else { throw AuthError.invalidResponse }
+        return id
+    }
+
+    func submitSell(token: String, form: SellForm, clientSubmissionId: String) async throws -> String {
+        let created: SellReceipt = try await request("api/v1/sell-submissions", method: "POST",
+            body: JSONEncoder().encode(SellCreateBody(clientSubmissionId: clientSubmissionId,
+                ownerName: form.ownerName, rcNumber: form.registrationNumber,
+                registrationNumber: form.registrationNumber, brand: form.brand,
+                model: form.model, year: form.year, city: form.city)), token: token)
+        guard let id = created.id, !id.isEmpty else { throw AuthError.invalidResponse }
+        if created.status?.lowercased() != "draft" { return created.requestId ?? id }
+        let encodedId = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+        let submitted: SellReceipt = try await request("api/v1/sell-submissions/\(encodedId)/submit",
+            method: "POST", body: JSONEncoder().encode(SellSubmitBody()), token: token)
+        return submitted.requestId ?? submitted.id ?? id
     }
 
     func logout(refreshToken: String) async {
@@ -294,6 +356,20 @@ final class AuthStore: ObservableObject {
         try await withSession {
             try await api.createEnquiry(token: $0, carId: carId, message: message,
                 idempotencyKey: idempotencyKey)
+        }
+    }
+
+    func requestLoan(name: String, phone: String, idempotencyKey: String) async throws -> String {
+        try await withSession {
+            try await api.requestLoan(token: $0, name: name, phone: phone,
+                idempotencyKey: idempotencyKey)
+        }
+    }
+
+    func submitSell(form: SellForm, clientSubmissionId: String) async throws -> String {
+        try await withSession {
+            try await api.submitSell(token: $0, form: form,
+                clientSubmissionId: clientSubmissionId)
         }
     }
 

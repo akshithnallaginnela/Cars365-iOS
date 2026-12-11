@@ -489,29 +489,3 @@ private struct EmptyState: View {
         .padding(20)
     }
 }
-
-struct SellScreen: View {
-    var body: some View {
-        AvailabilityScreen(title: "Sell your car", symbol: "tag",
-            message: "Selling from iPhone is being prepared. You can browse available cars now.")
-    }
-}
-
-struct LoansScreen: View {
-    var body: some View {
-        AvailabilityScreen(title: "Car loans", symbol: "banknote",
-            message: "Loan requests from iPhone are being prepared. You can browse available cars now.")
-    }
-}
-
-private struct AvailabilityScreen: View {
-    let title: String
-    let symbol: String
-    let message: String
-
-    var body: some View {
-        EmptyState(title: title, symbol: symbol, message: message)
-            .navigationTitle(title)
-            .background(Cars365Style.canvas)
-    }
-}

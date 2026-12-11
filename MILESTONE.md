@@ -14,7 +14,7 @@ This checklist measures **20 customer feature groups** from the Android app. A g
 | 8 | Profile edit, sign-out and account deletion request | Complete |
 | 9 | Basic sell request submission | Complete |
 | 10 | Consented loan callback submission | Complete |
-| 11 | My enquiries and sell/loan request history | Awaiting macOS CI |
+| 11 | My enquiries and sell/loan request history | Complete |
 | 12 | Sell photos and video upload | Pending |
 | 13 | Sell draft recovery and edits | Pending |
 | 14 | Loan consent withdrawal | Pending |
@@ -25,4 +25,4 @@ This checklist measures **20 customer feature groups** from the Android app. A g
 | 19 | Telugu/Hindi localization | Pending |
 | 20 | About, FAQ and support content | Pending |
 
-**Verified scope: 10/20 = 50%.** Group 11 is implemented locally and moves to complete after macOS CI passes. Physical iPhone testing remains 0/20 because the device has not arrived and Apple Developer enrollment is pending.
+**Verified scope: 11/20 = 55%.** All 11 groups passed the macOS simulator build and unsigned iPhone compile in [CI run 48746601752](https://github.com/akshithnallaginnela/Cars365-iOS/actions/runs/48746601752). Physical iPhone testing remains 0/20 because the device has not arrived and Apple Developer enrollment is pending.

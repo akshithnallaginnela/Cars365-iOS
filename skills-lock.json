@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "ios-design": {
+      "computedHash": "bf6f8ac938352d92b8a1150f069c7c0a8ae4d9e18feccacc81862e2e7c72ebdb",
+      "source": "uizze.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://uizze.sh/",
+      "wellKnownDigest": "sha256:ae3d720aa60c1655c3dae48bc07c448527e367ab24ed829020ba0a5f6268b691"
+    },
+    "swiftui-animation": {
+      "commit": "8d90fd121a263355a4fb44fd082af1416a5c1c2a",
+      "computedHash": "87e71d0a0ab7217cfe900b7a16ec88e6c7e9a75a0f854af5df82b986cd6338a2",
+      "skillPath": "skills/swiftui-animation/SKILL.md",
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github"
+    },
+    "swiftui-liquid-glass": {
+      "commit": "8d90fd121a263355a4fb44fd082af1416a5c1c2a",
+      "computedHash": "02ecdca7af5eb899efa3b49edbbe20a4bc1e5c2280e3811bd49de5716c343c63",
+      "skillPath": "skills/swiftui-liquid-glass/SKILL.md",
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github"
+    },
+    "swiftui-navigation": {
+      "commit": "8d90fd121a263355a4fb44fd082af1416a5c1c2a",
+      "computedHash": "297d7929e2e431b339a76b99b8dd67e1fde2d95fd033ad54b6a9f2006be46fec",
+      "skillPath": "skills/swiftui-navigation/SKILL.md",
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github"
+    },
+    "swiftui-performance": {
+      "commit": "8d90fd121a263355a4fb44fd082af1416a5c1c2a",
+      "computedHash": "0b9e2918a251e5e6dbe3473d6c79f691c6935d3c1c6819348479813531a30dda",
+      "skillPath": "skills/swiftui-performance/SKILL.md",
+      "source": "dpearson2699/swift-ios-skills",
+      "sourceType": "github"
+    },
+    "ui-taste": {
+      "computedHash": "85da37a788dc4b5b63411e5681403d930b1077604a20497739fa05c8d21f01fc",
+      "source": "uizze.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://uizze.sh/",
+      "wellKnownDigest": "sha256:f26d607ceb3f3a6fa8c98f8dbcb2b1aeb0392de1953e826bb8893d9e49983bf9"
+    }
+  },
+  "version": 2
+}

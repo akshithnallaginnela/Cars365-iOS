@@ -1,0 +1,22 @@
+name: Cars365
+options:
+  bundleIdPrefix: co.cars365
+configs:
+  Debug: debug
+  Release: release
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Cars365:
+    type: application
+    platform: iOS
+    sources:
+      - path: iosApp/Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: CARS 365

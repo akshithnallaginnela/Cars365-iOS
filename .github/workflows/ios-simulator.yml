@@ -1,0 +1,31 @@
+name: iOS simulator build proof
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator-build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Build Kotlin iOS framework
+        run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 --no-daemon --console=plain
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+      - name: Build iOS simulator app
+        run: xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Compile iPhone device app
+        run: xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build

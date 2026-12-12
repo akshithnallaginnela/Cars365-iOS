@@ -315,6 +315,8 @@ final class AuthStore: ObservableObject {
     @Published var errorMessage: String?
     private let api = AuthAPI()
     private var refreshTask: Task<StoredSession, Error>?
+    private var sessionGeneration = UUID()
+    private var refreshGeneration = UUID()
 
     var customer: Customer? { session?.customer }
 
@@ -330,6 +332,7 @@ final class AuthStore: ObservableObject {
         let signedIn = try await api.verify(challengeId: challengeId, code: code)
         guard KeychainSession.save(signedIn) else { throw AuthError.secureStorage }
         session = signedIn
+        sessionGeneration = UUID()
         errorMessage = nil
         await loadFavorites()
     }
@@ -338,8 +341,10 @@ final class AuthStore: ObservableObject {
         if let refreshTask { return try await refreshTask.value }
         guard let refreshToken = session?.refreshToken else { throw AuthError.unauthorized }
         let task = Task { try await api.refresh(token: refreshToken) }
+        let generation = UUID()
+        refreshGeneration = generation
         refreshTask = task
-        defer { refreshTask = nil }
+        defer { if refreshGeneration == generation { refreshTask = nil } }
         let renewed = try await task.value
         guard session?.refreshToken == refreshToken else { throw AuthError.unauthorized }
         guard KeychainSession.save(renewed) else {
@@ -352,21 +357,21 @@ final class AuthStore: ObservableObject {
 
     private func withSession<Payload>(_ operation: (String) async throws -> Payload) async throws -> Payload {
         guard let token = session?.accessToken else { throw AuthError.unauthorized }
-        let owner = customer?.id
+        let generation = sessionGeneration
         do {
             let result = try await operation(token)
-            guard customer?.id == owner, session != nil else { throw AuthError.unauthorized }
+            guard sessionGeneration == generation, session != nil else { throw AuthError.unauthorized }
             return result
         }
         catch AuthError.unauthorized {
-            guard customer?.id == owner, session != nil else { throw AuthError.unauthorized }
+            guard sessionGeneration == generation, session != nil else { throw AuthError.unauthorized }
             do {
                 let renewed = try await renewedSession()
                 let result = try await operation(renewed.accessToken)
-                guard customer?.id == owner else { throw AuthError.unauthorized }
+                guard sessionGeneration == generation else { throw AuthError.unauthorized }
                 return result
             } catch AuthError.unauthorized {
-                if customer?.id == owner { signOut() }
+                if sessionGeneration == generation { signOut() }
                 throw AuthError.unauthorized
             }
         }
@@ -497,6 +502,8 @@ final class AuthStore: ObservableObject {
     }
 
     func signOut() {
+        sessionGeneration = UUID()
+        refreshGeneration = UUID()
         refreshTask?.cancel()
         refreshTask = nil
         KeychainSession.delete()

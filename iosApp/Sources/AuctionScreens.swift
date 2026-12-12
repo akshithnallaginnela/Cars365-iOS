@@ -257,4 +257,3 @@ private struct BookingReceiptView: View {
         return url
     }
 }
-

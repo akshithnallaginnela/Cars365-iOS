@@ -1,0 +1,80 @@
+diff --git a/backend/src/lib/fcm.ts b/backend/src/lib/fcm.ts
+index 44fc313..5a75680 100644
+--- a/backend/src/lib/fcm.ts
++++ b/backend/src/lib/fcm.ts
+@@ -28,9 +28,13 @@ export function createFcmSender(env: Env, fetchImpl: typeof fetch = fetch): Noti
+         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+         body: JSON.stringify({ message: {
+           token,
+-          // Data-only messages let the app enforce logout and local opt-out before display.
++          // Android handles data locally; APNs requires an alert for reliable iOS background delivery.
+           data: { eventId: event.id, customerId, type: event.kind, title: event.title, body: event.body, route: event.route, url: event.url ?? '' },
+           android: { priority: 'HIGH', ttl: event.kind === 'marketing' ? '14400s' : '86400s' },
++          apns: {
++            headers: { 'apns-push-type': 'alert', 'apns-priority': '10' },
++            payload: { aps: { alert: { title: event.title, body: event.body }, sound: 'default' } },
++          },
+         } }),
+         signal: AbortSignal.timeout(10_000),
+       });
+diff --git a/backend/test/v1-notifications.mjs b/backend/test/v1-notifications.mjs
+index b99b528..6aaee66 100644
+--- a/backend/test/v1-notifications.mjs
++++ b/backend/test/v1-notifications.mjs
+@@ -14,6 +14,7 @@ const { dispatchNotifications, nextMarketingTime } = await module('../src/jobs/n
+ const { createCustomerAccessToken } = await module('../src/lib/tokens.ts');
+ const { createSessionToken } = await module('../src/lib/password.ts');
+ const { createFcmSender } = await module('../src/lib/fcm.ts');
++const { createAuctionCheckout } = await module('../src/routes/v1/auctions.ts');
+ const { getGoogleAccessToken, getGoogleSheetsAccessToken, resetGoogleSheetsTokenCacheForTests } = await module('../src/lib/google-auth.ts');
+ const output = await build({ entryPoints: [fileURLToPath(new URL('../src/index.ts', import.meta.url))], bundle: true, write: false, format: 'esm', platform: 'browser', target: 'es2022', external: ['cloudflare:workers'] });
+ const origin = 'https://android.test';
+@@ -212,6 +213,10 @@ try {
+   assert.equal(message.data.eventId, event.id);
+   assert.equal(message.data.customerId, customer);
+   assert.equal(message.android.priority, 'HIGH');
++  assert.equal(message.apns.headers['apns-push-type'], 'alert');
++  assert.equal(message.apns.payload.aps.alert.title, event.title);
++  assert.equal(message.apns.payload.aps.alert.body, event.body);
++  assert.equal(message.notification, undefined, 'Android still displays its data-only message once');
+   assert.equal(message.android.ttl, '14400s');
+   providerStatus = 404; assert.equal(await fcm.send(deviceToken, event, customer), 'unregistered');
+   providerStatus = 429; assert.equal(await fcm.send(deviceToken, event, customer), 'retry');
+@@ -223,5 +228,37 @@ try {
+   assert.equal((await request('POST', '/api/admin/notifications', { ...sendNow, idempotencyKey: 'c4444444-4444-4444-8444-444444444444' }, null, true)).status, 503);
+   assert.equal((await request('PUT', '/api/v1/me/notifications', prefs, otherToken)).status, 503);
+   assert.deepEqual(await dispatchNotifications(env, { sender, now }), { processed: 0, sent: 0 });
++  const auctionCar = '44444444-4444-4444-8444-444444444444';
++  await db.prepare(`INSERT INTO cars(id,slug,name,brand,model,year,price,mileage,fuel_type,transmission,ownership,body_type,status)
++    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(auctionCar, 'auction-test-car', 'Auction Test Car', 'Test', 'Car', 2024, 600000, 10000, 'Petrol', 'Manual', '1st Owner', 'Sedan', 'published').run();
++  const endsAt = new Date(Date.now() + 120_000).toISOString();
++  const auctionCreated = await request('POST', '/api/admin/auctions', { carId: auctionCar, price: 575000, endsAt }, null, true);
++  assert.equal(auctionCreated.status, 201);
++  const auctionEvent = await db.prepare("SELECT url,expires_at FROM notification_events WHERE title='Auction now live'").first();
++  assert.equal(auctionEvent.url, `https://cars365.co/auctions/${auctionCreated.body.data.id}?ends=${Date.parse(endsAt)}`);
++  assert.equal(auctionEvent.expires_at, endsAt);
++  const scheduledCar = '55555555-5555-4555-8555-555555555555';
++  await db.prepare(`INSERT INTO cars(id,slug,name,brand,model,year,price,mileage,fuel_type,transmission,ownership,body_type,status)
++    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(scheduledCar, 'scheduled-test-car', 'Scheduled Test Car', 'Test', 'Car', 2025, 650000, 5000, 'Diesel', 'Automatic', '1st Owner', 'SUV', 'published').run();
++  const startsAt = new Date(Date.now() + 5 * 60_000).toISOString();
++  const scheduledEnd = new Date(Date.now() + 10 * 60_000).toISOString();
++  assert.equal((await request('POST', '/api/admin/auctions', { carId: scheduledCar, price: 625000, startsAt: scheduledEnd, endsAt: scheduledEnd }, null, true)).status, 400);
++  const scheduledCreated = await request('POST', '/api/admin/auctions', { carId: scheduledCar, price: 625000, startsAt, endsAt: scheduledEnd }, null, true);
++  assert.equal(scheduledCreated.status, 201);
++  assert.equal(scheduledCreated.body.data.status, 'scheduled');
++  const scheduled = (await request('GET', '/api/v1/auctions')).body.data.auctions.find(a => a.id === scheduledCreated.body.data.id);
++  assert.equal(scheduled.startsAt, startsAt);
++  assert.equal(scheduled.status, 'scheduled');
++  assert.equal((await request('GET', `/api/v1/auctions/${scheduledCreated.body.data.id}`)).body.data.status, 'scheduled');
++  const earlyCheckout = await createAuctionCheckout(new Request(`${origin}/api/v1/auctions/${scheduledCreated.body.data.id}/checkout`, {
++    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
++    body: JSON.stringify({ payerName: 'Test User' }),
++  }), { DB: db, CUSTOMER_TOKEN_SECRET: secret, ENVIRONMENT: 'staging', RAZORPAY_TEST_KEY_ID: 'rzp_test_local', RAZORPAY_TEST_KEY_SECRET: 'local' }, 'schedule-test', scheduledCreated.body.data.id);
++  assert.equal(earlyCheckout.status, 409, 'scheduled car cannot be booked before start');
++  const scheduledUrl = `%/${scheduledCreated.body.data.id}?%`;
++  const addedNotification = await db.prepare("SELECT send_at FROM notification_events WHERE title='New auction scheduled' AND url LIKE ?").bind(scheduledUrl).first();
++  const liveNotification = await db.prepare("SELECT send_at FROM notification_events WHERE title='Auction now live' AND url LIKE ?").bind(scheduledUrl).first();
++  assert.ok(Date.parse(addedNotification.send_at) < Date.parse(startsAt), 'the auction notification is queued when staff adds it');
++  assert.equal(liveNotification.send_at, startsAt, 'scheduled auction also gets a live-time notification');
+   console.log('PASS notifications: auth, ownership, atomic events, preferences, scheduling, retries, token cleanup, quiet hours and OAuth/FCM contracts');
+ } finally { await mf.dispose(); }

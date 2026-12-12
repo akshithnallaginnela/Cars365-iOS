@@ -36,4 +36,3 @@ foreach ($item in @(@('en','values'), @('hi','values-hi'), @('te','values-te')))
     [IO.File]::WriteAllText((Join-Path $folder 'AndroidCopy.json'), ($named | ConvertTo-Json -Depth 3), $encoding)
     Write-Output ($item[0] + ': ' + $pairs.Count + ' Android copy entries')
 }
-

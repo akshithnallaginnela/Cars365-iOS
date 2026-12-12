@@ -35,4 +35,3 @@ enum PaymentContractChecks {
         print("Payment contract checks passed: amount, GST, currency, key environment, date parsing and pending status.")
     }
 }
-

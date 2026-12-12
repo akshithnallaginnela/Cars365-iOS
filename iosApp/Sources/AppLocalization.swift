@@ -22,4 +22,3 @@ struct LanguageScreen: View {
         }.navigationTitle("Language")
     }
 }
-

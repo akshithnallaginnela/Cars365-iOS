@@ -170,4 +170,3 @@ private struct VehicleCamera: UIViewControllerRepresentable {
         }
     }
 }
-

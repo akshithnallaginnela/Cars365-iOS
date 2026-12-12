@@ -160,4 +160,3 @@ struct NativeAuctionCheckout: UIViewControllerRepresentable {
         }
     }
 }
-

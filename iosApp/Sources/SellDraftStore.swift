@@ -111,6 +111,10 @@ final class SellDraftStore: ObservableObject {
                 try? FileManager.default.removeItem(at: destination)
                 throw AuthError.server("Photos must be under 10 MB and engine videos under 20 MB.")
             }
+            guard self.directory == directory else {
+                try? FileManager.default.removeItem(at: destination)
+                return
+            }
             remove(angle: angle)
             draft.media.append(SellMediaDraft(angle: angle, fileName: destination.lastPathComponent,
                 mime: video ? "video/mp4" : "image/jpeg", size: size))

@@ -1,0 +1,49 @@
+name: iOS native parity build
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ios-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Developer/Xcode/DerivedData/SourcePackages
+            build/packages
+          key: ios-packages-${{ runner.os }}-${{ hashFiles('project.yml') }}
+      - name: Generate native project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate --spec project.yml
+      - name: Build simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO build | tee build-simulator.log
+      - name: Build release iPhone target
+        run: |
+          set -o pipefail
+          xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO build | tee build-iphone.log
+      - name: Launch simulator and capture
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for a in d["devices"].values() for x in a if "iPhone" in x["name"]))')
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" build/xcode/Build/Products/Debug-iphonesimulator/Cars365.app
+          xcrun simctl launch "$DEVICE" co.cars365.customer
+          sleep 5
+          xcrun simctl io "$DEVICE" screenshot build/launch.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-build-evidence
+          path: |
+            build-*.log
+            build/launch.png

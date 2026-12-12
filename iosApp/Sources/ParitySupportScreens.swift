@@ -60,11 +60,11 @@ enum AboutSupportPage: Equatable {
 struct AboutSupportScreen: View {
     let page: AboutSupportPage
 
-    private let faqs: [(String, String)] = [
-        ("How do I enquire about a car?", "Open a car listing and send an enquiry. CARS 365 will contact you using the details on your account."),
-        ("Can I request a vehicle loan?", "You can request a callback about loan options. This app does not approve a loan or check eligibility."),
-        ("What happens after I submit a sell request?", "The CARS 365 team reviews the vehicle details and contacts you about next steps."),
-        ("How do I get help with my account?", "Contact CARS 365 support by phone or email. Never share an OTP with anyone."),
+    private let faqGroups: [(String, [String])] = [
+        ("faq_buying", ["browse", "contact", "price", "warranty"]),
+        ("faq_selling", ["sell", "photos", "submission", "changes"]),
+        ("faq_loans", ["apply", "approval", "documents"]),
+        ("faq_account", ["otp", "saved", "enquiries", "upload", "location", "offline", "help"])
     ]
 
     var body: some View {
@@ -73,12 +73,14 @@ struct AboutSupportScreen: View {
                 aboutContent
             } else {
                 List {
-                    ForEach(faqs, id: \.0) { faq in
-                        DisclosureGroup(faq.0) {
-                            Text(faq.1)
-                            .font(.subheadline)
-                            .foregroundStyle(Cars365Style.secondary)
-                            .padding(.top, 6)
+                    ForEach(faqGroups, id: \.0) { group in
+                        Section(AndroidCopy.text(group.0)) {
+                            ForEach(group.1, id: \.self) { key in
+                                DisclosureGroup(AndroidCopy.text("faq_\(key)_q")) {
+                                    Text(AndroidCopy.text("faq_\(key)_a").replacingOccurrences(of: "Android Settings", with: "iPhone Settings"))
+                                        .font(.subheadline).foregroundStyle(Cars365Style.secondary).padding(.top, 6)
+                                }
+                            }
                         }
                     }
                 }
@@ -96,9 +98,22 @@ struct AboutSupportScreen: View {
                     .foregroundStyle(Cars365Style.green)
                 Text("A brand of Markandeya Car Bazar")
                     .font(.headline)
-                Text("Browse cars, contact our team, and request support for buying, selling, and vehicle-loan callbacks.")
+                Text(AndroidCopy.text("about_description"))
                     .foregroundStyle(Cars365Style.secondary)
             }
+            Section(AndroidCopy.text("about_founder_title")) {
+                Text(AndroidCopy.text("about_founder_name")).font(.headline)
+                Text(AndroidCopy.text("about_founder_role")).font(.subheadline)
+                Text(AndroidCopy.text("about_founder_bio"))
+                Text(AndroidCopy.text("about_founder_vision")).foregroundStyle(Cars365Style.green)
+            }
+            Section(AndroidCopy.text("about_offer_title")) {
+                ForEach(["cars", "loans", "docs", "support"], id: \.self) { key in
+                    Label(AndroidCopy.text("about_offer_\(key)"), systemImage: "checkmark.circle")
+                }
+            }
+            Section(AndroidCopy.text("our_mission")) { Text(AndroidCopy.text("mission_detail")) }
+            Section(AndroidCopy.text("our_vision")) { Text(AndroidCopy.text("vision_detail")) }
             Section("Visit us") {
                 Text("Near Kiran International School, Keshavnagar, Hanuman Nagar Colony, Boduppal, Hyderabad, Telangana 500092")
                     .font(.subheadline)

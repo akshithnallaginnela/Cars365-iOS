@@ -20,7 +20,7 @@ struct AuctionsScreen: View {
                 Text(errorMessage).foregroundStyle(.red)
                 Button("Try again") { Task { await load() } }
             }
-            ForEach(auctions.filter { (AppDate.parse($0.startsAt ?? "") ?? .distantPast) > Date() == upcoming }) { auction in
+            ForEach(auctions.filter { ((AppDate.parse($0.startsAt ?? "") ?? .distantPast) > Date()) == upcoming }) { auction in
                 NavigationLink {
                     AuctionDetailScreen(auctionId: auction.id, auth: auth, inventory: inventory)
                 } label: {

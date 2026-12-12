@@ -47,6 +47,7 @@ struct ProfileScreen: View {
                         }
                     }
                     Section("Legal") {
+                        NavigationLink("Language") { LanguageScreen() }
                         Link("Privacy Policy", destination: URL(string: "https://cars365.co/privacy/")!)
                         Link("Terms and Conditions", destination: URL(string: "https://cars365.co/terms/")!)
                     }
@@ -107,6 +108,9 @@ struct ProfileScreen: View {
                         Link("Terms", destination: URL(string: "https://cars365.co/terms/")!)
                     }
                     .font(.footnote)
+                    NavigationLink("Language") { LanguageScreen() }
+                    NavigationLink("About CARS 365") { AboutSupportScreen(page: .about) }
+                    NavigationLink("FAQ and support") { AboutSupportScreen(page: .faq) }
                 }
                 .padding(28)
             }

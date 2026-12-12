@@ -24,14 +24,10 @@ struct SellDraft: Codable {
     var variant = ""
     var year = ""
     var city = ""
-    var expectedPrice = ""
-    var ownershipCount = ""
     var fuelType = ""
     var transmission = ""
-    var bodyType = ""
     var kmDriven = ""
     var seating = ""
-    var inspectionSlot = ""
     var media: [SellMediaDraft] = []
 }
 
@@ -45,6 +41,7 @@ final class SellDraftStore: ObservableObject {
     private var accountId: String?
 
     func load(customer: Customer?) {
+        guard !busy else { return }
         guard accountId != customer?.id || directory == nil else { return }
         accountId = customer?.id
         draft = SellDraft()
@@ -156,16 +153,16 @@ final class SellDraftStore: ObservableObject {
                 "registrationNumber": draft.registrationNumber.uppercased(), "brand": draft.brand,
                 "model": draft.model, "year": Int(draft.year)!, "city": draft.city]
             for (key, value) in ["variant": draft.variant, "fuelType": draft.fuelType,
-                "transmission": draft.transmission, "bodyType": draft.bodyType, "inspectionSlot": draft.inspectionSlot] where !value.isEmpty {
+                "transmission": draft.transmission] where !value.isEmpty {
                 fields[key] = value
             }
-            for (key, value) in ["expectedPrice": draft.expectedPrice, "ownershipCount": draft.ownershipCount,
-                "kmDriven": draft.kmDriven, "seating": draft.seating] where !value.isEmpty {
+            for (key, value) in ["kmDriven": draft.kmDriven, "seating": draft.seating] where !value.isEmpty {
                 guard let number = Int(value), number >= 0 else { throw AuthError.server("Enter a valid number for \(key).") }
                 fields[key] = number
             }
             fields["clientSubmissionId"] = draft.clientSubmissionId
             let receipt: SellDraftReceipt = try await auth.apiRequest("api/v1/sell-submissions", method: "POST", body: MobileAPI.body(fields))
+            guard auth.customer?.id == accountId else { throw AuthError.unauthorized }
             draft.serverId = receipt.id
             save()
             if receipt.status != "draft" { return receipt.id }
@@ -181,6 +178,7 @@ final class SellDraftStore: ObservableObject {
                 let prepared: SellMediaReceipt = try await auth.apiRequest(path, method: "POST", body: MobileAPI.body([
                     "operation": "initiate", "attemptKey": item.attemptKey, "angle": item.angle,
                     "mime": item.mime, "sizeBytes": item.size]))
+                guard auth.customer?.id == accountId else { throw AuthError.unauthorized }
                 if prepared.status != "finalized" {
                     guard let capability = prepared.capability else { throw AuthError.invalidResponse }
                     draft.media[index].attemptStartedAt = Date()
@@ -191,6 +189,7 @@ final class SellDraftStore: ObservableObject {
                         contentType: item.mime, headers: ["X-Upload-Capability": capability])
                     let finalized: SellMediaReceipt = try await auth.apiRequest(path, method: "POST", body: MobileAPI.body([
                         "operation": "finalize", "attemptKey": item.attemptKey]))
+                    guard auth.customer?.id == accountId else { throw AuthError.unauthorized }
                     guard finalized.status == "finalized" else { throw AuthError.invalidResponse }
                 }
                 draft.media[index].uploaded = true

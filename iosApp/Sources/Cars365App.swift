@@ -19,6 +19,7 @@ struct Cars365App: App {
     @StateObject private var inventory = InventoryStore()
     @StateObject private var auth = AuthStore()
     @State private var tab: AppTab = .home
+    @AppStorage("app.language") private var language = "en"
 
     var body: some Scene {
         WindowGroup {
@@ -55,6 +56,8 @@ struct Cars365App: App {
                     .tag(AppTab.profile)
             }
             .tint(Cars365Style.green)
+            .environment(\.locale, Locale(identifier: language))
+            .id(language)
             .task { await auth.loadFavorites() }
             .task(id: auth.customer?.id) { await PushNotifications.shared.bind(auth: auth) }
             .onChange(of: scenePhase) { phase in

@@ -47,19 +47,15 @@ struct SellFlowScreen: View {
                     TextField("Variant (optional)", text: $store.draft.variant)
                     TextField("Year", text: $store.draft.year).keyboardType(.numberPad)
                     TextField("Kilometres driven (optional)", text: $store.draft.kmDriven).keyboardType(.numberPad)
-                    TextField("Expected price in rupees (optional)", text: $store.draft.expectedPrice).keyboardType(.numberPad)
-                    TextField("Number of owners (optional)", text: $store.draft.ownershipCount).keyboardType(.numberPad)
                     TextField("Seats (optional)", text: $store.draft.seating).keyboardType(.numberPad)
                     Picker("Fuel", selection: $store.draft.fuelType) {
                         Text("Choose (optional)").tag("")
-                        ForEach(["Petrol", "Diesel", "CNG", "Electric", "Hybrid", "LPG"], id: \.self) { Text($0).tag($0) }
+                        ForEach(["Petrol", "Diesel", "CNG", "Electric", "Hybrid"], id: \.self) { Text(LocalizedStringKey($0)).tag($0) }
                     }
                     Picker("Transmission", selection: $store.draft.transmission) {
                         Text("Choose (optional)").tag("")
-                        ForEach(["Manual", "Automatic", "AMT", "CVT", "DCT"], id: \.self) { Text($0).tag($0) }
+                        ForEach(["Manual", "Automatic"], id: \.self) { Text(LocalizedStringKey($0)).tag($0) }
                     }
-                    TextField("Body type (optional)", text: $store.draft.bodyType)
-                    TextField("Preferred inspection time (optional)", text: $store.draft.inspectionSlot)
                 }
                 Section("Photos and engine video (optional)") {
                     Picker("View", selection: $selectedAngle) {

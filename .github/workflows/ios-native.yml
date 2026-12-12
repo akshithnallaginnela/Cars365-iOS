@@ -38,16 +38,26 @@ jobs:
           set -o pipefail
           xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO build | tee build-iphone.log
       - name: Launch simulator and capture
+        timeout-minutes: 6
         run: |
           DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for a in d["devices"].values() for x in a if "iPhone" in x["name"]))')
           xcrun simctl boot "$DEVICE" || true
-          xcrun simctl bootstatus "$DEVICE" -b
+          open -a Simulator --args -CurrentDeviceUDID "$DEVICE"
+          python3 - "$DEVICE" <<'PY'
+          import subprocess, sys
+          try:
+              subprocess.run(["xcrun", "simctl", "bootstatus", sys.argv[1], "-b"], check=True, timeout=180)
+          except subprocess.TimeoutExpired:
+              print("Boot readiness wait timed out; checking whether the booted simulator can install the app.")
+              subprocess.run(["xcrun", "simctl", "list", "devices", "booted"], check=True)
+          PY
           xcrun simctl install "$DEVICE" build/xcode/Build/Products/Debug-iphonesimulator/Cars365.app
           xcrun simctl launch "$DEVICE" co.cars365.customer
           sleep 5
           xcrun simctl io "$DEVICE" screenshot build/launch.png
           echo "SIMULATOR_ID=$DEVICE" >> "$GITHUB_ENV"
       - name: Verify public native navigation
+        timeout-minutes: 10
         run: |
           set -o pipefail
           xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode -resultBundlePath build/navigation.xcresult CODE_SIGNING_ALLOWED=NO test | tee build-navigation.log

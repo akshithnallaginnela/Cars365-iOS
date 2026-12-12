@@ -96,8 +96,14 @@ final class PushNotifications: NSObject, ObservableObject {
         default: allowed = preferences.inventory
         }
         guard allowed else { return false }
-        if open, let destination = data["route"] as? String {
+        if open, let raw = data["url"] as? String, let url = URL(string: raw),
+            ["cars365.co", "www.cars365.co", "api.cars365.co"].contains(url.host ?? ""),
+            ["/auctions/", "/cars/", "/inventory/"].contains(where: { url.path.hasPrefix($0) }) {
+            route = url.path
+        } else if open, let destination = data["route"] as? String {
             if destination == "enquiries" || destination == "sell" || destination == "loans" { route = destination }
+            else if destination == "buy" { route = "buy" }
+            else if destination == "profile" { route = "enquiries" }
             else if let url = URL(string: destination), ["cars365.co", "api.cars365.co"].contains(url.host ?? "") {
                 route = url.path
             } else if destination.hasPrefix("/") && !destination.hasPrefix("//") { route = destination }

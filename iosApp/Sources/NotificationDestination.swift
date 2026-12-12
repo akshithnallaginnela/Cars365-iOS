@@ -15,6 +15,9 @@ struct NotificationDestination: View {
                     if let car { CarDetailScreen(car: car, inventory: inventory, auth: auth) }
                     else if let message { Text(message).padding() }
                     else { ProgressView("Loading vehicle…") }
+                } else if route == "buy" {
+                    BuyCarsScreen(inventory: inventory)
+                        .navigationDestination(for: Car.self) { CarDetailScreen(car: $0, inventory: inventory, auth: auth) }
                 } else if route.contains("sell") { SellFlowScreen(auth: auth) }
                 else if route.contains("loan") { LoansScreen(auth: auth) }
                 else { MyEnquiriesScreen(auth: auth) }

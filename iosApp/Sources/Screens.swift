@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import AVKit
 
 private struct GlassPanel: ViewModifier {
     @ViewBuilder
@@ -74,6 +75,7 @@ struct HomeScreen: View {
                         ErrorNotice(message: error, retry: { Task { await inventory.refresh() } })
                     }
                 }
+                HomeDealerContent()
             }
             .padding(18)
         }
@@ -109,6 +111,10 @@ struct BuyCarsScreen: View {
     @State private var searchText = ""
     @State private var priceBand: PriceBand = .all
     @State private var selectedBrand: String?
+    @State private var fuel = ""
+    @State private var transmission = ""
+    @State private var bodyType = ""
+    @State private var order = "Newest"
 
     private var brands: [String] {
         Array(Set(inventory.cars.compactMap(\.brand).filter { !$0.isEmpty })).sorted()
@@ -118,9 +124,20 @@ struct BuyCarsScreen: View {
         inventory.cars.filter { car in
             priceBand.contains(car.price)
                 && (selectedBrand == nil || car.brand == selectedBrand)
+                && (fuel.isEmpty || car.fuelType == fuel)
+                && (transmission.isEmpty || car.transmission == transmission)
+                && (bodyType.isEmpty || car.bodyType == bodyType)
                 && (searchText.isEmpty || car.name.localizedCaseInsensitiveContains(searchText)
                     || (car.brand?.localizedCaseInsensitiveContains(searchText) ?? false)
                     || (car.model?.localizedCaseInsensitiveContains(searchText) ?? false))
+        }.sorted { left, right in
+            switch order {
+            case "Price: low to high": return left.price < right.price
+            case "Price: high to low": return left.price > right.price
+            case "Year: newest first": return (left.year ?? 0) > (right.year ?? 0)
+            case "Kilometres: low to high": return (left.mileage ?? Int.max) < (right.mileage ?? Int.max)
+            default: return false
+            }
         }
     }
 
@@ -156,6 +173,24 @@ struct BuyCarsScreen: View {
                             .glassPanel()
                     }
                 }
+                Menu("Filters and sort") {
+                    Picker("Fuel", selection: $fuel) {
+                        Text("All fuels").tag("")
+                        ForEach(["Petrol", "Diesel", "CNG", "Electric", "Hybrid"], id: \.self) { Text(LocalizedStringKey($0)).tag($0) }
+                    }
+                    Picker("Transmission", selection: $transmission) {
+                        Text("All transmissions").tag("")
+                        ForEach(["Manual", "Automatic"], id: \.self) { Text(LocalizedStringKey($0)).tag($0) }
+                    }
+                    Picker("Body", selection: $bodyType) {
+                        Text("All body types").tag("")
+                        ForEach(Array(Set(inventory.cars.compactMap(\.bodyType))).sorted(), id: \.self) { Text($0).tag($0) }
+                    }
+                    Picker("Sort", selection: $order) {
+                        ForEach(["Newest", "Price: low to high", "Price: high to low", "Year: newest first", "Kilometres: low to high"], id: \.self) { Text(LocalizedStringKey($0)).tag($0) }
+                    }
+                    Button("Reset filters") { fuel = ""; transmission = ""; bodyType = ""; selectedBrand = nil; priceBand = .all }
+                }
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(visibleCars.count) cars")
                         .font(.title2.bold())
@@ -184,6 +219,10 @@ struct BuyCarsScreen: View {
                 }
             }
             .padding(18)
+            if inventory.hasMore {
+                Button("Load more cars") { Task { await inventory.loadNextPage() } }
+                    .disabled(inventory.isLoadingMore).padding(.bottom, 20)
+            }
         }
         .background(Cars365Style.canvas)
         .navigationTitle("Buy Cars")
@@ -260,6 +299,7 @@ struct CarDetailScreen: View {
     @State private var showingSignIn = false
     @State private var showingEnquiry = false
     @State private var pendingAction: AccountAction?
+    @State private var videoPlayer: AVPlayer?
 
     private var shownCar: Car { detail ?? car }
 
@@ -302,6 +342,19 @@ struct CarDetailScreen: View {
                     DetailLine(label: "Transmission", value: shownCar.transmission)
                     DetailLine(label: "Ownership", value: shownCar.ownership)
                     DetailLine(label: "Body", value: shownCar.bodyType)
+                    ForEach(shownCar.extraDetails.keys.sorted(), id: \.self) { key in
+                        DetailLine(label: key, value: shownCar.extraDetails[key])
+                    }
+                    if shownCar.engineWarranty { Label("Engine warranty available", systemImage: "checkmark.shield") }
+                    if shownCar.loanAvailable { Label("Loan options available", systemImage: "banknote") }
+                    if let videoPlayer {
+                        VideoPlayer(player: videoPlayer).frame(height: 220)
+                    }
+                    HStack {
+                        Link("Call", destination: URL(string: "tel:+919912445588")!)
+                        Link("WhatsApp", destination: URL(string: "https://wa.me/919912445588")!)
+                        ShareLink(item: URL(string: "https://cars365.co/inventory/\(shownCar.slug ?? shownCar.id)/")!)
+                    }
                     if let description = shownCar.description, !description.isEmpty {
                         Divider()
                         Text("About this car").font(.title3.bold())
@@ -334,6 +387,8 @@ struct CarDetailScreen: View {
             }
         }
         .navigationTitle("Car details")
+        .onChange(of: detail?.engineVideoURL) { value in videoPlayer = value.map(AVPlayer.init(url:)) }
+        .onDisappear { videoPlayer?.pause() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

@@ -22,10 +22,14 @@ foreach ($item in @(@('en','values'), @('hi','values-hi'), @('te','values-te')))
         $named[$key] = $value
         if (!$english[$key].Contains('%')) { $pairs[$english[$key]] = $value }
     }
+    $overlay = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'ios-copy.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($entry in $overlay.PSObject.Properties) {
+        $pairs[$entry.Name] = if ($item[0] -eq 'en') { $entry.Name } else { $entry.Value.($item[0]) }
+    }
     $folder = Join-Path $root ('iosApp/Resources/' + $item[0] + '.lproj')
     [void](New-Item -ItemType Directory -Path $folder -Force)
     $lines = foreach ($key in ($pairs.Keys | Sort-Object)) {
-        ($key | ConvertTo-Json -Compress) + ' = ' + ($pairs[$key] | ConvertTo-Json -Compress) + ';'
+        [regex]::Replace((($key | ConvertTo-Json -Compress) + ' = ' + ($pairs[$key] | ConvertTo-Json -Compress) + ';'), '\\u([0-9a-fA-F]{4})', '\U$1')
     }
     $encoding = New-Object System.Text.UTF8Encoding($false)
     [IO.File]::WriteAllText((Join-Path $folder 'Localizable.strings'), (($lines -join "`n") + "`n"), $encoding)

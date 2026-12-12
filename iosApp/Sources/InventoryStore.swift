@@ -29,6 +29,31 @@ fileprivate struct CarDTO: Decodable {
     let status: String?
     let featured: Bool?
     let images: [CarImage]?
+    let engineVideoUrl: String?
+    let engineWarranty: Bool?
+    let loanAvailable: Bool?
+    let registrationYear: Int?
+    let registrationValidityDate: String?
+    let fitnessReport: String?
+    let bodyPaintCondition: String?
+    let tyreCondition: String?
+    let seatsCabinCondition: String?
+    let acElectricalCondition: String?
+    let engineCondition: String?
+    let transmissionCondition: String?
+    let damageLocation: String?
+    let damageSeverity: String?
+    let repairStatus: String?
+    let color: String?
+    let engine: String?
+    let power: String?
+    let torque: String?
+    let seating: Int?
+    let bootSpace: String?
+    let fuelTank: String?
+    let groundClearance: String?
+    let insuranceAvailable: Bool?
+    let insuranceType: String?
 }
 
 struct Car: Identifiable, Hashable {
@@ -49,6 +74,10 @@ struct Car: Identifiable, Hashable {
     let status: String
     let featured: Bool
     let images: [CarImage]
+    let engineVideoURL: URL?
+    let engineWarranty: Bool
+    let loanAvailable: Bool
+    let extraDetails: [String: String]
 
     fileprivate init?(_ dto: CarDTO) {
         guard let id = dto.id, !id.isEmpty,
@@ -72,6 +101,22 @@ struct Car: Identifiable, Hashable {
         self.status = status
         featured = dto.featured ?? false
         images = dto.images ?? []
+        engineVideoURL = dto.engineVideoUrl.flatMap(URL.init(string:))
+        engineWarranty = dto.engineWarranty ?? false
+        loanAvailable = dto.loanAvailable ?? false
+        extraDetails = [
+            "Registration year": dto.registrationYear.map(String.init),
+            "Registration valid until": dto.registrationValidityDate,
+            "Fitness report": dto.fitnessReport, "Body and paint": dto.bodyPaintCondition,
+            "Tyres": dto.tyreCondition, "Seats and cabin": dto.seatsCabinCondition,
+            "AC and electrical": dto.acElectricalCondition, "Engine condition": dto.engineCondition,
+            "Transmission condition": dto.transmissionCondition, "Damage location": dto.damageLocation,
+            "Damage severity": dto.damageSeverity, "Repair status": dto.repairStatus,
+            "Color": dto.color, "Engine": dto.engine, "Power": dto.power, "Torque": dto.torque,
+            "Seats": dto.seating.map(String.init), "Boot space": dto.bootSpace,
+            "Fuel tank": dto.fuelTank, "Ground clearance": dto.groundClearance,
+            "Insurance": dto.insuranceAvailable == true ? dto.insuranceType ?? "Available" : nil
+        ].compactMapValues { $0 }.filter { !$0.value.isEmpty }
     }
 
     static func == (lhs: Car, rhs: Car) -> Bool { lhs.id == rhs.id }
@@ -158,6 +203,11 @@ final class InventoryStore: ObservableObject {
     private var hasLoaded = false
     private var nextCursor: String?
     private let api = CarsAPI()
+    var hasMore: Bool { nextCursor != nil }
+
+    func loadNextPage() async {
+        if let last = cars.last { await loadMore(whenShowing: last) }
+    }
 
     func loadIfNeeded() async {
         guard !hasLoaded else { return }

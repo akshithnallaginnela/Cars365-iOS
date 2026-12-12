@@ -145,7 +145,11 @@ final class SellDraftStore: ObservableObject {
     func submit(auth: AuthStore) async -> String? {
         guard valid, !busy, let directory, auth.customer?.id == accountId else { return nil }
         busy = true
-        defer { busy = false; progress = "" }
+        defer {
+            busy = false
+            progress = ""
+            if auth.customer?.id != accountId { load(customer: auth.customer) }
+        }
         message = nil
         do {
             progress = "Saving vehicle details…"
@@ -165,7 +169,7 @@ final class SellDraftStore: ObservableObject {
             guard auth.customer?.id == accountId else { throw AuthError.unauthorized }
             draft.serverId = receipt.id
             save()
-            if receipt.status != "draft" { return receipt.id }
+            if receipt.status != "draft" { discard(); return receipt.id }
             for index in draft.media.indices {
                 guard auth.customer?.id == accountId else { throw AuthError.unauthorized }
                 if draft.media[index].uploaded { continue }

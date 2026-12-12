@@ -341,6 +341,7 @@ final class AuthStore: ObservableObject {
         refreshTask = task
         defer { refreshTask = nil }
         let renewed = try await task.value
+        guard session?.refreshToken == refreshToken else { throw AuthError.unauthorized }
         guard KeychainSession.save(renewed) else {
             signOut()
             throw AuthError.secureStorage
@@ -351,13 +352,21 @@ final class AuthStore: ObservableObject {
 
     private func withSession<Payload>(_ operation: (String) async throws -> Payload) async throws -> Payload {
         guard let token = session?.accessToken else { throw AuthError.unauthorized }
-        do { return try await operation(token) }
+        let owner = customer?.id
+        do {
+            let result = try await operation(token)
+            guard customer?.id == owner, session != nil else { throw AuthError.unauthorized }
+            return result
+        }
         catch AuthError.unauthorized {
+            guard customer?.id == owner, session != nil else { throw AuthError.unauthorized }
             do {
                 let renewed = try await renewedSession()
-                return try await operation(renewed.accessToken)
+                let result = try await operation(renewed.accessToken)
+                guard customer?.id == owner else { throw AuthError.unauthorized }
+                return result
             } catch AuthError.unauthorized {
-                signOut()
+                if customer?.id == owner { signOut() }
                 throw AuthError.unauthorized
             }
         }
@@ -488,6 +497,8 @@ final class AuthStore: ObservableObject {
     }
 
     func signOut() {
+        refreshTask?.cancel()
+        refreshTask = nil
         KeychainSession.delete()
         session = nil
         savedCarIds = []

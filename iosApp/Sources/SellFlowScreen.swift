@@ -125,7 +125,13 @@ struct SellFlowScreen: View {
     private func importMedia(_ url: URL) {
         let angle = selectedAngle
         importing = true
-        Task { await store.add(url, angle: angle); importing = false }
+        Task {
+            await store.add(url, angle: angle)
+            if url.path.hasPrefix(FileManager.default.temporaryDirectory.path) {
+                try? FileManager.default.removeItem(at: url)
+            }
+            importing = false
+        }
     }
     private func loadHistory() async {
         guard auth.session != nil else { return }

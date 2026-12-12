@@ -36,6 +36,7 @@ struct ProfileScreen: View {
                         NavigationLink("My documents") {
                             CustomerDocumentsScreen()
                         }
+                        NavigationLink("Location") { LocationScreen(auth: auth) }
                         NavigationLink("Notifications") {
                             NotificationsScreen(auth: auth)
                         }

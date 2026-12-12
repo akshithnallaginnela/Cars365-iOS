@@ -18,6 +18,7 @@ struct Cars365App: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var inventory = InventoryStore()
     @StateObject private var auth = AuthStore()
+    @ObservedObject private var dealer = DealerStore.shared
     @State private var tab: AppTab = .home
     @AppStorage("app.language") private var language = "en"
 
@@ -43,11 +44,15 @@ struct Cars365App: App {
                 .tabItem { Label("Buy Cars", systemImage: "magnifyingglass") }
                 .tag(AppTab.buy)
 
-                NavigationStack { SellFlowScreen(auth: auth) }
+                NavigationStack {
+                    ServiceGate(enabled: dealer.config.sellEnabled, message: dealer.config.maintenanceMessage) { SellFlowScreen(auth: auth) }
+                }
                     .tabItem { Label("Sell", systemImage: "tag") }
                     .tag(AppTab.sell)
 
-                NavigationStack { LoansScreen(auth: auth) }
+                NavigationStack {
+                    ServiceGate(enabled: dealer.config.loansEnabled, message: dealer.config.maintenanceMessage) { LoansScreen(auth: auth) }
+                }
                     .tabItem { Label("Loans", systemImage: "banknote") }
                     .tag(AppTab.loans)
 
@@ -59,9 +64,12 @@ struct Cars365App: App {
             .environment(\.locale, Locale(identifier: language))
             .id(language)
             .task { await auth.loadFavorites() }
+            .task { await dealer.refresh() }
             .task(id: auth.customer?.id) { await PushNotifications.shared.bind(auth: auth) }
             .onChange(of: scenePhase) { phase in
-                if phase == .active { Task { await PushNotifications.shared.bind(auth: auth) } }
+                if phase == .active {
+                    Task { await PushNotifications.shared.bind(auth: auth); await dealer.refresh(); await inventory.refresh() }
+                }
             }
         }
     }

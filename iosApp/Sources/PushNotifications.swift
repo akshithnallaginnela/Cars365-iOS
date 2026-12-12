@@ -57,6 +57,7 @@ final class PushNotifications: NSObject, ObservableObject {
 
     func sync() async {
         guard !busy else { return }
+        guard DealerStore.shared.config.notificationsEnabled else { return }
         guard let auth, let owner = auth.customer?.id, let token, configured else { return }
         busy = true
         defer { busy = false }

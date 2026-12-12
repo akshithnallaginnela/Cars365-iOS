@@ -143,6 +143,9 @@ struct SignInScreen: View {
     @State private var busy = false
     @State private var errorMessage: String?
     @State private var resendRemaining = 0
+    @State private var completingProfile = false
+    @State private var registrationName = ""
+    @State private var registrationCity = ""
 
     private var validPhone: Bool {
         phone.count == 10 && phone.first.map { "6789".contains($0) } == true
@@ -151,7 +154,19 @@ struct SignInScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let challenge {
+                if completingProfile {
+                    Section("Complete your profile") {
+                        TextField("Full name", text: $registrationName).textContentType(.name)
+                        TextField("City", text: $registrationCity).textContentType(.addressCity)
+                        Button("Save and continue") {
+                            Task {
+                                if await auth.saveProfile(name: registrationName.trimmingCharacters(in: .whitespacesAndNewlines), email: "", city: registrationCity) {
+                                    onDone()
+                                } else { errorMessage = auth.errorMessage }
+                            }
+                        }.disabled(auth.isBusy || registrationName.trimmingCharacters(in: .whitespacesAndNewlines).count < 2)
+                    }
+                } else if let challenge {
                     Section {
                         Text("Enter the 4-digit code sent to \(phone).")
                             .foregroundStyle(Cars365Style.secondary)
@@ -167,7 +182,8 @@ struct SignInScreen: View {
                                 defer { busy = false }
                                 do {
                                     try await auth.verify(challengeId: challenge.challengeId, code: code)
-                                    onDone()
+                                    if auth.customer?.profileComplete == true { onDone() }
+                                    else { completingProfile = true }
                                 } catch {
                                     code = ""
                                     errorMessage = error.localizedDescription

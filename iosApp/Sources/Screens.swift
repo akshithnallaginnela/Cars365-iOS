@@ -147,7 +147,7 @@ struct BuyCarsScreen: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(PriceBand.allCases) { band in
-                            Button(band.rawValue) { priceBand = band }
+                            Button(LocalizedStringKey(band.rawValue)) { priceBand = band }
                                 .font(.subheadline.weight(.medium))
                                 .padding(.horizontal, 15)
                                 .padding(.vertical, 10)
@@ -502,7 +502,7 @@ private struct DetailLine: View {
     var body: some View {
         if let value, !value.isEmpty {
             HStack(alignment: .firstTextBaseline) {
-                Text(label).foregroundStyle(Cars365Style.secondary)
+                Text(LocalizedStringKey(label)).foregroundStyle(Cars365Style.secondary)
                 Spacer()
                 Text(value).foregroundStyle(Cars365Style.ink).multilineTextAlignment(.trailing)
             }

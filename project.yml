@@ -48,3 +48,19 @@ targets:
         INFOPLIST_KEY_FirebaseAppDelegateProxyEnabled: NO
         INFOPLIST_KEY_UIBackgroundModes: [remote-notification]
         INFOPLIST_KEY_LSApplicationQueriesSchemes: [tez, phonepe, paytmmp, credpay, bhim]
+  Cars365UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [iosApp/UITests]
+    dependencies:
+      - target: Cars365
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Cars365:
+    build:
+      targets:
+        Cars365: all
+    test:
+      targets: [Cars365UITests]

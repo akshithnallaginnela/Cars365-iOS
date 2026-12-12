@@ -1,11 +1,15 @@
 import SwiftUI
+import UIKit
 
 enum Cars365Style {
     static let green = Color(red: 26 / 255, green: 139 / 255, blue: 75 / 255)
-    static let ink = Color(red: 31 / 255, green: 41 / 255, blue: 51 / 255)
-    static let secondary = Color(red: 75 / 255, green: 85 / 255, blue: 99 / 255)
-    static let canvas = Color(red: 249 / 255, green: 250 / 255, blue: 249 / 255)
-    static let paleGreen = Color(red: 236 / 255, green: 248 / 255, blue: 229 / 255)
+    static let ink = Color.primary
+    static let secondary = Color.secondary
+    static let canvas = Color(uiColor: .systemGroupedBackground)
+    static let paleGreen = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(red: 0.08, green: 0.22, blue: 0.12, alpha: 1)
+            : UIColor(red: 236 / 255, green: 248 / 255, blue: 229 / 255, alpha: 1)
+    })
 }
 
 private enum AppTab: Hashable {
@@ -21,6 +25,7 @@ struct Cars365App: App {
     @ObservedObject private var dealer = DealerStore.shared
     @State private var tab: AppTab = .home
     @AppStorage("app.language") private var language = "en"
+    @ObservedObject private var push = PushNotifications.shared
 
     var body: some Scene {
         WindowGroup {
@@ -64,6 +69,9 @@ struct Cars365App: App {
             .environment(\.locale, Locale(identifier: language))
             .id(language)
             .task { await auth.loadFavorites() }
+            .sheet(isPresented: Binding(get: { push.route != nil }, set: { if !$0 { push.route = nil } })) {
+                NotificationDestination(route: push.route ?? "enquiries", auth: auth, inventory: inventory)
+            }
             .task { await dealer.refresh() }
             .task(id: auth.customer?.id) { await PushNotifications.shared.bind(auth: auth) }
             .onChange(of: scenePhase) { phase in

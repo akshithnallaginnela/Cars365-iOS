@@ -45,17 +45,11 @@ final class AuctionPaymentStore: NSObject, ObservableObject, RazorpayPaymentComp
                     "expectedAmountPaise": auction.advancePaise]))
             guard operationId == operation, auth.customer?.id == customerId else { throw AuthError.unauthorized }
             #if DEBUG
-            let prefix = "rzp_test_"
+            let live = false
             #else
-            let prefix = "rzp_live_"
+            let live = true
             #endif
-            guard checkout.currency == "INR", checkout.keyId.hasPrefix(prefix),
-                  checkout.amountPaise == auction.advancePaise,
-                  checkout.bookingFeePaise == auction.bookingFeePaise,
-                  checkout.gstPaise == auction.gstPaise,
-                  checkout.carAdvancePaise == auction.carAdvancePaise,
-                  checkout.amountPaise == checkout.carAdvancePaise + checkout.bookingFeePaise + checkout.gstPaise,
-                  checkout.amountPaise > 0 else {
+            guard checkout.matches(auction, live: live) else {
                 throw AuthError.server("The checkout amount changed. Review this auction again before paying.")
             }
             let next = PendingAuctionCheckout(customerId: customerId, auctionId: auction.id, checkout: checkout)
@@ -77,12 +71,17 @@ final class AuctionPaymentStore: NSObject, ObservableObject, RazorpayPaymentComp
         sdk?.open(options, displayController: controller)
     }
 
-    func onPaymentSuccess(_ payment_id: String, andData response: [AnyHashable: Any]?) {
+    nonisolated func onPaymentSuccess(_ payment_id: String, andData response: [AnyHashable: Any]?) {
+        let signature = response?["razorpay_signature"] as? String
+        let orderId = response?["razorpay_order_id"] as? String
+        Task { @MainActor in handleSuccess(paymentId: payment_id, signature: signature, orderId: orderId) }
+    }
+
+    private func handleSuccess(paymentId: String, signature: String?, orderId: String?) {
         presentingCheckout = false
         sdk = nil
         guard let pending, let auth, auth.customer?.id == pending.customerId else { return }
-        guard let signature = response?["razorpay_signature"] as? String,
-              response?["razorpay_order_id"] as? String == pending.checkout.orderId else {
+        guard let signature, orderId == pending.checkout.orderId else {
             Task { await checkStatus() }
             return
         }
@@ -92,17 +91,19 @@ final class AuctionPaymentStore: NSObject, ObservableObject, RazorpayPaymentComp
             do {
                 let confirmed: AuctionBooking = try await auth.apiRequest("api/v1/auctions/verify",
                     method: "POST", body: MobileAPI.body(["bookingId": pending.checkout.bookingId,
-                        "orderId": pending.checkout.orderId, "paymentId": payment_id, "signature": signature]))
+                        "orderId": pending.checkout.orderId, "paymentId": paymentId, "signature": signature]))
                 guard auth.customer?.id == pending.customerId else { return }
                 if confirmed.confirmed { complete(confirmed) } else { await checkStatus() }
             } catch { await checkStatus() }
         }
     }
 
-    func onPaymentError(_ code: Int32, description str: String, andData response: [AnyHashable: Any]?) {
-        presentingCheckout = false
-        sdk = nil
-        Task { await cancel() }
+    nonisolated func onPaymentError(_ code: Int32, description str: String, andData response: [AnyHashable: Any]?) {
+        Task { @MainActor in
+            presentingCheckout = false
+            sdk = nil
+            await cancel()
+        }
     }
 
     func cancel() async {

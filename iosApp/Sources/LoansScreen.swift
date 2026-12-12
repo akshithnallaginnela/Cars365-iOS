@@ -73,7 +73,7 @@ struct LoansScreen: View {
                         .disabled(busy)
                         Section("Consent") {
                             Toggle(isOn: $agreed) {
-                                Text(LoanConsent.text)
+                                Text(LocalizedStringKey(LoanConsent.text))
                                     .font(.footnote)
                                     .fixedSize(horizontal: false, vertical: true)
                             }

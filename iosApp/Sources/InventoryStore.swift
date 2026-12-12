@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-struct CarImage: Decodable {
+struct CarImage: Codable {
     let url: String?
     let thumbnailUrl: String?
     let altText: String?
@@ -56,7 +56,7 @@ fileprivate struct CarDTO: Decodable {
     let insuranceType: String?
 }
 
-struct Car: Identifiable, Hashable {
+struct Car: Identifiable, Hashable, Codable {
     let id: String
     let slug: String?
     let name: String
@@ -203,7 +203,24 @@ final class InventoryStore: ObservableObject {
     private var hasLoaded = false
     private var nextCursor: String?
     private let api = CarsAPI()
+    private struct Snapshot: Codable { let cars: [Car]; let savedAt: Date }
+    private let cacheURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+        .appendingPathComponent("inventory-cache.json")
     var hasMore: Bool { nextCursor != nil }
+
+    init() {
+        if let cacheURL, let data = try? Data(contentsOf: cacheURL),
+           let saved = try? JSONDecoder().decode(Snapshot.self, from: data),
+           Date().timeIntervalSince(saved.savedAt) < 7 * 86_400 {
+            cars = saved.cars
+            errorMessage = "Showing saved inventory. Connect to refresh prices and availability."
+        }
+    }
+
+    private func saveCache() {
+        guard let cacheURL, let data = try? JSONEncoder().encode(Snapshot(cars: cars, savedAt: Date())) else { return }
+        try? data.write(to: cacheURL, options: .atomic)
+    }
 
     func loadNextPage() async {
         if let last = cars.last { await loadMore(whenShowing: last) }
@@ -221,6 +238,7 @@ final class InventoryStore: ObservableObject {
         do {
             let page = try await api.cars()
             cars = page.cars
+            saveCache()
             nextCursor = page.nextCursor
             hasLoaded = true
             errorMessage = nil
@@ -238,6 +256,7 @@ final class InventoryStore: ObservableObject {
             let page = try await api.cars(cursor: cursor)
             let existing = Set(cars.map(\.id))
             cars.append(contentsOf: page.cars.filter { !existing.contains($0.id) })
+            saveCache()
             nextCursor = page.nextCursor
             errorMessage = nil
         } catch {

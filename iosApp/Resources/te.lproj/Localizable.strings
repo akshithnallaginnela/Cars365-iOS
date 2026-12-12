@@ -38,9 +38,12 @@
 "Align side profile \U0026 both wheels inside guide" = "సైడ్ ప్రొఫైల్ \U0026 రెండు చక్రాలు గైడ్ లోపల ఉంచండి";
 "Align to Unlock" = "అన్‌లాక్ చేయడానికి సరిచేయండి";
 "All" = "అన్నీ";
+"All body types" = "అన్ని బాడీ రకాలు";
 "All brands" = "అన్ని బ్రాండ్లు";
+"All fuels" = "అన్ని ఇంధనాలు";
 "All prices" = "అన్ని ధరలు";
 "All sales are subject to availability and final inspection." = "అన్ని అమ్మకాలు లభ్యత మరియు తుది తనిఖీకి లోబడి ఉంటాయి.";
+"All transmissions" = "అన్ని ట్రాన్స్‌మిషన్‌లు";
 "Allow Location Access" = "లొకేషన్ యాక్సెస్ ఇవ్వండి";
 "Allow notifications in phone settings to receive updates." = "అప్‌డేట్ల కోసం ఫోన్ సెట్టింగ్‌లలో నోటిఫికేషన్లకు అనుమతి ఇవ్వండి.";
 "Allow while using the app" = "యాప్ వాడుతున్నప్పుడు అనుమతించండి";
@@ -70,6 +73,7 @@
 "Banks \U0026 NBFCs" = "బ్యాంకులు \U0026 NBFCలు";
 "Base Model" = "బేస్ మోడల్";
 "Boduppal, Hyderabad, Telangana" = "బోడుప్పల్, హైదరాబాద్, తెలంగాణ";
+"Body" = "బాడీ";
 "Body and paint" = "బాడీ మరియు పెయింట్";
 "Body type" = "బాడీ టైప్";
 "Booked Car" = "బుక్ చేసిన కారు";
@@ -166,6 +170,7 @@
 "Choose Sell Your Car, enter the owner and vehicle details, and add the requested photos. Review your information and submit. Follow the confirmation or error shown in the app; completing the form alone does not confirm a sale." = "మీ కారు అమ్మండి ఎంచుకుని యజమాని, వాహన వివరాలు నమోదు చేసి, కోరిన ఫోటోలు జోడించండి. వివరాలు సమీక్షించి సమర్పించండి. యాప్‌లో చూపే నిర్ధారణ లేదా లోపాన్ని గమనించండి; ఫారం నింపడం మాత్రమే అమ్మకాన్ని నిర్ధారించదు.";
 "Choose what you want to hear about. You can turn these off at any time." = "మీకు ఏ విషయాలపై సమాచారం కావాలో ఎంచుకోండి. వీటిని ఎప్పుడైనా ఆపవచ్చు.";
 "Choose your city" = "మీ నగరాన్ని ఎంచుకోండి";
+"Choose your city manually or use approximate location. If you agree, CARS 365 stores your city and detected coordinates, makes them available to authorized staff, and exports them to its Google Sheets follow-up system." = "మీ నగరాన్ని నమోదు చేయండి లేదా సుమారు స్థానాన్ని ఉపయోగించండి. మీరు అంగీకరిస్తే CARS 365 మీ నగరం మరియు గుర్తించిన స్థాన నిర్దేశాంకాలను నిల్వ చేసి, అధీకృత సిబ్బందికి అందిస్తుంది మరియు ఫాలో అప్ కోసం Google Sheetsకు పంపుతుంది.";
 "City" = "నగరం";
 "Clear all" = "అన్నీ తీసివేయి";
 "Clear filters" = "ఫిల్టర్లు తీసివేయండి";
@@ -194,6 +199,7 @@
 "Currently, My Documents only selects files on your device. It does not send them to CARS 365, and the list may reset when you leave the screen. Do not treat selection as proof of upload or verification." = "ప్రస్తుతం నా పత్రాలు మీ పరికరంలో ఫైళ్లను ఎంచుకోవడానికి మాత్రమే ఉపయోగపడుతుంది. వాటిని CARS 365కు పంపదు. స్క్రీన్ నుంచి బయటకు వెళ్తే జాబితా రీసెట్ కావచ్చు. ఎంపికను అప్‌లోడ్ లేదా ధృవీకరణ రుజువుగా భావించవద్దు.";
 "Customer care · Tap to call" = "కస్టమర్ కేర్ · కాల్ చేయడానికి నొక్కండి";
 "Customer first" = "కస్టమర్‌కే ప్రాధాన్యం";
+"Customer reviews" = "వినియోగదారుల సమీక్షలు";
 "Damage" = "నష్టాలు";
 "Damages (Optional)" = "నష్టం (ఐచ్ఛికం)";
 "Damages / Scratches" = "నష్టం / గీతలు";
@@ -206,6 +212,7 @@
 "Deletion requested" = "తొలగింపు అభ్యర్థన పంపబడింది";
 "Deletion requested. Your account is closed for further activity. Data removal is being processed." = "తొలగింపును అభ్యర్థించారు. తదుపరి కార్యకలాపాల కోసం ఖాతా మూసివేయబడింది. డేటా తొలగింపు జరుగుతోంది.";
 "Details" = "వివరాలు";
+"Detect approximate location" = "సుమారు స్థానాన్ని గుర్తించండి";
 "Diesel" = "డీజిల్";
 "Discard draft" = "డ్రాఫ్ట్‌ను తొలగించండి";
 "Discard saved draft" = "సేవ్ చేసిన డ్రాఫ్ట్‌ను తొలగించండి";
@@ -227,6 +234,7 @@
 "Engine" = "ఇంజిన్";
 "Engine and transmission" = "ఇంజిన్ మరియు ట్రాన్స్‌మిషన్";
 "Engine condition" = "ఇంజిన్ స్థితి";
+"Engine warranty available" = "ఇంజిన్ వారంటీ అందుబాటులో ఉంది";
 "English" = "English";
 "Enquire" = "విచారించండి";
 "Enquiries" = "విచారణలు";
@@ -259,6 +267,7 @@
 "FAQs" = "తరచుగా అడిగే ప్రశ్నలు";
 "Favorites" = "ఇష్టమైనవి";
 "Filters" = "ఫిల్టర్లు";
+"Filters and sort" = "ఫిల్టర్లు మరియు క్రమం";
 "Filters become available once cars are listed. There is nothing in the catalogue to filter yet." = "కార్లు జాబితా చేయబడిన తర్వాత ఫిల్టర్‌లు అందుబాటులోకి వస్తాయి. ప్రస్తుతం ఫిల్టర్ చేయడానికి ఏమీ లేదు.";
 "Find showroom locations" = "షోరూమ్ లొకేషన్లు కనుగొనండి";
 "Find your next car." = "మీ తదుపరి కారును కనుగొనండి.";
@@ -321,6 +330,7 @@
 "How loan assistance works" = "రుణ సహాయం ఎలా పనిచేస్తుంది";
 "How We Use Your Information" = "మీ సమాచారాన్ని ఎలా ఉపయోగిస్తాం";
 "How your request works" = "మీ అభ్యర్థన ఎలా పనిచేస్తుంది";
+"I agree to this location storage and sharing." = "ఈ స్థాన సమాచారాన్ని నిల్వ చేయడానికి మరియు పంచుకోవడానికి నేను అంగీకరిస్తున్నాను.";
 "I am 18 or older. I agree that CARS 365 (Markandeya Car Bazar) may share my name and mobile number with banks and NBFCs that finance vehicle purchases, only for this loan callback request, and that the bank or NBFC may call me on this number about vehicle-loan options. I have read the Privacy Policy and can withdraw this consent at any time." = "నా వయస్సు 18 సంవత్సరాలు లేదా అంతకంటే ఎక్కువ. ఈ రుణ కాల్‌బ్యాక్ అభ్యర్థన కోసం మాత్రమే CARS 365 (Markandeya Car Bazar) నా పేరు మరియు మొబైల్ నంబర్‌ను వాహన కొనుగోలుకు ఫైనాన్స్ ఇచ్చే బ్యాంకులు, NBFCలతో పంచుకోవడానికి, ఆ బ్యాంక్ లేదా NBFC వాహన రుణ ఎంపికల గురించి ఈ నంబర్‌కు నాకు కాల్ చేయడానికి అంగీకరిస్తున్నాను. నేను గోప్యతా విధానాన్ని చదివాను; ఎప్పుడైనా సమ్మతిని ఉపసంహరించుకోవచ్చు.";
 "I consent to storing my city and location details for this purpose." = "ఈ ప్రయోజనం కోసం నా నగరం మరియు లొకేషన్ వివరాలను నిల్వ చేయడానికి నేను అంగీకరిస్తున్నాను.";
 "I have reviewed the amount and the booking terms." = "నేను మొత్తం మరియు బుకింగ్ నిబంధనలను పరిశీలించాను.";
@@ -338,6 +348,7 @@
 "Keep consent" = "సమ్మతిని కొనసాగించండి";
 "Kilometres" = "కిలోమీటర్లు";
 "Kilometres driven (optional)" = "తిరిగిన కిలోమీటర్లు (ఐచ్ఛికం)";
+"Kilometres: low to high" = "కిలోమీటర్లు: తక్కువ నుండి ఎక్కువ";
 "Kilometres: lowest first" = "కిలోమీటర్లు: తక్కువవి ముందు";
 "km" = "km";
 "KM Driven" = "నడిచిన కిలోమీటర్లు";
@@ -350,6 +361,7 @@
 "Listing unavailable" = "లిస్టింగ్ అందుబాటులో లేదు";
 "Live" = "లైవ్";
 "Live auction cars" = "ప్రత్యక్ష వేలం కార్లు";
+"Load more cars" = "మరిన్ని కార్లను చూడండి";
 "Loading auction…" = "వేలం లోడ్ అవుతోంది…";
 "Loading auctions…" = "వేలాలు లోడ్ అవుతున్నాయి…";
 "Loading cars…" = "కార్లు లోడ్ అవుతున్నాయి…";
@@ -365,6 +377,7 @@
 "Loan Enquiry" = "రుణ విచారణ";
 "Loan offers" = "రుణ ఆఫర్లు";
 "Loan options" = "రుణ ఎంపికలు";
+"Loan options available" = "రుణ ఎంపికలు అందుబాటులో ఉన్నాయి";
 "Loan Request" = "రుణ అభ్యర్థన";
 "Loan requests" = "రుణ అభ్యర్థనలు";
 "Loan update" = "రుణ అప్‌డేట్";
@@ -402,6 +415,7 @@
 "New cars added daily!" = "ప్రతిరోజూ కొత్త కార్లు!";
 "New cars, price drops and sold cars" = "కొత్త కార్లు, తగ్గిన ధరలు మరియు అమ్ముడైన కార్లు";
 "New listings will appear here soon." = "కొత్త లిస్టింగ్‌లు త్వరలో కనిపిస్తాయి.";
+"Newest" = "తాజావి";
 "No auctions available right now." = "ప్రస్తుతం వేలాలు అందుబాటులో లేవు.";
 "No bookings yet. Pull to refresh payment status." = "ఇంకా బుకింగ్‌లు లేవు. చెల్లింపు స్థితిని నవీకరించడానికి క్రిందికి లాగండి.";
 "No cancellation once the deal is confirmed." = "ఒప్పందం ఖరారైన తర్వాత రద్దు చేయడం కుదరదు.";
@@ -478,8 +492,8 @@
 "Preparing your details…" = "మీ వివరాలు సిద్ధమవుతున్నాయి…";
 "Price" = "ధర";
 "Price change" = "ధర మార్పు";
-"Price: high to low" = "ధర: ఎక్కువ నుంచి తక్కువ";
-"Price: low to high" = "ధర: తక్కువ నుంచి ఎక్కువ";
+"Price: high to low" = "ధర: ఎక్కువ నుండి తక్కువ";
+"Price: low to high" = "ధర: తక్కువ నుండి ఎక్కువ";
 "Privacy" = "గోప్యత";
 "Privacy Policy" = "గోప్యతా విధానం";
 "Profile" = "ప్రొఫైల్";
@@ -517,6 +531,7 @@
 "Requesting a callback does not involve a credit enquiry by CARS 365. Ask the lender about any check before applying." = "కాల్‌బ్యాక్ కోరడం వల్ల CARS 365 క్రెడిట్ తనిఖీ చేయదు. దరఖాస్తు ముందు రుణదాతను తనిఖీ గురించి అడగండి.";
 "Required" = "అవసరం";
 "Resend OTP" = "OTP మళ్లీ పంపండి";
+"Reset filters" = "ఫిల్టర్‌లను రీసెట్ చేయండి";
 "Retry" = "మళ్లీ ప్రయత్నించండి";
 "Retry Submission" = "మళ్లీ సమర్పించండి";
 "Review and correct details before submitting. If you have already submitted, contact CARS 365 with your request reference and the changes needed. Confirm with the team whether the request can be updated or withdrawn." = "సమర్పించే ముందు వివరాలను సరిచూడండి. ఇప్పటికే సమర్పిస్తే రిఫరెన్స్, అవసరమైన మార్పులతో CARS 365ను సంప్రదించండి. అభ్యర్థన మార్చవచ్చా లేదా వెనక్కి తీసుకోవచ్చా అనేది బృందంతో నిర్ధారించుకోండి.";
@@ -530,7 +545,9 @@
 "Sale update" = "సేల్ అప్‌డేట్";
 "Sales and loan offers" = "సేల్ మరియు లోన్ ఆఫర్లు";
 "Save a car from its detail screen to find it here." = "కారును ఇక్కడ చూడటానికి దాని వివరాల పేజీ నుండి సేవ్ చేయండి.";
+"Save and continue" = "సేవ్ చేసి కొనసాగించండి";
 "Save Changes" = "మార్పులు సేవ్ చేయండి";
+"Save city" = "నగరాన్ని సేవ్ చేయండి";
 "Save or share receipt" = "రసీదును సేవ్ చేయండి లేదా పంచుకోండి";
 "Save preferences" = "ప్రాధాన్యతలను సేవ్ చేయండి";
 "Save profile" = "ప్రొఫైల్‌ను సేవ్ చేయండి";
@@ -586,6 +603,7 @@
 "Sold Car" = "అమ్మిన కారు";
 "Sold Cars" = "అమ్ముడైన కార్లు";
 "SOLD OUT" = "అమ్ముడైంది";
+"Sort" = "క్రమం";
 "Start a new request" = "కొత్త అభ్యర్థన ప్రారంభించండి";
 "Start with a free valuation." = "ఉచిత వాల్యుయేషన్‌తో మొదలుపెట్టండి.";
 "Submission Error" = "సమర్పణలో లోపం";
@@ -706,6 +724,7 @@
 "With your consent, we pass your name and mobile number to a bank or NBFC that finances vehicle purchases." = "మీ సమ్మతితో మీ పేరు, మొబైల్ నంబర్‌ను వాహన కొనుగోలుకు ఫైనాన్స్ ఇచ్చే బ్యాంక్ లేదా NBFCకి పంపుతాం.";
 "Withdraw consent" = "సమ్మతిని ఉపసంహరించండి";
 "Withdraw loan-sharing consent" = "రుణ సమాచారం పంచుకునే సమ్మతిని ఉపసంహరించండి";
+"Withdraw location consent" = "స్థాన సమ్మతిని ఉపసంహరించండి";
 "Withdrawing closes your loan requests and stops future sharing of their contact details with lender partners." = "ఉపసంహరిస్తే మీ రుణ అభ్యర్థనలు మూసివేయబడతాయి మరియు రుణ భాగస్వాములతో సంప్రదింపు వివరాలు పంచుకోవడం ఆగుతుంది.";
 "Year" = "సంవత్సరం";
 "Year: newest first" = "సంవత్సరం: కొత్తవి ముందు";

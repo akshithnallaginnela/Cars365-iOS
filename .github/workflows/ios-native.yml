@@ -23,6 +23,12 @@ jobs:
         run: |
           command -v xcodegen || brew install xcodegen
           xcodegen generate --spec project.yml
+      - name: Check payment contract
+        run: |
+          mkdir -p build
+          swiftc iosApp/Sources/AuctionModels.swift tests/PaymentContractChecks.swift -o build/payment-checks
+          build/payment-checks
+          find iosApp/Resources -name '*.strings' -exec plutil -lint {} \;
       - name: Build simulator
         run: |
           set -o pipefail
@@ -40,6 +46,11 @@ jobs:
           xcrun simctl launch "$DEVICE" co.cars365.customer
           sleep 5
           xcrun simctl io "$DEVICE" screenshot build/launch.png
+          echo "SIMULATOR_ID=$DEVICE" >> "$GITHUB_ENV"
+      - name: Verify public native navigation
+        run: |
+          set -o pipefail
+          xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode -resultBundlePath build/navigation.xcresult CODE_SIGNING_ALLOWED=NO test | tee build-navigation.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -47,3 +58,4 @@ jobs:
           path: |
             build-*.log
             build/launch.png
+            build/navigation.xcresult

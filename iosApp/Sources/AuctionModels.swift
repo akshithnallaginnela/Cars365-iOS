@@ -42,6 +42,14 @@ struct AuctionCheckout: Codable {
     let gstPaise: Int
     let carAdvancePaise: Int
     let currency: String
+    func matches(_ auction: Auction, live: Bool) -> Bool {
+        currency == "INR" && keyId.hasPrefix(live ? "rzp_live_" : "rzp_test_")
+            && !bookingId.isEmpty && !orderId.isEmpty
+            && amountPaise == auction.advancePaise && bookingFeePaise == auction.bookingFeePaise
+            && gstPaise == auction.gstPaise && carAdvancePaise == auction.carAdvancePaise
+            && amountPaise == carAdvancePaise + bookingFeePaise + gstPaise
+            && [5_000, 118_000, 500_000].contains(amountPaise)
+    }
 }
 struct AuctionBooking: Decodable, Identifiable {
     let id: String

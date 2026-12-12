@@ -9,14 +9,42 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "16.0"
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1"
+packages:
+  Razorpay:
+    url: https://github.com/razorpay/razorpay-pod.git
+    exactVersion: 1.5.10
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk.git
+    exactVersion: 12.7.0
 targets:
   Cars365:
     type: application
     platform: iOS
     sources:
       - path: iosApp/Sources
+      - path: iosApp/Resources
+    dependencies:
+      - package: Razorpay
+        product: RazorpayCheckout
+      - package: Firebase
+        product: FirebaseMessaging
+    entitlements:
+      path: iosApp/Cars365.entitlements
+      properties:
+        aps-environment: $(APS_ENVIRONMENT)
     settings:
+      configs:
+        Debug:
+          APS_ENVIRONMENT: development
+        Release:
+          APS_ENVIRONMENT: production
       base:
         PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: CARS 365
+        INFOPLIST_KEY_NSCameraUsageDescription: Take vehicle photos and an engine video for your sell request.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Record engine sound when filming your vehicle video.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Find your approximate city after you agree to share location with CARS 365.
+        INFOPLIST_KEY_FirebaseAppDelegateProxyEnabled: NO
+        INFOPLIST_KEY_UIBackgroundModes: [remote-notification]
+        INFOPLIST_KEY_LSApplicationQueriesSchemes: [tez, phonepe, paytmmp, credpay, bhim]

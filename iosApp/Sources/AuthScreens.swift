@@ -31,6 +31,20 @@ struct ProfileScreen: View {
                         NavigationLink("My enquiries") {
                             MyEnquiriesScreen(auth: auth)
                         }
+                        NavigationLink("Auctions") { AuctionsScreen(auth: auth, inventory: inventory) }
+                        NavigationLink("My bookings") { AuctionBookingsScreen(auth: auth) }
+                        NavigationLink("My documents") {
+                            CustomerDocumentsScreen()
+                        }
+                        NavigationLink("Notifications") {
+                            NotificationsScreen(auth: auth)
+                        }
+                        NavigationLink("About CARS 365") {
+                            AboutSupportScreen(page: .about)
+                        }
+                        NavigationLink("FAQ and support") {
+                            AboutSupportScreen(page: .faq)
+                        }
                     }
                     Section("Legal") {
                         Link("Privacy Policy", destination: URL(string: "https://cars365.co/privacy/")!)

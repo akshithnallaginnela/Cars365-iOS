@@ -22,7 +22,7 @@ struct OtpChallenge: Decodable {
     let resendAfterSeconds: Int?
 }
 
-private enum AuthError: LocalizedError {
+enum AuthError: LocalizedError {
     case unauthorized
     case server(String)
     case invalidResponse
@@ -47,6 +47,8 @@ private struct AuthEnvelope<Payload: Decodable>: Decodable {
 private struct ErrorBody: Decodable { let error: String? }
 private struct FavoritesPayload: Decodable { let carIds: [String] }
 private struct DeletionStatus: Decodable { let status: String? }
+private struct ConsentWithdrawalBody: Encodable { let purpose = "loan_share"; let action = "withdraw" }
+private struct ConsentWithdrawalReceipt: Decodable { let purpose: String?; let status: String? }
 
 private struct OtpSendBody: Encodable { let phone: String }
 private struct OtpResendBody: Encodable { let challengeId: String }
@@ -196,6 +198,11 @@ private struct AuthAPI {
 
     func requestDeletion(token: String) async throws {
         let _: DeletionStatus = try await request("api/v1/me/deletion-requests", method: "POST", token: token)
+    }
+
+    func withdrawLoanConsent(token: String) async throws {
+        let _: ConsentWithdrawalReceipt = try await request("api/v1/me/consents", method: "POST",
+            body: JSONEncoder().encode(ConsentWithdrawalBody()), token: token)
     }
 
     func createEnquiry(token: String, carId: String, message: String, idempotencyKey: String) async throws {
@@ -356,6 +363,15 @@ final class AuthStore: ObservableObject {
         }
     }
 
+    func apiRequest<Payload: Decodable>(_ path: String, method: String = "GET",
+        body: Data? = nil, contentType: String = "application/json",
+        headers: [String: String] = [:]) async throws -> Payload {
+        try await withSession { token in
+            try await MobileAPI.request(path, method: method, body: body,
+                token: token, contentType: contentType, headers: headers)
+        }
+    }
+
     func loadProfile() async {
         guard session != nil, !isBusy else { return }
         isBusy = true
@@ -393,8 +409,23 @@ final class AuthStore: ObservableObject {
         isBusy = true
         defer { isBusy = false }
         do {
+            await PushNotifications.shared.unregister(auth: self)
             try await withSession { try await api.requestDeletion(token: $0) }
             signOut()
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    func withdrawLoanConsent() async -> Bool {
+        guard !isBusy else { return false }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            try await withSession { try await api.withdrawLoanConsent(token: $0) }
+            errorMessage = nil
             return true
         } catch {
             errorMessage = error.localizedDescription
@@ -464,6 +495,7 @@ final class AuthStore: ObservableObject {
     }
 
     func logout() async {
+        await PushNotifications.shared.unregister(auth: self)
         let refreshToken = session?.refreshToken
         signOut()
         if let refreshToken { await api.logout(refreshToken: refreshToken) }

@@ -13,6 +13,8 @@ struct LoansScreen: View {
     @State private var idempotencyKey = UUID().uuidString
     @State private var history: [RequestStatus] = []
     @State private var historyError: String?
+    @State private var confirmingConsentWithdrawal = false
+    @State private var consentWithdrawalMessage: String?
 
     private var validPhone: Bool {
         phone.count == 10 && phone.first.map { "6789".contains($0) } == true
@@ -109,6 +111,18 @@ struct LoansScreen: View {
                         Section("Your loan requests") {
                             ForEach(history) { request in RequestStatusRow(request: request) }
                         }
+                        Section("Consent") {
+                            Text("Withdrawing closes your loan requests and stops future sharing of their contact details with lender partners.")
+                                .font(.footnote)
+                                .foregroundStyle(Cars365Style.secondary)
+                            Button("Withdraw loan-sharing consent", role: .destructive) {
+                                confirmingConsentWithdrawal = true
+                            }
+                            .disabled(busy || auth.isBusy)
+                        }
+                    }
+                    if let consentWithdrawalMessage {
+                        Section { Text(consentWithdrawalMessage).foregroundStyle(Cars365Style.green) }
                     }
                     if let historyError {
                         Section { Text(historyError).font(.footnote).foregroundStyle(.secondary) }
@@ -120,6 +134,22 @@ struct LoansScreen: View {
         .navigationTitle("Loans")
         .sheet(isPresented: $showingSignIn) {
             SignInScreen(auth: auth) { showingSignIn = false }
+        }
+        .confirmationDialog("Withdraw loan-sharing consent?", isPresented: $confirmingConsentWithdrawal,
+            titleVisibility: .visible) {
+            Button("Withdraw consent", role: .destructive) {
+                Task {
+                    if await auth.withdrawLoanConsent() {
+                        consentWithdrawalMessage = "Consent withdrawn. Loan requests are closed and contact details have been removed."
+                        await loadHistory()
+                    } else {
+                        consentWithdrawalMessage = auth.errorMessage ?? "Consent could not be withdrawn. Please try again."
+                    }
+                }
+            }
+            Button("Keep consent", role: .cancel) { }
+        } message: {
+            Text("This action closes your existing loan requests and removes their contact details from active follow-up.")
         }
         .onAppear { fillFromAccount() }
         .onChange(of: auth.customer?.id) { _ in

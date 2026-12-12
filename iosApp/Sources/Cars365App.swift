@@ -14,6 +14,8 @@ private enum AppTab: Hashable {
 
 @main
 struct Cars365App: App {
+    @UIApplicationDelegateAdaptor(Cars365AppDelegate.self) private var delegate
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var inventory = InventoryStore()
     @StateObject private var auth = AuthStore()
     @State private var tab: AppTab = .home
@@ -23,6 +25,7 @@ struct Cars365App: App {
             TabView(selection: $tab) {
                 NavigationStack {
                     HomeScreen(inventory: inventory, openBuy: { tab = .buy })
+                        .toolbar { NavigationLink("Auctions") { AuctionsScreen(auth: auth, inventory: inventory) } }
                         .navigationDestination(for: Car.self) { car in
                             CarDetailScreen(car: car, inventory: inventory, auth: auth)
                         }
@@ -39,7 +42,7 @@ struct Cars365App: App {
                 .tabItem { Label("Buy Cars", systemImage: "magnifyingglass") }
                 .tag(AppTab.buy)
 
-                NavigationStack { SellScreen(auth: auth) }
+                NavigationStack { SellFlowScreen(auth: auth) }
                     .tabItem { Label("Sell", systemImage: "tag") }
                     .tag(AppTab.sell)
 
@@ -53,6 +56,10 @@ struct Cars365App: App {
             }
             .tint(Cars365Style.green)
             .task { await auth.loadFavorites() }
+            .task(id: auth.customer?.id) { await PushNotifications.shared.bind(auth: auth) }
+            .onChange(of: scenePhase) { phase in
+                if phase == .active { Task { await PushNotifications.shared.bind(auth: auth) } }
+            }
         }
     }
 }

@@ -44,11 +44,7 @@ final class AuctionPaymentStore: NSObject, ObservableObject, RazorpayPaymentComp
                 method: "POST", body: MobileAPI.body(["payerName": payerName, "pricingVersion": 2,
                     "expectedAmountPaise": auction.advancePaise]))
             guard operationId == operation, auth.customer?.id == customerId else { throw AuthError.unauthorized }
-            #if DEBUG
-            let live = false
-            #else
-            let live = true
-            #endif
+            let live = !APIConfiguration.isTesting
             guard checkout.matches(auction, live: live) else {
                 throw AuthError.server("The checkout amount changed. Review this auction again before paying.")
             }

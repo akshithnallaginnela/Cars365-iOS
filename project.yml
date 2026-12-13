@@ -4,6 +4,7 @@ options:
 configs:
   Debug: debug
   Release: release
+  Staging: release
 settings:
   base:
     IPHONEOS_DEPLOYMENT_TARGET: "16.0"
@@ -38,6 +39,11 @@ targets:
           APS_ENVIRONMENT: development
         Release:
           APS_ENVIRONMENT: production
+        Staging:
+          APS_ENVIRONMENT: production
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STAGING"
+          INFOPLIST_KEY_CFBundleDisplayName: CARS 365 Test
+          PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer.staging
       base:
         PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer
         GENERATE_INFOPLIST_FILE: YES

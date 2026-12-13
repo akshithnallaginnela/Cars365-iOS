@@ -10,7 +10,6 @@ on:
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
-      - '.github/workflows/ios-simulator.yml'
 
 permissions:
   contents: read

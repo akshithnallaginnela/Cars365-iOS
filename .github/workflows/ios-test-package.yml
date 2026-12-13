@@ -1,0 +1,51 @@
+name: iPhone staging test package
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'iosApp/**'
+      - 'project.yml'
+      - '.github/workflows/ios-test-package.yml'
+permissions:
+  contents: read
+concurrency:
+  group: iphone-package-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: build/packages
+          key: ios-packages-${{ runner.os }}-${{ hashFiles('project.yml') }}
+      - name: Generate native project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate --spec project.yml
+      - name: Compile staging for physical iPhone
+        run: |
+          set -o pipefail
+          mkdir -p build
+          swiftc -D STAGING iosApp/Sources/APIConfiguration.swift tests/StagingConfigurationChecks.swift -o build/staging-checks
+          build/staging-checks
+          xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Staging -sdk iphoneos -destination 'generic/platform=iOS' -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO CODE_SIGN_ENTITLEMENTS='' CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build | tee build-staging.log
+      - name: Package unsigned app for local signing
+        run: |
+          mkdir -p build/iphone-package/Payload
+          cp -R build/xcode/Build/Products/Staging-iphoneos/Cars365.app build/iphone-package/Payload/
+          /usr/libexec/PlistBuddy -c 'Print :UILaunchScreen' build/iphone-package/Payload/Cars365.app/Info.plist
+          cd build/iphone-package
+          zip -qr ../Cars365-Staging-unsigned.ipa Payload
+          cd ../..
+          printf '%s\n' 'CARS 365 staging test package' 'This IPA is unsigned. Sign it locally before installing; it cannot be installed directly.' 'Uses the isolated staging API and Razorpay test keys.' 'Never enter Apple account passwords in chat or commit them to this repository.' 'Push delivery is unavailable until Firebase iOS and Apple/APNs setup is complete.' > build/INSTALL-NOTES.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cars365-iPhone-staging-unsigned
+          path: |
+            build/Cars365-Staging-unsigned.ipa
+            build/INSTALL-NOTES.txt
+            build-staging.log
+          retention-days: 7

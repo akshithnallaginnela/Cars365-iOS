@@ -25,3 +25,13 @@ Do not merge or describe the app as release ready until the final native build a
 - English/Hindi/Telugu, largest supported text, smallest iPhone, light/dark, VoiceOver and Reduce Motion.
 
 Native CI performs compilation, payment contract checks, app launch and public navigation. It cannot prove SMS reception, real camera behavior, payment settlement, APNs delivery or staff export results.
+
+## First physical-device build
+
+The owner now has an iPhone and an Apple ID, but paid membership and Firebase iOS registration are still pending. No device test has passed yet.
+
+The `iPhone staging test package` workflow creates `Cars365-Staging-unsigned.ipa` for local signing. It targets `co.cars365.customer.staging`, uses the isolated staging API, and rejects live Razorpay keys. It is not a TestFlight build and cannot be installed unsigned.
+
+For temporary Windows testing, the owner can choose a personal-account signing tool and enter Apple credentials locally. Free provisioning expires after seven days. Push delivery and App Store/TestFlight distribution still require their separate Apple/Firebase setup. Do not collect Apple passwords or two-factor codes in chat or GitHub workflows.
+
+For TestFlight, activate paid membership first; then configure the Apple team, distribution signing and the App Store Connect app/API access.

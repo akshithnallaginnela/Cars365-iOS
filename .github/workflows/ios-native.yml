@@ -19,6 +19,13 @@ jobs:
             ~/Library/Developer/Xcode/DerivedData/SourcePackages
             build/packages
           key: ios-packages-${{ runner.os }}-${{ hashFiles('project.yml') }}
+      - name: Start latest iPhone simulator
+        timeout-minutes: 4
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin)["devices"]; runtimes=sorted((k for k in data if ".iOS-" in k), key=lambda k: tuple(map(int,k.split(".iOS-")[1].split("-"))), reverse=True); print(next(d["udid"] for r in runtimes for d in data[r] if "iPhone" in d["name"]))')
+          echo "SIMULATOR_ID=$DEVICE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE" || true
+          open -a Simulator --args -CurrentDeviceUDID "$DEVICE"
       - name: Generate native project
         run: |
           command -v xcodegen || brew install xcodegen
@@ -38,15 +45,13 @@ jobs:
           set -o pipefail
           xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO build | tee build-iphone.log
       - name: Launch simulator and capture
-        timeout-minutes: 6
+        timeout-minutes: 10
         run: |
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for a in d["devices"].values() for x in a if "iPhone" in x["name"]))')
-          xcrun simctl boot "$DEVICE" || true
-          open -a Simulator --args -CurrentDeviceUDID "$DEVICE"
-          python3 - "$DEVICE" <<'PY'
+          DEVICE="$SIMULATOR_ID"
+          python3 - "$SIMULATOR_ID" <<'PY'
           import subprocess, sys
           try:
-              subprocess.run(["xcrun", "simctl", "bootstatus", sys.argv[1], "-b"], check=True, timeout=180)
+              subprocess.run(["xcrun", "simctl", "bootstatus", sys.argv[1], "-b"], check=True, timeout=480)
           except subprocess.TimeoutExpired:
               print("Boot readiness wait timed out; checking whether the booted simulator can install the app.")
               subprocess.run(["xcrun", "simctl", "list", "devices", "booted"], check=True)

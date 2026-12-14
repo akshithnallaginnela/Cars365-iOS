@@ -219,12 +219,14 @@ struct AndroidMenuRow: View {
     let icon: String
     var tint = Cars365Style.green
     var fill = Cars365Style.paleGreen
+    var titleSize: CGFloat = 15
+    var titleWeight: Font.Weight = .semibold
     var body: some View {
         HStack(spacing: 12) {
             MaterialIcon(name: icon, size: 21).foregroundStyle(tint)
                 .frame(width: 38, height: 38).background(fill, in: Circle())
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(Cars365Style.font(15, .semibold))
+                Text(title).font(Cars365Style.font(titleSize, titleWeight))
                 if let subtitle { Text(subtitle).font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary) }
             }
             Spacer(minLength: 4)

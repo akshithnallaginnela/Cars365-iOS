@@ -125,7 +125,10 @@ struct SignInScreen: View {
     private var registration: some View {
         AndroidRegistrationPanel(name: $registrationName, email: $registrationEmail, preferred: $preferredBrands,
             canSubmit: registrationName.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 && validEmail,
-            busy: auth.isBusy, onContinue: { Task { await saveRegistration() } })
+            busy: auth.isBusy, onContinue: { Task { await saveRegistration() } }, onBack: {
+                completingProfile = false; challenge = nil; code = ""; errorMessage = nil
+                registrationName = ""; registrationEmail = ""; preferredBrands = ["Maruti Suzuki"]
+            })
     }
 
     private var legalText: some View {
@@ -148,7 +151,10 @@ struct SignInScreen: View {
         do {
             try await auth.verify(challengeId: challenge.challengeId, code: code)
             if auth.customer?.profileComplete == true { onDone() }
-            else { completingProfile = true }
+            else {
+                registrationName = auth.customer?.name ?? ""; registrationEmail = auth.customer?.email ?? ""
+                preferredBrands = ["Maruti Suzuki"]; completingProfile = true
+            }
         } catch { code = ""; errorMessage = error.localizedDescription }
     }
     private func resendCode() async {

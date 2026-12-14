@@ -22,6 +22,11 @@ final class CustomerNavigationTests: XCTestCase {
         XCTAssertTrue(submit.isHittable)
         XCTAssertFalse(submit.isEnabled)
         capture(app, "11b-Registration-submit-reachable")
+        app.swipeDown()
+        let back = app.buttons["auth.registration.back"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(app.staticTexts["Enter your mobile number"].waitForExistence(timeout: 10))
     }
     func testFirstLaunchMatchesAndroidSignInEntry() {
         let app = XCUIApplication()

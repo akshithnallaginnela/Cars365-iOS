@@ -32,20 +32,11 @@ jobs:
         run: |
           command -v xcodegen || brew install xcodegen
           xcodegen generate --spec project.yml
-      - name: Check payment contract
-        run: |
-          mkdir -p build
-          swiftc iosApp/Sources/AuctionModels.swift tests/PaymentContractChecks.swift -o build/payment-checks
-          build/payment-checks
-          find iosApp/Resources -name '*.strings' -exec plutil -lint {} \;
       - name: Build simulator
         run: |
           set -o pipefail
+          mkdir -p build
           xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build | tee build-simulator.log
-      - name: Build release iPhone target
-        run: |
-          set -o pipefail
-          xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO build | tee build-iphone.log
       - name: Launch simulator and capture
         timeout-minutes: 10
         run: |
@@ -74,6 +65,26 @@ jobs:
           if [ -d build/navigation.xcresult ]; then
             xcrun xcresulttool export attachments --path build/navigation.xcresult --output-path build/screenshots
           fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-screen-captures
+          path: |
+            build/launch.png
+            build/screenshots
+            build/navigation.xcresult
+            build-navigation.log
+            build-simulator.log
+      - name: Check payment contract
+        run: |
+          mkdir -p build
+          swiftc iosApp/Sources/AuctionModels.swift tests/PaymentContractChecks.swift -o build/payment-checks
+          build/payment-checks
+          find iosApp/Resources -name '*.strings' -exec plutil -lint {} \;
+      - name: Build release iPhone target
+        run: |
+          set -o pipefail
+          xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO build | tee build-iphone.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

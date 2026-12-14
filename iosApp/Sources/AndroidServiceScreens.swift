@@ -150,7 +150,7 @@ struct LoansLandingScreen: View {
                         benefit("verified_user", title: "loan_trusted", caption: "loan_trusted_caption")
                     }
                     NavigationLink { LoanProcessScreen(auth: auth) } label: {
-                        AndroidMenuRow(title: AndroidCopy.text("loan_credit_note"), icon: "description").padding(14)
+                        AndroidMenuRow(title: AndroidCopy.text("loan_credit_note"), icon: "description", titleSize: 14, titleWeight: .regular).padding(14)
                             .background(Color(hex: 0xE7F5ED), in: RoundedRectangle(cornerRadius: 18))
                     }.buttonStyle(.plain)
                     if inventory.cars.contains(where: { $0.status == "published" }) {

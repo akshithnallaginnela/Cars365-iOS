@@ -66,13 +66,18 @@ struct AndroidRegistrationPanel: View {
     let canSubmit: Bool
     let busy: Bool
     let onContinue: () -> Void
+    let onBack: () -> Void
     private let brands = ["Maruti Suzuki", "Hyundai", "Honda", "Tata", "Toyota", "Kia", "Mahindra", "Skoda", "Volkswagen"]
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .leading) {
                 Image("bg_reg_car").resizable().scaledToFill().frame(width: 220, height: 280).clipped()
                     .overlay(LinearGradient(colors: [Color(hex: 0xF9FAF9), .clear], startPoint: .leading, endPoint: .trailing)).frame(maxWidth: .infinity, alignment: .trailing)
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Button(action: onBack) {
+                        MaterialIcon(name: "arrow_back", size: 20).frame(width: 42, height: 42).background(.white, in: Circle())
+                            .compositingGroup().shadow(color: .black.opacity(0.16), radius: 4, y: 2)
+                    }.buttonStyle(.plain).disabled(busy).accessibilityLabel("Back to mobile number").accessibilityIdentifier("auth.registration.back")
                     BrandLogo(height: 44)
                     (Text("Complete\nYour ") + Text("Profile").foregroundColor(Cars365Style.green)).font(Cars365Style.font(28, .bold))
                     AndroidLabel(key: "personalize_experience", size: 14).foregroundStyle(Cars365Style.secondary).frame(width: 180, alignment: .leading)

@@ -18,9 +18,9 @@ struct ProfileScreen: View {
                                     .frame(width: 24, height: 24).background(Color(hex: 0x15803D), in: Circle())
                             }
                             VStack(alignment: .leading, spacing: 5) {
-                                Text(auth.customer?.name?.isEmpty == false ? auth.customer!.name! : AndroidCopy.text("profile_title")).font(Cars365Style.font(18, .bold)).lineLimit(1)
-                                HStack(spacing: 3) { MaterialIcon(name: "location_on", size: 13); Text(auth.customer?.city ?? "Hyderabad").font(Cars365Style.font(12)) }.foregroundStyle(Cars365Style.secondary)
-                                Text(AndroidCopy.text("profile_enthusiast") + " | " + AndroidCopy.text("profile_exploring")).font(Cars365Style.font(11)).foregroundStyle(Cars365Style.secondary).lineLimit(1)
+                                Text(auth.customer?.name?.isEmpty == false ? auth.customer!.name! : AndroidCopy.text("profile_title")).font(Cars365Style.font(17, .bold)).foregroundStyle(Color(hex: 0x0F172A)).lineLimit(1)
+                                HStack(spacing: 3) { MaterialIcon(name: "location_on", size: 14); Text(auth.customer?.city ?? "Hyderabad").font(Cars365Style.font(13, .semibold)) }.foregroundStyle(Color(hex: 0x334155))
+                                Text(AndroidCopy.text("profile_enthusiast") + " | " + AndroidCopy.text("profile_exploring")).font(Cars365Style.font(11.5)).foregroundStyle(Color(hex: 0x64748B)).lineLimit(1)
                             }
                             Spacer(minLength: 0)
                             NavigationLink { EditProfileScreen(auth: auth) } label: {
@@ -40,11 +40,11 @@ struct ProfileScreen: View {
                             NavigationLink { DeleteAccountScreen(auth: auth) } label: {
                                 row("delete_account_title", subtitle: "delete_account_subtitle", icon: "delete_outline", tint: 0xDC2626, fill: 0xFEE2E2)
                             }
-                            Divider()
+                            Divider().padding(.leading, 66).padding(.trailing, 16)
                             NavigationLink { MyEnquiriesScreen(auth: auth) } label: { row("my_enquiries", subtitle: "profile_enquiries_detail", icon: "question_answer", tint: 0x16A34A, fill: 0xDCFCE7) }
-                            Divider()
+                            Divider().padding(.leading, 66).padding(.trailing, 16)
                             NavigationLink { SavedCarsScreen(auth: auth, inventory: inventory) } label: { row("profile_saved_title", subtitle: "profile_saved_detail", icon: "favorite", tint: 0xE11D48, fill: 0xFFE4E6) }
-                            Divider()
+                            Divider().padding(.leading, 66).padding(.trailing, 16)
                             NavigationLink { CustomerDocumentsScreen() } label: { row("my_documents", subtitle: "profile_documents_detail", icon: "description", tint: 0x0284C7, fill: 0xE0F2FE) }
                         }.buttonStyle(.plain)
                     }
@@ -52,13 +52,13 @@ struct ProfileScreen: View {
                     AndroidCard(padding: 0, radius: 18, elevation: 2) {
                         VStack(spacing: 0) {
                             NavigationLink { NotificationsScreen(auth: auth) } label: { row("notification_title", subtitle: "notification_subtitle", icon: "notifications_none") }
-                            Divider()
+                            Divider().padding(.leading, 66).padding(.trailing, 16)
                             NavigationLink { AboutSupportScreen(page: .faq) } label: { row("faq_title", subtitle: "faq_subtitle", icon: "help_outline") }.accessibilityLabel("FAQ and support")
-                            Divider()
+                            Divider().padding(.leading, 66).padding(.trailing, 16)
                             NavigationLink { AboutSupportScreen(page: .about) } label: { row("about_cars365", subtitle: "profile_about_detail", icon: "info", tint: 0x475569, fill: 0xF1F5F9) }
-                            Divider()
+                            Divider().padding(.leading, 66).padding(.trailing, 16)
                             Link(destination: URL(string: "https://cars365.co/terms/")!) { row("terms_and_conditions", subtitle: "profile_terms_detail", icon: "verified_user", tint: 0x16A34A, fill: 0xDCFCE7) }
-                            Divider()
+                            Divider().padding(.leading, 66).padding(.trailing, 16)
                             Link(destination: URL(string: "https://cars365.co/privacy/")!) { row("privacy_policy", subtitle: "profile_privacy_detail", icon: "lock", tint: 0x9333EA, fill: 0xF3E8FF) }
                         }.buttonStyle(.plain)
                     }

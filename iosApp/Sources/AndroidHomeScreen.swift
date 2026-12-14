@@ -95,7 +95,7 @@ struct HomeScreen: View {
                 }.padding(.horizontal, 16)
                 HomeDealerContent(openBuy: openBuy).padding(.horizontal, 16)
             }.padding(.bottom, 24)
-        }.background(Color.white).toolbar(.hidden, for: .navigationBar)
+        }.clipped().background(Color.white).toolbar(.hidden, for: .navigationBar)
             .task { await inventory.loadIfNeeded() }.refreshable { await inventory.refresh() }
     }
 

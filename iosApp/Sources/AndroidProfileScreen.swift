@@ -70,7 +70,7 @@ struct ProfileScreen: View {
                     }
                 }.padding(.horizontal, 16).padding(.bottom, 28)
             }
-        }.background(Cars365Style.surface).toolbar(.hidden, for: .navigationBar)
+        }.clipped().background(Cars365Style.surface).toolbar(.hidden, for: .navigationBar)
             .confirmationDialog("Logout from CARS 365?", isPresented: $loggingOut) {
                 Button("Logout", role: .destructive) { Task { await auth.logout() } }
             }.task { await auth.loadProfile() }

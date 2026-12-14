@@ -144,19 +144,22 @@ private struct DealerHandovers: View {
                 Button { gallery = 0 } label: { HStack(spacing: 4) { AndroidLabel(key: "view_all", size: 13); MaterialIcon(name: "arrow_forward", size: 18) } }.buttonStyle(.plain).foregroundStyle(Cars365Style.green)
             }
             AndroidLabel(key: "happy_customers_detail", size: 12).foregroundStyle(Cars365Style.secondary)
+            GeometryReader { geometry in
+            let width = max(0, (geometry.size.width - 18) / 4)
             TabView(selection: $page) {
                 ForEach(0..<pages, id: \.self) { p in
                     HStack(spacing: 6) {
                         ForEach(0..<4, id: \.self) { offset in
                             let index = p * 4 + offset
                             if index < count {
-                                Button { gallery = index } label: { photo(index).aspectRatio(0.65, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 10)) }
+                                Button { gallery = index } label: { photo(index).frame(width: width, height: width / 0.65).background(.white).clipShape(RoundedRectangle(cornerRadius: 10)) }
                                     .buttonStyle(.plain).accessibilityLabel("Customer vehicle handover \(index + 1)")
-                            } else { Color.clear.aspectRatio(0.65, contentMode: .fit) }
+                            } else { Color.clear.frame(width: width, height: width / 0.65) }
                         }
                     }.tag(p)
                 }
-            }.tabViewStyle(.page(indexDisplayMode: .never)).aspectRatio(2.6, contentMode: .fit)
+            }.tabViewStyle(.page(indexDisplayMode: .never))
+            }.aspectRatio(2.6, contentMode: .fit)
             HStack(spacing: 5) { ForEach(0..<pages, id: \.self) { p in Circle().fill(page == p ? Cars365Style.green : Cars365Style.green.opacity(0.2)).frame(width: 6, height: 6) } }.frame(maxWidth: .infinity)
         }.padding(12).background(Cars365Style.paleGreen, in: RoundedRectangle(cornerRadius: 18))
             .onChange(of: count) { value in page = min(page, (value - 1) / 4); if let selected = gallery { gallery = min(selected, value - 1) } }

@@ -6,19 +6,18 @@ struct AndroidOTPPanel: View {
     let remaining: Int
     let busy: Bool
     let onBack: () -> Void
-    let onVerify: () -> Void
     let onResend: () -> Void
     @FocusState private var focused: Bool
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .leading) {
-                Image("bg_otp_car").resizable().scaledToFill().frame(width: 220, height: 310).clipped()
+                Image("bg_otp_car").resizable().scaledToFill().frame(width: 220, height: focused ? 240 : 310).clipped()
                     .overlay(LinearGradient(stops: [.init(color: Color(hex: 0xF9FAF9), location: 0), .init(color: .clear, location: 0.45)], startPoint: .leading, endPoint: .trailing))
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                VStack(alignment: .leading, spacing: 8) {
-                    Button(action: onBack) { MaterialIcon(name: "arrow_back").frame(width: 42, height: 42).background(.white, in: Circle()).shadow(color: .black.opacity(0.16), radius: 4, y: 2) }.accessibilityLabel("Change number")
-                    BrandLogo(height: 44)
-                    (Text("Verify your\n").foregroundColor(Cars365Style.ink) + Text("number").foregroundColor(Cars365Style.green)).font(Cars365Style.font(26, .heavy))
+                VStack(alignment: .leading, spacing: focused ? 6 : 8) {
+                    Button(action: onBack) { MaterialIcon(name: "arrow_back").frame(width: focused ? 36 : 42, height: focused ? 36 : 42).background(.white, in: Circle()).shadow(color: .black.opacity(0.16), radius: 4, y: 2) }.accessibilityLabel("Change number")
+                    BrandLogo(height: focused ? 36 : 44)
+                    (Text("Verify your\n").foregroundColor(Cars365Style.ink) + Text("number").foregroundColor(Cars365Style.green)).font(Cars365Style.font(focused ? 24 : 26, .heavy))
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Enter the 4-digit code sent to").font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary)
                         Text("+91 \(phone)").font(Cars365Style.font(13, .bold))
@@ -28,7 +27,7 @@ struct AndroidOTPPanel: View {
                             .padding(.horizontal, 10).frame(height: 32).background(Cars365Style.paleGreen, in: Capsule())
                     }.buttonStyle(.plain)
                 }.padding(.leading, 20).padding(.vertical, 8)
-            }.frame(height: 310)
+            }.frame(height: focused ? 240 : 310)
             AndroidCard(padding: 20, radius: 24, elevation: 4) {
                 VStack(alignment: .leading, spacing: 20) {
                     HStack(spacing: 12) {
@@ -56,10 +55,6 @@ struct AndroidOTPPanel: View {
                     } else { Button(AndroidCopy.text("resend_otp"), action: onResend).font(Cars365Style.font(13, .semibold)).disabled(busy) }
                 }
             }.padding(.horizontal, 16).padding(.top, -6)
-            Button(action: onVerify) {
-                ZStack { AndroidLabel(key: "verify_and_continue", size: 16, weight: .bold); HStack { Spacer(); if busy { ProgressView() } else { MaterialIcon(name: "arrow_forward", size: 22) } }.padding(.horizontal, 16) }
-            }.buttonStyle(BrandButtonStyle(radius: 14, disabledColor: Color(hex: 0xE4E9E6), disabledText: Color(hex: 0x7B8982)))
-                .disabled(code.count != 4 || busy).padding(16).padding(.top, 6)
         }.task { focused = true }
     }
 }

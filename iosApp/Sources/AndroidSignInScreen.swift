@@ -44,12 +44,22 @@ struct SignInScreen: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .clipped()
             .background(completingProfile || challenge != nil ? Color(hex: 0xF9FAF9) : .white)
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {
                 if canDismiss {
                     HStack { Spacer(); Button("Close", action: onDone).font(Cars365Style.font(14, .medium)).frame(minHeight: 44) }
                         .padding(.horizontal, 20).background(Color.white)
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if challenge != nil && !completingProfile {
+                    Button { Task { await verifyCode() } } label: {
+                        ZStack { AndroidLabel(key: "verify_and_continue", size: 16, weight: .bold); HStack { Spacer(); if busy { ProgressView() } else { MaterialIcon(name: "arrow_forward", size: 22) } }.padding(.horizontal, 16) }
+                    }.buttonStyle(BrandButtonStyle(radius: 14, disabledColor: Color(hex: 0xE4E9E6), disabledText: Color(hex: 0x7B8982)))
+                        .disabled(code.count != 4 || busy).accessibilityIdentifier("auth.verify")
+                        .padding(16).background(Color(hex: 0xF9FAF9))
                 }
             }
             .task(id: resendRemaining) {
@@ -110,7 +120,7 @@ struct SignInScreen: View {
     private var verification: some View {
         AndroidOTPPanel(phone: phone, code: $code, remaining: resendRemaining, busy: busy,
             onBack: { challenge = nil; code = ""; errorMessage = nil },
-            onVerify: { Task { await verifyCode() } }, onResend: { Task { await resendCode() } })
+            onResend: { Task { await resendCode() } })
     }
     private var registration: some View {
         AndroidRegistrationPanel(name: $registrationName, email: $registrationEmail, preferred: $preferredBrands,

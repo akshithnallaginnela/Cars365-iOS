@@ -7,6 +7,10 @@ final class CustomerNavigationTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.textFields["Verification code"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        let verify = app.buttons["auth.verify"]
+        XCTAssertTrue(verify.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(verify.frame.maxY, app.keyboards.firstMatch.frame.minY + 1)
+        XCTAssertFalse(verify.isEnabled)
         capture(app, "10-OTP-layout")
         app.terminate()
         app.launchArguments = ["-app.language", "en", "--ui-registration-capture"]

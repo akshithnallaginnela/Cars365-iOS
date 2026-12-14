@@ -6,12 +6,18 @@ final class CustomerNavigationTests: XCTestCase {
         app.launchArguments = ["-app.language", "en", "--ui-otp-capture"]
         app.launch()
         XCTAssertTrue(app.textFields["Verification code"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         capture(app, "10-OTP-layout")
         app.terminate()
         app.launchArguments = ["-app.language", "en", "--ui-registration-capture"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Which brands do you prefer?"].waitForExistence(timeout: 20))
         capture(app, "11-Registration-layout")
+        app.swipeUp()
+        let submit = app.buttons["Continue"].firstMatch
+        XCTAssertTrue(submit.isHittable)
+        XCTAssertFalse(submit.isEnabled)
+        capture(app, "11b-Registration-submit-reachable")
     }
     func testFirstLaunchMatchesAndroidSignInEntry() {
         let app = XCUIApplication()

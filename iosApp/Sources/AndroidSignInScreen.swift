@@ -43,6 +43,7 @@ struct SignInScreen: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(completingProfile || challenge != nil ? Color(hex: 0xF9FAF9) : .white)
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {

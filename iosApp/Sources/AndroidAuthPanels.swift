@@ -60,7 +60,7 @@ struct AndroidOTPPanel: View {
                 ZStack { AndroidLabel(key: "verify_and_continue", size: 16, weight: .bold); HStack { Spacer(); if busy { ProgressView() } else { MaterialIcon(name: "arrow_forward", size: 22) } }.padding(.horizontal, 16) }
             }.buttonStyle(BrandButtonStyle(radius: 14, disabledColor: Color(hex: 0xE4E9E6), disabledText: Color(hex: 0x7B8982)))
                 .disabled(code.count != 4 || busy).padding(16).padding(.top, 6)
-        }
+        }.task { focused = true }
     }
 }
 

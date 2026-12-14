@@ -55,7 +55,7 @@ struct BuyCarsScreen: View {
                     VStack(spacing: 8) {
                         HStack(spacing: 10) {
                             MaterialIcon(name: "search", size: 24).foregroundStyle(Cars365Style.green)
-                            TextField(AndroidCopy.text("search_placeholder"), text: $query).font(Cars365Style.font(14))
+                            TextField(AndroidCopy.text("search_placeholder"), text: $query, prompt: Text(AndroidCopy.text("search_placeholder")).foregroundColor(Cars365Style.secondary)).font(Cars365Style.font(14))
                                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                             if !query.isEmpty { Button { query = "" } label: { MaterialIcon(name: "close", size: 20) }.accessibilityLabel("Clear search") }
                         }.padding(.horizontal, 16).frame(height: 56)

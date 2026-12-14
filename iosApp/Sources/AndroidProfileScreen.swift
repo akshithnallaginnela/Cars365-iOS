@@ -101,18 +101,19 @@ struct ProfileScreen: View {
             HStack(spacing: 3) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(value).font(Cars365Style.font(20, .bold))
-                    AndroidLabel(key: key, size: 11).foregroundStyle(Cars365Style.secondary).lineLimit(1)
+                    AndroidLabel(key: key, size: 11).foregroundStyle(Cars365Style.secondary).lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 }
                 Spacer(minLength: 0)
                 MaterialIcon(name: icon, size: 17).foregroundStyle(Color(hex: tint)).frame(width: 34, height: 34).background(Color(hex: fill), in: Circle())
             }
             MaterialIcon(name: "chevron_right", size: 13).foregroundStyle(Color(hex: 0x94A3B8)).frame(maxWidth: .infinity, alignment: .trailing)
         }.frame(maxWidth: .infinity).padding(12).background(.white, in: RoundedRectangle(cornerRadius: 16))
+            .compositingGroup()
             .shadow(color: .black.opacity(0.14), radius: 3, y: 2)
     }
     private func section(_ key: String, trailing: String) -> some View {
         HStack {
-            AndroidLabel(key: key, size: 16, weight: .bold)
+            AndroidLabel(key: key, size: 18, weight: .bold).foregroundStyle(Cars365Style.ink)
             Spacer()
             if key == "profile_account" {
                 NavigationLink { MyEnquiriesScreen(auth: auth) } label: { HStack(spacing: 3) { AndroidLabel(key: trailing, size: 11); MaterialIcon(name: "chevron_right", size: 12) } }

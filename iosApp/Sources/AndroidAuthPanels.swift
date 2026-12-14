@@ -73,7 +73,7 @@ struct AndroidRegistrationPanel: View {
     let onContinue: () -> Void
     private let brands = ["Maruti Suzuki", "Hyundai", "Honda", "Tata", "Toyota", "Kia", "Mahindra", "Skoda", "Volkswagen"]
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 0) {
             ZStack(alignment: .leading) {
                 Image("bg_reg_car").resizable().scaledToFill().frame(width: 220, height: 280).clipped()
                     .overlay(LinearGradient(colors: [Color(hex: 0xF9FAF9), .clear], startPoint: .leading, endPoint: .trailing)).frame(maxWidth: .infinity, alignment: .trailing)
@@ -89,17 +89,17 @@ struct AndroidRegistrationPanel: View {
                     Divider()
                     registrationField("mail_outline", title: "email_address", hint: "email_hint", value: $email, email: true)
                 }
-            }.padding(.horizontal, 16)
+            }.padding(.horizontal, 16).padding(.top, 4)
             AndroidCard(padding: 16, radius: 24, elevation: 4) {
-                VStack(alignment: .leading, spacing: 18) {
-                    HStack(spacing: 12) {
-                        MaterialIcon(name: "directions_car", size: 23).foregroundStyle(Cars365Style.green).frame(width: 40, height: 40).background(Cars365Style.paleGreen, in: RoundedRectangle(cornerRadius: 12))
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Which brands do you prefer?").font(Cars365Style.font(15, .semibold))
-                            Text("Choose the brands you're most interested in").font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary)
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 10) {
+                        MaterialIcon(name: "directions_car", size: 20).foregroundStyle(Cars365Style.green).frame(width: 38, height: 38).background(Cars365Style.paleGreen, in: RoundedRectangle(cornerRadius: 10))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Which brands do you prefer?").font(Cars365Style.font(14, .bold)).fixedSize(horizontal: false, vertical: true)
+                            Text("Choose the brands you're most interested in").font(Cars365Style.font(11)).foregroundStyle(Cars365Style.secondary)
                         }
                         Spacer(minLength: 0)
-                        Text("Select up to 3").font(Cars365Style.font(11, .semibold)).padding(8).background(Cars365Style.paleGreen, in: RoundedRectangle(cornerRadius: 12))
+                        Text("Select up to 3").font(Cars365Style.font(10.5, .semibold)).foregroundStyle(Cars365Style.green).padding(.horizontal, 8).padding(.vertical, 4).fixedSize().background(Cars365Style.paleGreen, in: RoundedRectangle(cornerRadius: 12))
                     }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 10) {
                         ForEach(brands, id: \.self) { brand in
@@ -110,7 +110,7 @@ struct AndroidRegistrationPanel: View {
                                 VStack(spacing: 10) {
                                     Image(brandAsset(brand)).resizable().scaledToFit().frame(height: 30)
                                     Text(brand).font(Cars365Style.font(11, selected ? .bold : .medium)).lineLimit(1)
-                                }.frame(maxWidth: .infinity).frame(height: 72).padding(4)
+                                }.frame(maxWidth: .infinity).frame(height: 76)
                                     .background(selected ? Cars365Style.paleGreen : .white, in: RoundedRectangle(cornerRadius: 14))
                                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(selected ? Cars365Style.green : Cars365Style.border, lineWidth: selected ? 1.8 : 1))
                                     .overlay(alignment: .topTrailing) { if selected { MaterialIcon(name: "check", size: 11).foregroundStyle(.white).frame(width: 16, height: 16).background(Cars365Style.green, in: Circle()).padding(6) } }
@@ -118,11 +118,11 @@ struct AndroidRegistrationPanel: View {
                         }
                     }
                 }
-            }.padding(.horizontal, 16)
+            }.padding(.horizontal, 16).padding(.top, 14)
             Button(action: onContinue) {
                 ZStack { AndroidLabel(key: "action_continue", size: 16, weight: .bold); HStack { Spacer(); if busy { ProgressView() } else { MaterialIcon(name: "arrow_forward", size: 22) } }.padding(.horizontal, 16) }
-            }.buttonStyle(BrandButtonStyle(radius: 14)).disabled(busy || !canSubmit).padding(.horizontal, 16)
-            AndroidLabel(key: "profile_safe", size: 12).foregroundStyle(Cars365Style.secondary).padding(.bottom, 20)
+            }.buttonStyle(BrandButtonStyle(radius: 14)).disabled(busy || !canSubmit).padding(.horizontal, 16).padding(.top, 16)
+            AndroidLabel(key: "profile_safe", size: 12).foregroundStyle(Cars365Style.secondary).padding(.top, 14).padding(.bottom, 20)
         }
     }
     private func registrationField(_ icon: String, title: String, hint: String, value: Binding<String>, email: Bool) -> some View {

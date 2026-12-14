@@ -30,6 +30,16 @@ final class CustomerNavigationTests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["Explore auction cars"].waitForExistence(timeout: 10))
         capture(app, "02-Home-with-glass-tabs")
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["Instagram"].waitForExistence(timeout: 10))
+        capture(app, "02b-Home-social-and-handovers")
+        let handover = app.buttons["Customer vehicle handover 1"]
+        if !handover.isHittable { app.swipeUp() }
+        XCTAssertTrue(handover.waitForExistence(timeout: 10))
+        handover.tap()
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10))
+        capture(app, "02c-Customer-handover-gallery")
+        app.buttons["Close"].tap()
 
         app.tabBars.buttons["Buy Cars"].tap()
         XCTAssertTrue(app.textFields["Search brand or model (e.g. Swift, Creta)"].waitForExistence(timeout: 10))

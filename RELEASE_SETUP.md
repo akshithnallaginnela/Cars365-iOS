@@ -11,7 +11,7 @@ Do not merge or describe the app as release ready until the final native build a
 4. Enable Push Notifications for the Apple app ID, create an APNs key, and upload it to Firebase. The Xcode project includes the push entitlement and separate development/production APNs environments.
 5. The APNs payload change in `backend/src/lib/fcm.ts` is deployed to staging as version `a01c1689-9d6d-474e-9b9f-48c70b3085a2` after Cloudflare device-login approval. Staging and production API/database health checks passed. Production rollout needs explicit authorization after iOS Firebase/APNs configuration and delivery checks. No D1 migration is needed.
 6. Create signing certificates/profiles in protected CI secrets. Build a signed archive and upload to TestFlight; unsigned CI compilation does not produce an installable App Store build.
-7. Add the App Store icon, store screenshots, privacy declarations, export-compliance answers, support URLs and reviewer access. Inspect the app's privacy manifest and all SDK manifests before submission.
+7. The original Android brand icon is now included in the iOS asset catalog. Prepare store screenshots, privacy declarations, export-compliance answers, support URLs and reviewer access. Inspect the app's privacy manifest and all SDK manifests before submission.
 
 ## Required real-iPhone checks
 

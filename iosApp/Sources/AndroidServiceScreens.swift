@@ -43,7 +43,7 @@ struct SellLandingScreen: View {
                         VStack(alignment: .leading, spacing: 10) {
                             AndroidLabel(key: "sell_start_label", size: 11, weight: .bold).tracking(1).foregroundStyle(Color(hex: 0x64748B))
                             AndroidLabel(key: "car_registration_number", size: 16, weight: .bold)
-                            TextField("TS09 AB 1234", text: $registration).textInputAutocapitalization(.characters).autocorrectionDisabled().textFieldStyle(BrandFieldStyle())
+                            TextField("TS09 AB 1234", text: $registration, prompt: Text("TS09 AB 1234").foregroundColor(Color(hex: 0x94A3B8))).textInputAutocapitalization(.characters).autocorrectionDisabled().textFieldStyle(BrandFieldStyle())
                                 .onChange(of: registration) { registration = String($0.uppercased().prefix(40)); emptyWarning = false }
                             if emptyWarning { Text("Enter your car registration number.").font(Cars365Style.font(12)).foregroundStyle(.red) }
                             Button(action: proceed) {

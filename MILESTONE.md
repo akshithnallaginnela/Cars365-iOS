@@ -1,6 +1,6 @@
 # iOS parity milestone
 
-This checklist measures **20 customer feature groups** from the Android app. A group counts as complete when its iOS flow is implemented and both the simulator and unsigned iPhone targets pass macOS CI. It does **not** mean the flow has been tested on a physical iPhone. Feature groups are counted equally; this is a scope measure, not a time or effort estimate.
+This checklist tracks **20 customer feature groups** from the Android app. Implementation, native compilation, screenshot comparison and real-device behavior are separate checks. A feature count does not establish visual parity, runtime correctness or App Store readiness.
 
 | # | Feature group | Status |
 |---|---|---|
@@ -25,7 +25,9 @@ This checklist measures **20 customer feature groups** from the Android app. A g
 | 19 | Telugu/Hindi localization | Implemented; compiled |
 | 20 | About, FAQ and support content | Implemented; compiled |
 
-**Implemented and compiled scope: 19/20 = 95%.** Simulator and unsigned Release iPhone compilation, payment contract checks and translation-file validation passed for source `d9877b7` in [native CI run 49012364524](https://github.com/akshithnallaginnela/Cars365-iOS/actions/runs/49012364524). The overall run failed at simulator startup: Apple's `com.apple.locationd.migrator` stayed in data migration until the six-minute startup limit expired. Navigation tests were skipped. This percentage measures feature groups, not runtime correctness or App Store readiness.
+**Current Android-design port: verification in progress.** Source `eddb863` passed the unsigned Staging iPhone build in [package run 49288504967](https://github.com/akshithnallaginnela/Cars365-iOS/actions/runs/49288504967). The 14 December changes replace the earlier generic layouts with the current Android app's artwork, typography, screen hierarchy, vehicle detail/gallery and three-step sell flow. The native iOS glass tab bar is intentionally retained at the owner's request. The simulator capture and navigation run is [49288504946](https://github.com/akshithnallaginnela/Cars365-iOS/actions/runs/49288504946); do not treat its pending result as a pass.
+
+Eight actual Android reference captures were produced from the current source using an isolated staging instrumentation harness: Home, Buy Cars, Sell, Loans, Profile, Login, OTP and Registration. The iOS UI tests capture the matching states, plus filters, contextual sign-in and FAQ. Public browsing and OTP/registration layout previews are DEBUG-only and do not create a customer session or submit an SMS/payment request.
 
 The branch also fills earlier gaps in first-sign-in profile completion, car filters/specifications/inspection fields, engine video, share/contact actions, dealer content and service flags, offline inventory, notification tap routing, and consented location. Location collection was explicitly approved by the owner on 12 December.
 
@@ -35,9 +37,9 @@ A green compile does not verify live OTP receipt, camera/microphone behavior, pa
 
 ## Handoff for the next session
 
-Owner requested continuing tomorrow. All app changes are saved on `ios/full-parity-2026-12-12` in draft PR #1; no merge or App Store delivery has occurred.
+Current work is saved on `ios/full-parity-2026-12-12` in draft PR #1; no merge or App Store delivery has occurred. The owner installed the earlier temporary test build but has not verified the new design on a physical iPhone.
 
-- Resume simulator verification: choose the latest installed iOS runtime (the current selector chose 26.4 although 26.5 exists), start boot before compilation, then capture and inspect the app and run navigation tests. The earlier screenshot exposed letterboxing; the launch/scene metadata fix is committed in `d9877b7` and compiled, but its visual result remains unverified.
+- Finish the current simulator run, download the real screenshots and compare them against the Android references. Record named discrepancies and recapture affected screens after corrections. The latest successful staging IPA is saved locally as `Downloads/Cars365-iPhone-Test/Cars365-Android-Matched-Staging-unsigned.ipa`; it requires local signing.
 - Cloudflare device login succeeded for the existing account. Staging API version `a01c1689-9d6d-474e-9b9f-48c70b3085a2` contains the APNs payload change. Production and staging health both reported healthy Worker and database. The new APNs change is not deployed to production.
 - Apple membership and iOS Firebase registration remain unavailable per the owner. Obtain those plus APNs configuration/signing, and complete real-device runtime verification before claiming 100%.
 - The backend checkout has the APNs source/test edits among pre-existing user changes. Preserve them; do not reset, stash, commit or deploy unrelated changes without authorization.

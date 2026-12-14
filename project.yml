@@ -46,6 +46,7 @@ targets:
           PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer.staging
       base:
         PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: CARS 365
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

@@ -66,7 +66,8 @@ struct MaterialIcon: View {
         "directions_car": 0xe531, "bolt": 0xea0b, "percent": 0xeb58,
         "logout": 0xe9ba, "edit": 0xe3c9, "camera_alt": 0xe3b0,
         "mail_outline": 0xe0e1, "share": 0xe80d, "speed": 0xe9e4,
-        "local_gas_station": 0xe546, "check": 0xe5ca, "expand_more": 0xe5cf
+        "local_gas_station": 0xe546, "check": 0xe5ca, "expand_more": 0xe5cf,
+        "groups": 0xf233, "trending_up": 0xe8e5, "account_balance_wallet": 0xe850
     ]
 }
 
@@ -207,6 +208,7 @@ struct AndroidCard<Content: View>: View {
         content().padding(padding).frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.white, in: RoundedRectangle(cornerRadius: radius))
             .overlay(RoundedRectangle(cornerRadius: radius).stroke(Cars365Style.border, lineWidth: elevation > 0 ? 0 : 1))
+            .compositingGroup()
             .shadow(color: .black.opacity(elevation > 0 ? 0.16 : 0), radius: elevation * 1.5, x: 0, y: elevation)
     }
 }
@@ -272,8 +274,8 @@ struct AndroidBrandRail: View {
                             }
                             Text(brand).font(Cars365Style.font(11, selected ? .bold : .medium))
                                 .foregroundStyle(selected ? Cars365Style.green : Cars365Style.ink)
-                                .multilineTextAlignment(.center).lineLimit(2).frame(height: 28, alignment: .top)
-                        }.frame(width: 68).padding(2)
+                                .multilineTextAlignment(.center).lineLimit(2).frame(width: 54, height: 26, alignment: .top)
+                        }.padding(2).frame(width: 68)
                     }.buttonStyle(.plain).accessibilityLabel(brand)
                         .accessibilityAddTraits(selected ? .isSelected : [])
                 }

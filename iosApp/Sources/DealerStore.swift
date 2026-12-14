@@ -38,7 +38,6 @@ final class DealerStore: ObservableObject {
         return URL(string: "https://wa.me/\(digits.count == 10 ? "91" + digits : digits)")!
     }
 }
-
 struct ServiceGate<Content: View>: View {
     let enabled: Bool
     let message: String?
@@ -71,32 +70,6 @@ struct DealerMediaStrip: View {
                             .accessibilityLabel(slot == "handover" ? "Customer vehicle handover" : "CARS 365 information")
                     }
                 }
-            }
-        }
-    }
-}
-
-struct HomeDealerContent: View {
-    @ObservedObject private var dealer = DealerStore.shared
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            DealerMediaStrip(slot: "home_banner")
-            if !dealer.reviews.isEmpty {
-                Text("Customer reviews").font(.title2.bold())
-                ForEach(dealer.reviews.prefix(5)) { review in
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(review.customerName).font(.headline)
-                        Text(String(repeating: "★", count: max(0, min(5, review.rating)))).foregroundStyle(.orange)
-                        Text(review.review).font(.subheadline)
-                    }.padding().frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.background, in: RoundedRectangle(cornerRadius: 14))
-                }
-            }
-            DealerMediaStrip(slot: "handover")
-            HStack {
-                Link("Call CARS 365", destination: dealer.phoneURL)
-                Spacer()
-                Link("WhatsApp", destination: dealer.whatsappURL)
             }
         }
     }

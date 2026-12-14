@@ -43,14 +43,14 @@ struct HomeScreen: View {
                                     MaterialIcon(name: "keyboard_arrow_right", size: 19).foregroundStyle(Cars365Style.green)
                                         .frame(width: 23, height: 23).background(Cars365Style.green.opacity(0.1), in: Circle())
                                 }.padding(.horizontal, 10).padding(.bottom, 5)
-                            }.frame(maxWidth: .infinity, minHeight: 90).background(Color(hex: 0xECF8F2), in: RoundedRectangle(cornerRadius: 16))
+                            }.frame(maxWidth: .infinity, minHeight: 84).background(Color(hex: 0xECF8F2), in: RoundedRectangle(cornerRadius: 16))
                         }.buttonStyle(.plain)
                         NavigationLink { AuctionsScreen(auth: auth, inventory: inventory) } label: {
                             VStack(alignment: .leading, spacing: 5) {
                                 MaterialIcon(name: "timer", size: 19).foregroundStyle(Color(hex: 0xC36B00))
                                 Text("Auction Cars").font(Cars365Style.font(14, .bold))
                                 Text("Book fast · Limited time").font(Cars365Style.font(10)).foregroundStyle(Cars365Style.secondary)
-                            }.padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 90, alignment: .leading)
+                            }.padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
                                 .background(Color(hex: 0xFFF1BD), in: RoundedRectangle(cornerRadius: 16))
                         }.buttonStyle(.plain)
                     }
@@ -93,8 +93,7 @@ struct HomeScreen: View {
                     }
                     if let error = inventory.errorMessage { ErrorNotice(message: error) { Task { await inventory.refresh() } } }
                 }.padding(.horizontal, 16)
-                Button(action: openBuy) { HStack { Text("View More Cars"); MaterialIcon(name: "arrow_forward", size: 20) } }.buttonStyle(BrandButtonStyle(outlined: true)).padding(.horizontal, 16).padding(.top, 8)
-                HomeDealerContent().padding(.horizontal, 16)
+                HomeDealerContent(openBuy: openBuy).padding(.horizontal, 16)
             }.padding(.bottom, 24)
         }.background(Color.white).toolbar(.hidden, for: .navigationBar)
             .task { await inventory.loadIfNeeded() }.refreshable { await inventory.refresh() }
@@ -119,7 +118,7 @@ struct HomeScreen: View {
             Spacer()
             Button(action: action) {
                 HStack(spacing: 4) { AndroidLabel(key: "view_all", size: 14, weight: .bold); MaterialIcon(name: "arrow_forward", size: 16) }
-            }.buttonStyle(.plain).foregroundStyle(Cars365Style.green).frame(minHeight: 40)
+            }.buttonStyle(.plain).foregroundStyle(Cars365Style.green).frame(minHeight: 36)
         }
     }
 }

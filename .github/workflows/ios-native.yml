@@ -66,6 +66,12 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode -resultBundlePath build/navigation.xcresult CODE_SIGNING_ALLOWED=NO test | tee build-navigation.log
+      - name: Export native screen captures
+        if: always()
+        run: |
+          if [ -d build/navigation.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/navigation.xcresult --output-path build/screenshots
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -74,3 +80,4 @@ jobs:
             build-*.log
             build/launch.png
             build/navigation.xcresult
+            build/screenshots

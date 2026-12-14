@@ -1,84 +1,114 @@
 import SwiftUI
 import UIKit
+import CoreText
 
-enum Cars365Style {
-    static let green = Color(red: 26 / 255, green: 139 / 255, blue: 75 / 255)
-    static let ink = Color.primary
-    static let secondary = Color.secondary
-    static let canvas = Color(uiColor: .systemGroupedBackground)
-    static let paleGreen = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(red: 0.08, green: 0.22, blue: 0.12, alpha: 1)
-            : UIColor(red: 236 / 255, green: 248 / 255, blue: 229 / 255, alpha: 1)
-    })
-}
-
-private enum AppTab: Hashable {
+enum AppTab: String, CaseIterable, Hashable {
     case home, buy, sell, loans, profile
+    var label: String {
+        switch self {
+        case .home: return AndroidCopy.text("nav_home")
+        case .buy: return AndroidCopy.text("nav_buy_cars")
+        case .sell: return AndroidCopy.text("nav_sell")
+        case .loans: return AndroidCopy.text("nav_loans")
+        case .profile: return AndroidCopy.text("nav_profile")
+        }
+    }
+    var icon: String {
+        switch self {
+        case .home: return "home"
+        case .buy: return "search"
+        case .sell: return "sell"
+        case .loans: return "account_balance"
+        case .profile: return "person"
+        }
+    }
 }
 
 @main
 struct Cars365App: App {
+    init() {
+        for name in ["Roboto-Regular", "MaterialIcons-Regular"] {
+            if let url = Bundle.main.url(forResource: name, withExtension: "ttf") ?? Bundle.main.url(forResource: name, withExtension: "ttf", subdirectory: "Fonts") {
+                CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+            }
+        }
+    }
     @UIApplicationDelegateAdaptor(Cars365AppDelegate.self) private var delegate
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var inventory = InventoryStore()
     @StateObject private var auth = AuthStore()
     @ObservedObject private var dealer = DealerStore.shared
-    @State private var tab: AppTab = .home
-    @AppStorage("app.language") private var language = "en"
     @ObservedObject private var push = PushNotifications.shared
+    @State private var tab: AppTab = .home
+    @State private var showingSplash = true
+    @AppStorage("app.language") private var language = "en"
+
+    private var publicCapture: Bool {
+        #if DEBUG
+        // UI-test catalogue preview does not create a session or unlock private APIs.
+        return ProcessInfo.processInfo.arguments.contains("--ui-public-capture")
+        #else
+        return false
+        #endif
+    }
 
     var body: some Scene {
         WindowGroup {
-            TabView(selection: $tab) {
-                NavigationStack {
-                    HomeScreen(inventory: inventory, openBuy: { tab = .buy })
-                        .toolbar { NavigationLink("Auctions") { AuctionsScreen(auth: auth, inventory: inventory) } }
-                        .navigationDestination(for: Car.self) { car in
-                            CarDetailScreen(car: car, inventory: inventory, auth: auth)
-                        }
-                }
-                .tabItem { Label("Home", systemImage: "house") }
-                .tag(AppTab.home)
-
-                NavigationStack {
-                    BuyCarsScreen(inventory: inventory)
-                        .navigationDestination(for: Car.self) { car in
-                            CarDetailScreen(car: car, inventory: inventory, auth: auth)
-                        }
-                }
-                .tabItem { Label("Buy Cars", systemImage: "magnifyingglass") }
-                .tag(AppTab.buy)
-
-                NavigationStack {
-                    ServiceGate(enabled: dealer.config.sellEnabled, message: dealer.config.maintenanceMessage) { SellFlowScreen(auth: auth) }
-                }
-                    .tabItem { Label("Sell", systemImage: "tag") }
-                    .tag(AppTab.sell)
-
-                NavigationStack {
-                    ServiceGate(enabled: dealer.config.loansEnabled, message: dealer.config.maintenanceMessage) { LoansScreen(auth: auth) }
-                }
-                    .tabItem { Label("Loans", systemImage: "banknote") }
-                    .tag(AppTab.loans)
-
-                NavigationStack { ProfileScreen(auth: auth, inventory: inventory) }
-                    .tabItem { Label("Profile", systemImage: "person.crop.circle") }
-                    .tag(AppTab.profile)
+            Group {
+                if showingSplash {
+                    Image("cars365_launch_logo").resizable().scaledToFit()
+                        .frame(maxWidth: 320).padding(.horizontal, 40)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.white)
+                } else if !publicCapture && (auth.session == nil || auth.customer?.profileComplete == false) {
+                    SignInScreen(auth: auth, canDismiss: false) { }
+                } else { customerTabs }
             }
-            .tint(Cars365Style.green)
-            .environment(\.locale, Locale(identifier: language))
-            .id(language)
-            .task { await auth.loadFavorites() }
+            .font(Cars365Style.font()).foregroundStyle(Cars365Style.ink)
+            .tint(Cars365Style.green).preferredColorScheme(.light)
+            .environmentObject(auth).environmentObject(inventory)
+            .environment(\.locale, Locale(identifier: language)).id(language)
+            .task {
+                if auth.session != nil { await auth.loadProfile() }
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                showingSplash = false
+            }
+            .task { await auth.loadFavorites(); await dealer.refresh() }
+            .task(id: auth.customer?.id) { await push.bind(auth: auth) }
             .sheet(isPresented: Binding(get: { push.route != nil }, set: { if !$0 { push.route = nil } })) {
                 NotificationDestination(route: push.route ?? "enquiries", auth: auth, inventory: inventory)
             }
-            .task { await dealer.refresh() }
-            .task(id: auth.customer?.id) { await PushNotifications.shared.bind(auth: auth) }
             .onChange(of: scenePhase) { phase in
                 if phase == .active {
-                    Task { await PushNotifications.shared.bind(auth: auth); await dealer.refresh(); await inventory.refresh() }
+                    Task { await push.bind(auth: auth); await dealer.refresh(); await inventory.refresh() }
                 }
             }
+        }
+    }
+
+    private var customerTabs: some View {
+        TabView(selection: $tab) {
+            NavigationStack {
+                HomeScreen(inventory: inventory, auth: auth,
+                    openBuy: { tab = .buy }, openSell: { tab = .sell }, openLoans: { tab = .loans })
+                    .navigationDestination(for: Car.self) { CarDetailScreen(car: $0, inventory: inventory, auth: auth) }
+            }.tabItem { Label(AppTab.home.label, systemImage: "house") }.tag(AppTab.home)
+            NavigationStack {
+                BuyCarsScreen(inventory: inventory, onBack: { tab = .home })
+                    .navigationDestination(for: Car.self) { CarDetailScreen(car: $0, inventory: inventory, auth: auth) }
+            }.tabItem { Label(AppTab.buy.label, systemImage: "magnifyingglass") }.tag(AppTab.buy)
+            NavigationStack {
+                ServiceGate(enabled: dealer.config.sellEnabled, message: dealer.config.maintenanceMessage) {
+                    SellLandingScreen(auth: auth)
+                }
+            }.tabItem { Label(AppTab.sell.label, systemImage: "tag") }.tag(AppTab.sell)
+            NavigationStack {
+                ServiceGate(enabled: dealer.config.loansEnabled, message: dealer.config.maintenanceMessage) {
+                    LoansLandingScreen(auth: auth, inventory: inventory, openBuy: { tab = .buy })
+                }
+            }.tabItem { Label(AppTab.loans.label, systemImage: "banknote") }.tag(AppTab.loans)
+            NavigationStack {
+                ProfileScreen(auth: auth, inventory: inventory)
+            }.tabItem { Label(AppTab.profile.label, systemImage: "person.crop.circle") }.tag(AppTab.profile)
         }
     }
 }

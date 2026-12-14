@@ -64,6 +64,11 @@ final class SellDraftStore: ObservableObject {
         } catch { message = "Your saved draft could not be opened. Please try again before changing it." }
     }
 
+    func previewURL(for media: SellMediaDraft) -> URL? {
+        guard let directory, media.fileName == (media.fileName as NSString).lastPathComponent else { return nil }
+        return directory.appendingPathComponent(media.fileName)
+    }
+
     func save() {
         guard let directory else { return }
         do {

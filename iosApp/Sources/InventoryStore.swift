@@ -124,7 +124,7 @@ struct Car: Identifiable, Hashable, Codable {
 
     var coverImage: CarImage? { images.first(where: { $0.isCover == true }) ?? images.first }
     var isSold: Bool { status.lowercased() == "sold" }
-    var priceText: String { price.formatted(.currency(code: "INR").locale(Locale(identifier: "en_IN"))) }
+    var priceText: String { "₹" + price.formatted(.number.locale(Locale(identifier: "en_IN"))) }
     var mileageText: String? { mileage.map { "\($0.formatted(.number.locale(Locale(identifier: "en_IN")))) km" } }
 }
 

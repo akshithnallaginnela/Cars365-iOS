@@ -1,29 +1,62 @@
 import XCTest
 
 final class CustomerNavigationTests: XCTestCase {
-    func testPublicNavigationAndAccountEntryPoints() {
+    func testFirstLaunchMatchesAndroidSignInEntry() {
         let app = XCUIApplication()
         app.launchArguments = ["-app.language", "en"]
         app.launch()
+        XCTAssertTrue(app.staticTexts["Enter your mobile number"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.textFields["10-digit mobile number"].exists)
+        XCTAssertFalse(app.buttons["auth.send"].isEnabled)
+        capture(app, "01-Android-matched-login")
+    }
+
+    func testPublicNavigationFiltersAndAccountEntryPoints() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-app.language", "en", "--ui-public-capture"]
+        app.launch()
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20))
-        capture(app, "Home")
+        XCTAssertTrue(app.buttons["Explore auction cars"].waitForExistence(timeout: 10))
+        capture(app, "02-Home-with-glass-tabs")
+
         app.tabBars.buttons["Buy Cars"].tap()
-        XCTAssertTrue(app.navigationBars["Buy Cars"].exists)
-        capture(app, "Buy Cars")
+        XCTAssertTrue(app.textFields["Search brand or model (e.g. Swift, Creta)"].waitForExistence(timeout: 10))
+        capture(app, "03-Buy-Cars")
+        app.buttons["inventory.filters"].tap()
+        XCTAssertTrue(app.buttons["Apply filters"].waitForExistence(timeout: 10))
+        capture(app, "04-Filter-sheet")
+        app.buttons["Diesel"].tap()
+        app.buttons["Apply filters"].tap()
+        XCTAssertTrue(app.buttons["Clear all"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["inventory.filters"].label.contains("(1)"))
+        app.buttons["Clear all"].tap()
+
         app.tabBars.buttons["Sell"].tap()
+        XCTAssertTrue(app.textFields["TS09 AB 1234"].waitForExistence(timeout: 10))
+        capture(app, "05-Sell-landing")
+        app.textFields["TS09 AB 1234"].tap()
+        app.textFields["TS09 AB 1234"].typeText("TS09AB1234")
+        app.buttons["Get my car valuation"].tap()
         XCTAssertTrue(app.buttons["Sign in"].waitForExistence(timeout: 10))
         app.buttons["Sign in"].tap()
         XCTAssertTrue(app.textFields["10-digit mobile number"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.buttons["Send code"].isEnabled)
-        capture(app, "Sign in")
+        XCTAssertFalse(app.buttons["auth.send"].isEnabled)
+        capture(app, "06-Contextual-sign-in")
         app.buttons["Close"].tap()
+
         app.tabBars.buttons["Loans"].tap()
-        XCTAssertTrue(app.navigationBars["Loans"].exists)
-        capture(app, "Loans")
+        XCTAssertTrue(app.staticTexts["Car Loans"].waitForExistence(timeout: 10))
+        capture(app, "07-Loans-landing")
         app.tabBars.buttons["Profile"].tap()
-        app.buttons["FAQ and support"].tap()
+        XCTAssertTrue(app.staticTexts["My Profile"].waitForExistence(timeout: 10))
+        capture(app, "08-Profile")
+        app.swipeUp()
+        let faq = app.buttons["FAQ and support"]
+        if !faq.isHittable { app.swipeUp() }
+        XCTAssertTrue(faq.waitForExistence(timeout: 10))
+        faq.tap()
         XCTAssertTrue(app.staticTexts["Buying a car"].waitForExistence(timeout: 10))
-        capture(app, "FAQ")
+        capture(app, "09-FAQ")
     }
 
     private func capture(_ app: XCUIApplication, _ name: String) {

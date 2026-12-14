@@ -51,28 +51,28 @@ struct LocationScreen: View {
     @State private var sending = false
     @State private var message: String?
     var body: some View {
-        Form {
-            Section {
+        AndroidForm {
+            AndroidSection {
                 Text("Choose your city manually or use approximate location. If you agree, CARS 365 stores your city and detected coordinates, makes them available to authorized staff, and exports them to its Google Sheets follow-up system.")
-                    .font(.footnote)
+                    .font(Cars365Style.font(12))
                 Link("Read Privacy Policy", destination: URL(string: "https://cars365.co/privacy/")!)
                 Toggle("I agree to this location storage and sharing.", isOn: $agreed)
             }
-            Section {
+            AndroidSection {
                 TextField("City", text: $locator.city).textContentType(.addressCity)
                 Button("Detect approximate location") { locator.locate() }.disabled(!agreed || locator.busy)
                 if locator.busy { ProgressView() }
-                if let message = locator.message { Text(message).font(.footnote) }
+                if let message = locator.message { Text(message).font(Cars365Style.font(12)) }
             }
-            Section {
+            AndroidSection {
                 Button("Save city") { Task { await save() } }
                     .disabled(!agreed || locator.city.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending)
                 Button("Withdraw location consent", role: .destructive) { Task { await withdraw() } }.disabled(sending)
                 if sending { ProgressView() }
-                if let message { Text(message).font(.footnote) }
+                if let message { Text(message).font(Cars365Style.font(12)) }
             }
         }
-        .navigationTitle("Location")
+        .androidPageTitle("Location")
         .onAppear { locator.city = auth.customer?.city ?? "" }
         .onChange(of: agreed) { value in if !value { locator.location = nil } }
     }

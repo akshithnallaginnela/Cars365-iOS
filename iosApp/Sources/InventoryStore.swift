@@ -6,6 +6,8 @@ struct CarImage: Codable {
     let thumbnailUrl: String?
     let altText: String?
     let isCover: Bool?
+    let category: String?
+    let sortOrder: Int?
 
     var fullURL: URL? { url.flatMap(URL.init(string:)) }
     var thumbnailURL: URL? { (thumbnailUrl ?? url).flatMap(URL.init(string:)) }
@@ -51,6 +53,10 @@ fileprivate struct CarDTO: Decodable {
     let seating: Int?
     let bootSpace: String?
     let fuelTank: String?
+    let fuelEconomy: String?
+    let variant: String?
+    let registration: String?
+    let serviceHistory: String?
     let groundClearance: String?
     let insuranceAvailable: Bool?
     let insuranceType: String?
@@ -115,7 +121,9 @@ struct Car: Identifiable, Hashable, Codable {
             "Color": dto.color, "Engine": dto.engine, "Power": dto.power, "Torque": dto.torque,
             "Seats": dto.seating.map(String.init), "Boot space": dto.bootSpace,
             "Fuel tank": dto.fuelTank, "Ground clearance": dto.groundClearance,
-            "Insurance": dto.insuranceAvailable == true ? dto.insuranceType ?? "Available" : nil
+            "Mileage": dto.fuelEconomy, "Variant": dto.variant, "Registration": dto.registration,
+            "Maintenance": dto.serviceHistory,
+            "Insurance": dto.insuranceAvailable.map { $0 ? dto.insuranceType ?? "Yes" : "No" }
         ].compactMapValues { $0 }.filter { !$0.value.isEmpty }
     }
 

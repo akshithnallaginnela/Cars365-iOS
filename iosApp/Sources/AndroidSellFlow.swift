@@ -12,6 +12,7 @@ struct SellFlowScreen: View {
     @State private var showingSignIn = false
     @State private var selectingFiles = false
     @State private var showingCamera = false
+    @State private var showingLibrary = false
     @State private var discarding = false
     @State private var selectedAngle = "FRONT"
     @State private var requestId: String?
@@ -74,6 +75,9 @@ struct SellFlowScreen: View {
             }
             .sheet(isPresented: $showingSignIn) { SignInScreen(auth: auth) { showingSignIn = false } }
             .sheet(isPresented: $showingCamera) { VehicleCamera(video: selectedAngle == "ENGINE_VIDEO") { importMedia($0) }.ignoresSafeArea() }
+            .sheet(isPresented: $showingLibrary) {
+                VehicleLibrary(video: selectedAngle == "ENGINE_VIDEO", onPick: importMedia, onError: { store.message = $0 })
+            }
             .fileImporter(isPresented: $selectingFiles, allowedContentTypes: selectedAngle == "ENGINE_VIDEO" ? [.movie] : [.image]) { result in
                 switch result {
                 case .success(let url): importMedia(url)
@@ -143,6 +147,7 @@ struct SellFlowScreen: View {
                         Text(angleTitle(angle)).font(Cars365Style.font(12, .semibold))
                         Menu {
                             if UIImagePickerController.isSourceTypeAvailable(.camera) { Button("Use camera") { selectedAngle = angle; showingCamera = true } }
+                            Button("Photo library") { selectedAngle = angle; showingLibrary = true }
                             Button("Choose from files") { selectedAngle = angle; selectingFiles = true }
                             if store.draft.media.contains(where: { $0.angle == angle }) { Button("Remove", role: .destructive) { store.remove(angle: angle) } }
                         } label: {

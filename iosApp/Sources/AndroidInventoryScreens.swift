@@ -30,6 +30,7 @@ struct BuyCarsScreen: View {
     @State private var filters = CarFilters()
     @State private var sorting = "sort_default"
     @State private var showingFilters = false
+    @EnvironmentObject private var auth: AuthStore
     private let sortKeys = ["sort_default", "sort_price_low_high", "sort_price_high_low", "sort_year_newest", "sort_km_lowest"]
     private let prices: [(String, Int?, Int?)] = [("all_prices", nil, nil), ("under_3l", nil, 300_000), ("price_3l_5l", 300_000, 500_000), ("price_5l_10l", 500_000, 1_000_000), ("price_10l_20l", 1_000_000, 2_000_000), ("above_20l", 2_000_000, nil)]
     private var cars: [Car] {
@@ -48,17 +49,18 @@ struct BuyCarsScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            AndroidHeader(title: AndroidCopy.text("buy_cars_title"), onBack: onBack)
+            AndroidHeader(title: AndroidCopy.text("buy_cars_title"), onBack: onBack, background: Color(hex: 0xFFFAF0), contentColor: Color(hex: 0x17452F), height: 64)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {
                     VStack(spacing: 8) {
                         HStack(spacing: 10) {
-                            MaterialIcon(name: "search", size: 22).foregroundStyle(Cars365Style.secondary)
+                            MaterialIcon(name: "search", size: 24).foregroundStyle(Cars365Style.green)
                             TextField(AndroidCopy.text("search_placeholder"), text: $query).font(Cars365Style.font(14))
                                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                             if !query.isEmpty { Button { query = "" } label: { MaterialIcon(name: "close", size: 20) }.accessibilityLabel("Clear search") }
-                        }.padding(.horizontal, 16).frame(height: 52)
-                            .background(Color(hex: 0xF5F5F5), in: Capsule())
+                        }.padding(.horizontal, 16).frame(height: 56)
+                            .background(Color.white, in: Capsule()).overlay(Capsule().stroke(Cars365Style.border))
+                            .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 4) {
                                 ForEach(Array(prices.enumerated()), id: \.offset) { _, price in
@@ -70,29 +72,26 @@ struct BuyCarsScreen: View {
                                 }
                             }
                         }
-                        HStack {
-                            Button { showingFilters = true } label: {
-                                HStack(spacing: 6) {
-                                    MaterialIcon(name: "filter_list", size: 19)
-                                    Text(filters.count == 0 ? AndroidCopy.text("filters") : "\(AndroidCopy.text("filters")) (\(filters.count))")
-                                }.font(Cars365Style.font(13, .medium)).padding(.horizontal, 14).frame(height: 40)
-                                    .background(filters.count > 0 ? Cars365Style.paleGreen : .white, in: Capsule())
-                                    .overlay(Capsule().stroke(Cars365Style.border))
-                            }.buttonStyle(.plain).accessibilityIdentifier("inventory.filters")
-                            Spacer()
-                            Menu {
-                                ForEach(sortKeys, id: \.self) { key in Button(AndroidCopy.text(key)) { sorting = key } }
-                            } label: {
-                                HStack(spacing: 4) { MaterialIcon(name: "sort", size: 19); Text("Sort").font(Cars365Style.font(13)); MaterialIcon(name: "arrow_drop_down", size: 19) }.frame(height: 40)
+                    }
+                    AndroidLabel(key: "browse_by_brand", size: 16, weight: .bold)
+                    AndroidBrandRail(selection: $filters.brands)
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(cars.count) cars").font(Cars365Style.font(16, .bold))
+                            Text("Browsing as \(auth.customer?.city?.isEmpty == false ? auth.customer!.city! : "Hyderabad")").font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary)
+                            if let date = inventory.lastSuccessfulSyncAt {
+                                Text(Date().timeIntervalSince(date) < 60 ? "Synced just now" : "Updated \(date.formatted(.relative(presentation: .numeric)))").font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary)
                             }
                         }
-                    }
-                    HStack {
-                        Text("\(cars.count) cars").font(Cars365Style.font(16, .semibold))
                         Spacer()
-                        if filters.count > 0 { Button("Clear all") { filters = CarFilters() }.font(Cars365Style.font(12, .semibold)) }
-                        if inventory.isLoading { ProgressView() }
+                        Menu {
+                            ForEach(sortKeys, id: \.self) { key in Button(AndroidCopy.text(key)) { sorting = key } }
+                        } label: { Text(AndroidCopy.text(sorting)).font(Cars365Style.font(12, .bold)).lineLimit(1) }
+                        Button { showingFilters = true } label: {
+                            HStack(spacing: 5) { MaterialIcon(name: "filter_list", size: 19); Text(filters.count == 0 ? AndroidCopy.text("filters") : "\(AndroidCopy.text("filters")) (\(filters.count))").font(Cars365Style.font(12, .bold)) }.frame(minHeight: 44)
+                        }.buttonStyle(.plain).foregroundStyle(Cars365Style.green).accessibilityIdentifier("inventory.filters")
                     }
+                    if filters.count > 0 { Button("Clear all") { filters = CarFilters() }.font(Cars365Style.font(12, .semibold)) }
                     if let error = inventory.errorMessage { ErrorNotice(message: error) { Task { await inventory.refresh() } } }
                     if inventory.isLoading && inventory.cars.isEmpty {
                         ProgressView("Loading cars…").frame(maxWidth: .infinity, minHeight: 160)
@@ -101,7 +100,7 @@ struct BuyCarsScreen: View {
                     } else {
                         ForEach(cars.filter { !$0.isSold }) { car in inventoryLink(car) }
                         if cars.contains(where: \.isSold) {
-                            AndroidLabel(key: "home_recently_sold", size: 18, weight: .bold)
+                            Text("Sold cars").font(Cars365Style.font(18, .bold)).padding(.top, 20)
                             ForEach(cars.filter(\.isSold)) { car in inventoryLink(car) }
                         }
                         if inventory.hasMore {
@@ -147,16 +146,20 @@ struct CarRow: View {
                     else { Task { await auth.toggleFavorite(carId: car.id) } }
                 } label: {
                     MaterialIcon(name: auth.savedCarIds.contains(car.id) ? "favorite" : "favorite_border", size: 22)
-                        .foregroundStyle(auth.savedCarIds.contains(car.id) ? Color(hex: 0xDC2626) : Cars365Style.ink)
-                        .frame(width: 40, height: 40).background(.white, in: Circle())
+                        .foregroundStyle(auth.savedCarIds.contains(car.id) ? Color(hex: 0xDC2626) : .white)
+                        .frame(width: 44, height: 44).background(Color.black.opacity(0.22), in: Circle())
                 }.buttonStyle(.plain).padding(8).accessibilityLabel(auth.savedCarIds.contains(car.id) ? "Remove saved car" : "Save car")
             }
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(car.priceText).font(Cars365Style.font(20, .bold))
-                    if let original = car.originalPrice { Text("₹" + original.formatted(.number.locale(Locale(identifier: "en_IN")))).font(Cars365Style.font(12)).strikethrough().foregroundStyle(Cars365Style.secondary) }
+                    if let original = car.originalPrice {
+                        Text("₹" + original.formatted(.number.locale(Locale(identifier: "en_IN")))).font(Cars365Style.font(12)).strikethrough().foregroundStyle(Cars365Style.secondary)
+                        let discount = Int((Double(original - car.price) * 100 / Double(original)).rounded(.down))
+                        if discount > 0 { Text("\(discount)% off").font(Cars365Style.font(11, .semibold)).foregroundStyle(Color(hex: 0x15803D)).padding(.horizontal, 6).padding(.vertical, 3).background(Color(hex: 0xDCFCE7), in: RoundedRectangle(cornerRadius: 6)) }
+                    }
                 }
-                Text(car.name).font(Cars365Style.font(16, .bold)).lineLimit(2)
+                Text(car.year.map { "\($0) \(car.name)" } ?? car.name).font(Cars365Style.font(16, .bold)).lineLimit(2)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach([car.mileageText, car.fuelType, car.transmission, car.ownership, car.bodyType].compactMap { $0 }, id: \.self) { value in

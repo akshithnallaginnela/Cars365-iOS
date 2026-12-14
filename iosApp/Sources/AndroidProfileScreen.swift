@@ -3,14 +3,13 @@ import SwiftUI
 struct ProfileScreen: View {
     @ObservedObject var auth: AuthStore
     @ObservedObject var inventory: InventoryStore
-    @State private var signingIn = false
     @State private var loggingOut = false
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
                 header
                 VStack(spacing: 14) {
-                    AndroidCard {
+                    AndroidCard(radius: 20, elevation: 2) {
                         HStack(spacing: 12) {
                             ZStack(alignment: .bottomTrailing) {
                                 MaterialIcon(name: "person", size: 42).foregroundStyle(Color(hex: 0x15803D))
@@ -19,19 +18,16 @@ struct ProfileScreen: View {
                                     .frame(width: 24, height: 24).background(Color(hex: 0x15803D), in: Circle())
                             }
                             VStack(alignment: .leading, spacing: 5) {
-                                Text(auth.customer?.name ?? "Your account").font(Cars365Style.font(18, .bold))
+                                Text(auth.customer?.name?.isEmpty == false ? auth.customer!.name! : AndroidCopy.text("profile_title")).font(Cars365Style.font(18, .bold)).lineLimit(1)
                                 HStack(spacing: 3) { MaterialIcon(name: "location_on", size: 13); Text(auth.customer?.city ?? "Hyderabad").font(Cars365Style.font(12)) }.foregroundStyle(Cars365Style.secondary)
-                                AndroidLabel(key: "profile_exploring", size: 11).foregroundStyle(Cars365Style.secondary)
+                                Text(AndroidCopy.text("profile_enthusiast") + " | " + AndroidCopy.text("profile_exploring")).font(Cars365Style.font(11)).foregroundStyle(Cars365Style.secondary).lineLimit(1)
                             }
                             Spacer(minLength: 0)
                             NavigationLink { EditProfileScreen(auth: auth) } label: {
-                                HStack(spacing: 3) { MaterialIcon(name: "edit", size: 13); Text("Edit").font(Cars365Style.font(12, .semibold)) }
-                                    .padding(.horizontal, 10).padding(.vertical, 7).background(Cars365Style.paleGreen, in: Capsule())
+                                HStack(spacing: 3) { Text("Edit Profile").font(Cars365Style.font(12, .semibold)); MaterialIcon(name: "chevron_right", size: 13) }
+                                    .padding(.horizontal, 10).padding(.vertical, 6).overlay(Capsule().stroke(Cars365Style.green, lineWidth: 1.5))
                             }.buttonStyle(.plain).foregroundStyle(Cars365Style.green)
                         }
-                    }
-                    if auth.session == nil {
-                        Button("Sign in") { signingIn = true }.buttonStyle(BrandButtonStyle())
                     }
                     HStack(spacing: 10) {
                         NavigationLink { MyEnquiriesScreen(auth: auth) } label: { stat("—", key: "profile_enquiries", icon: "question_answer", tint: 0x16A34A, fill: 0xDCFCE7) }
@@ -39,7 +35,7 @@ struct ProfileScreen: View {
                         NavigationLink { CustomerDocumentsScreen() } label: { stat("—", key: "profile_documents", icon: "description", tint: 0x0284C7, fill: 0xE0F2FE) }
                     }.buttonStyle(.plain)
                     section("profile_account", trailing: "profile_activity")
-                    AndroidCard(padding: 14) {
+                    AndroidCard(padding: 0, radius: 18, elevation: 2) {
                         VStack(spacing: 0) {
                             NavigationLink { DeleteAccountScreen(auth: auth) } label: {
                                 row("delete_account_title", subtitle: "delete_account_subtitle", icon: "delete_outline", tint: 0xDC2626, fill: 0xFEE2E2)
@@ -53,7 +49,7 @@ struct ProfileScreen: View {
                         }.buttonStyle(.plain)
                     }
                     section("profile_app", trailing: "profile_more")
-                    AndroidCard(padding: 14) {
+                    AndroidCard(padding: 0, radius: 18, elevation: 2) {
                         VStack(spacing: 0) {
                             NavigationLink { NotificationsScreen(auth: auth) } label: { row("notification_title", subtitle: "notification_subtitle", icon: "notifications_none") }
                             Divider()
@@ -75,7 +71,6 @@ struct ProfileScreen: View {
                 }.padding(.horizontal, 16).padding(.bottom, 28)
             }
         }.background(Cars365Style.surface).toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $signingIn) { SignInScreen(auth: auth) { signingIn = false } }
             .confirmationDialog("Logout from CARS 365?", isPresented: $loggingOut) {
                 Button("Logout", role: .destructive) { Task { await auth.logout() } }
             }.task { await auth.loadProfile() }
@@ -102,18 +97,32 @@ struct ProfileScreen: View {
         }.clipped()
     }
     private func stat(_ value: String, key: String, icon: String, tint: UInt32, fill: UInt32) -> some View {
-        VStack(spacing: 7) {
-            MaterialIcon(name: icon, size: 20).foregroundStyle(Color(hex: tint)).frame(width: 36, height: 36).background(Color(hex: fill), in: Circle())
-            Text(value).font(Cars365Style.font(20, .bold))
-            AndroidLabel(key: key, size: 11).foregroundStyle(Cars365Style.secondary).lineLimit(1)
-        }.frame(maxWidth: .infinity).padding(.vertical, 12).background(.white, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Cars365Style.border))
+        VStack(spacing: 6) {
+            HStack(spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(value).font(Cars365Style.font(20, .bold))
+                    AndroidLabel(key: key, size: 11).foregroundStyle(Cars365Style.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                MaterialIcon(name: icon, size: 17).foregroundStyle(Color(hex: tint)).frame(width: 34, height: 34).background(Color(hex: fill), in: Circle())
+            }
+            MaterialIcon(name: "chevron_right", size: 13).foregroundStyle(Color(hex: 0x94A3B8)).frame(maxWidth: .infinity, alignment: .trailing)
+        }.frame(maxWidth: .infinity).padding(12).background(.white, in: RoundedRectangle(cornerRadius: 16))
+            .shadow(color: .black.opacity(0.14), radius: 3, y: 2)
     }
     private func section(_ key: String, trailing: String) -> some View {
-        HStack { AndroidLabel(key: key, size: 16, weight: .bold); Spacer(); AndroidLabel(key: trailing, size: 11).foregroundStyle(Color(hex: 0x64748B)) }.padding(.top, 4)
+        HStack {
+            AndroidLabel(key: key, size: 16, weight: .bold)
+            Spacer()
+            if key == "profile_account" {
+                NavigationLink { MyEnquiriesScreen(auth: auth) } label: { HStack(spacing: 3) { AndroidLabel(key: trailing, size: 11); MaterialIcon(name: "chevron_right", size: 12) } }
+            } else {
+                NavigationLink { AboutSupportScreen(page: .about) } label: { HStack(spacing: 3) { AndroidLabel(key: trailing, size: 11); MaterialIcon(name: "chevron_right", size: 12) } }
+            }
+        }.foregroundStyle(Color(hex: 0x64748B)).buttonStyle(.plain).padding(.top, 4)
     }
     private func row(_ key: String, subtitle: String, icon: String, tint: UInt32 = 0x1A8B4B, fill: UInt32 = 0xECF8E5) -> some View {
-        AndroidMenuRow(title: AndroidCopy.text(key), subtitle: AndroidCopy.text(subtitle), icon: icon, tint: Color(hex: tint), fill: Color(hex: fill))
+        AndroidMenuRow(title: AndroidCopy.text(key), subtitle: AndroidCopy.text(subtitle), icon: icon, tint: Color(hex: tint), fill: Color(hex: fill)).padding(.horizontal, 16)
     }
 }
 

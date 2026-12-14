@@ -15,9 +15,20 @@ struct SignInScreen: View {
     @State private var registrationName = ""
     @State private var registrationEmail = ""
     @State private var preferredBrands: Set<String> = ["Maruti Suzuki"]
-    @FocusState private var codeFocused: Bool
     private var validPhone: Bool { phone.count == 10 && phone.first.map { "6789".contains($0) } == true }
-    private let brands = ["Maruti Suzuki", "Hyundai", "Honda", "Tata", "Toyota", "Kia", "Mahindra", "Skoda", "Volkswagen"]
+    init(auth: AuthStore, canDismiss: Bool = true, onDone: @escaping () -> Void) {
+        self.auth = auth; self.canDismiss = canDismiss; self.onDone = onDone
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("--ui-otp-capture") {
+            // Layout-only fixture; the server cannot verify this nonexistent challenge.
+            _phone = State(initialValue: "6000000000")
+            _challenge = State(initialValue: OtpChallenge(challengeId: "00000000-0000-4000-8000-000000000001", resendAfterSeconds: 30))
+            _resendRemaining = State(initialValue: 30)
+        }
+        if arguments.contains("--ui-registration-capture") { _completingProfile = State(initialValue: true) }
+        #endif
+    }
 
     var body: some View {
         NavigationStack {
@@ -57,9 +68,12 @@ struct SignInScreen: View {
 
     private var mobileEntry: some View {
         VStack(spacing: 0) {
-            Image("login_welcome_founder_new_logo").resizable().scaledToFill()
-                .frame(maxWidth: .infinity).frame(height: 430).clipped()
-                .overlay(alignment: .bottom) { LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom).frame(height: 72) }
+            GeometryReader { geometry in
+                Image("login_welcome_founder_new_logo").resizable().scaledToFill()
+                    .frame(width: geometry.size.width, height: 430, alignment: .top).clipped()
+                    .accessibilityLabel("CARS 365 welcome").accessibilityIdentifier("auth.hero")
+                    .overlay(alignment: .bottom) { LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom).frame(height: 72) }
+            }.frame(height: 430)
             VStack(spacing: 0) {
                 Capsule().fill(Color(hex: 0xDDE3EA)).frame(width: 48, height: 4)
                 AndroidLabel(key: "enter_mobile_number", size: 22, weight: .bold).multilineTextAlignment(.center).padding(.top, 20)
@@ -76,8 +90,8 @@ struct SignInScreen: View {
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(phone.isEmpty ? Cars365Style.border : Cars365Style.green))
                     .padding(.top, 22)
                 Button { Task { await sendCode() } } label: {
-                    HStack { Spacer(); AndroidLabel(key: "action_continue", size: 16, weight: .bold); if busy { ProgressView().tint(.white) } else { MaterialIcon(name: "arrow_forward", size: 20) }; Spacer() }
-                }.buttonStyle(BrandButtonStyle()).disabled(!validPhone || busy).padding(.top, 16).accessibilityIdentifier("auth.send")
+                    ZStack { AndroidLabel(key: "action_continue", size: 16, weight: .bold); HStack { Spacer(); if busy { ProgressView() } else { MaterialIcon(name: "arrow_forward", size: 22) } }.padding(.horizontal, 16) }
+                }.buttonStyle(BrandButtonStyle(radius: 14, disabledColor: Color(hex: 0xE4E9E6), disabledText: Color(hex: 0x7B8982))).disabled(!validPhone || busy).padding(.top, 16).accessibilityIdentifier("auth.send")
                 HStack(spacing: 10) {
                     MaterialIcon(name: "verified_user", size: 28).foregroundStyle(Cars365Style.green)
                     VStack(alignment: .leading, spacing: 3) {
@@ -93,92 +107,14 @@ struct SignInScreen: View {
     }
 
     private var verification: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            ZStack(alignment: .topLeading) {
-                Image("bg_otp_car").resizable().scaledToFill().frame(width: 220, height: 220).clipped()
-                    .overlay(LinearGradient(colors: [Color(hex: 0xF9FAF9), .clear], startPoint: .leading, endPoint: .trailing))
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                VStack(alignment: .leading, spacing: 16) {
-                    Button { challenge = nil; code = ""; errorMessage = nil } label: {
-                        MaterialIcon(name: "arrow_back", size: 24).frame(width: 42, height: 42).background(.white, in: Circle())
-                    }.accessibilityLabel("Change number")
-                    BrandLogo(height: 44)
-                    Text("Enter OTP").font(Cars365Style.font(24, .bold))
-                    AndroidLabel(key: "enter_otp_code", size: 14).foregroundStyle(Cars365Style.secondary)
-                }.frame(maxWidth: .infinity, alignment: .leading)
-            }.frame(height: 220)
-            AndroidCard(padding: 20) {
-                VStack(spacing: 18) {
-                    HStack {
-                        Text("+91 \(phone)").font(Cars365Style.font(16, .semibold))
-                        Button("Edit") { challenge = nil; code = ""; errorMessage = nil }.font(Cars365Style.font(13, .semibold))
-                    }
-                    ZStack {
-                        HStack(spacing: 12) {
-                            ForEach(0..<4) { index in
-                                Text(code.count > index ? String(Array(code)[index]) : "")
-                                    .font(Cars365Style.font(24, .bold)).frame(maxWidth: .infinity).frame(height: 58)
-                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(code.count == index ? Cars365Style.green : Cars365Style.border))
-                            }
-                        }.contentShape(Rectangle()).onTapGesture { codeFocused = true }.accessibilityHidden(true)
-                        TextField("Verification code", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode)
-                            .focused($codeFocused).opacity(0.02).frame(height: 58)
-                            .onChange(of: code) { code = String($0.filter { "0123456789".contains($0) }.prefix(4)) }
-                    }
-                    Button { Task { await verifyCode() } } label: {
-                        HStack { AndroidLabel(key: "verify_and_continue", size: 16, weight: .semibold); if busy { ProgressView().tint(.white) } }
-                    }.buttonStyle(BrandButtonStyle()).disabled(code.count != 4 || busy)
-                    Button(resendRemaining > 0 ? "Resend in \(resendRemaining)s" : AndroidCopy.text("resend_otp")) { Task { await resendCode() } }
-                        .font(Cars365Style.font(14, .medium)).disabled(resendRemaining > 0 || busy)
-                }
-            }
-            legalText
-        }.padding(20)
+        AndroidOTPPanel(phone: phone, code: $code, remaining: resendRemaining, busy: busy,
+            onBack: { challenge = nil; code = ""; errorMessage = nil },
+            onVerify: { Task { await verifyCode() } }, onResend: { Task { await resendCode() } })
     }
-
     private var registration: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            ZStack(alignment: .leading) {
-                Image("bg_reg_car").resizable().scaledToFill().frame(width: 200, height: 200).clipped().opacity(0.45).frame(maxWidth: .infinity, alignment: .trailing)
-                VStack(alignment: .leading, spacing: 12) {
-                    BrandLogo(height: 48)
-                    Text("Complete your profile").font(Cars365Style.font(24, .bold))
-                    Text("Let's get to know you better.").font(Cars365Style.font(14)).foregroundStyle(Cars365Style.secondary)
-                }
-            }.frame(height: 200)
-            AndroidCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    AndroidLabel(key: "full_name_label", size: 14, weight: .semibold)
-                    TextField(AndroidCopy.text("profile_name_hint"), text: $registrationName).textContentType(.name).textFieldStyle(BrandFieldStyle())
-                    AndroidLabel(key: "email_address_label", size: 14, weight: .semibold)
-                    TextField("Email address (optional)", text: $registrationEmail).keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).textFieldStyle(BrandFieldStyle())
-                }
-            }
-            AndroidCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack { Text("Preferred brands").font(Cars365Style.font(16, .bold)); Spacer(); Text("Select up to 3").font(Cars365Style.font(11)).foregroundStyle(Cars365Style.green) }
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 10) {
-                        ForEach(brands, id: \.self) { brand in
-                            Button {
-                                if preferredBrands.contains(brand) { preferredBrands.remove(brand) }
-                                else if preferredBrands.count < 3 { preferredBrands.insert(brand) }
-                            } label: {
-                                VStack(spacing: 5) {
-                                    Image(brandAsset(brand)).resizable().scaledToFit().frame(height: 34)
-                                    Text(brand).font(Cars365Style.font(10, .medium)).lineLimit(1)
-                                }.frame(maxWidth: .infinity).padding(8)
-                                    .background(preferredBrands.contains(brand) ? Cars365Style.softGreen : .white, in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(preferredBrands.contains(brand) ? Cars365Style.green : Cars365Style.border))
-                            }.buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-            Button { Task { await saveRegistration() } } label: { AndroidLabel(key: "action_continue", size: 16, weight: .semibold) }
-                .buttonStyle(BrandButtonStyle()).disabled(auth.isBusy || registrationName.trimmingCharacters(in: .whitespacesAndNewlines).count < 2 || !validEmail)
-            AndroidLabel(key: "profile_safe", size: 12).foregroundStyle(Cars365Style.secondary).frame(maxWidth: .infinity)
-        }.padding(20)
+        AndroidRegistrationPanel(name: $registrationName, email: $registrationEmail, preferred: $preferredBrands,
+            canSubmit: registrationName.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 && validEmail,
+            busy: auth.isBusy, onContinue: { Task { await saveRegistration() } })
     }
 
     private var legalText: some View {

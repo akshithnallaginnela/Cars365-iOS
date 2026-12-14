@@ -54,6 +54,7 @@ fileprivate struct CarDTO: Decodable {
     let bootSpace: String?
     let fuelTank: String?
     let fuelEconomy: String?
+    let fuelEconomyKmpl: Double?
     let variant: String?
     let registration: String?
     let serviceHistory: String?
@@ -121,7 +122,8 @@ struct Car: Identifiable, Hashable, Codable {
             "Color": dto.color, "Engine": dto.engine, "Power": dto.power, "Torque": dto.torque,
             "Seats": dto.seating.map(String.init), "Boot space": dto.bootSpace,
             "Fuel tank": dto.fuelTank, "Ground clearance": dto.groundClearance,
-            "Mileage": dto.fuelEconomy, "Variant": dto.variant, "Registration": dto.registration,
+            "Mileage": dto.fuelEconomyKmpl.map { $0.formatted(.number.precision(.fractionLength(0...1))) + " kmpl" } ?? dto.fuelEconomy,
+            "Variant": dto.variant ?? dto.model, "Registration": dto.registration,
             "Maintenance": dto.serviceHistory,
             "Insurance": dto.insuranceAvailable.map { $0 ? dto.insuranceType ?? "Yes" : "No" }
         ].compactMapValues { $0 }.filter { !$0.value.isEmpty }
@@ -208,6 +210,7 @@ final class InventoryStore: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var isLoadingMore = false
     @Published private(set) var errorMessage: String?
+    @Published private(set) var lastSuccessfulSyncAt: Date?
     private var hasLoaded = false
     private var nextCursor: String?
     private let api = CarsAPI()
@@ -221,6 +224,7 @@ final class InventoryStore: ObservableObject {
            let saved = try? JSONDecoder().decode(Snapshot.self, from: data),
            Date().timeIntervalSince(saved.savedAt) < 7 * 86_400 {
             cars = saved.cars
+            lastSuccessfulSyncAt = saved.savedAt
             errorMessage = "Showing saved inventory. Connect to refresh prices and availability."
         }
     }
@@ -246,6 +250,7 @@ final class InventoryStore: ObservableObject {
         do {
             let page = try await api.cars()
             cars = page.cars
+            lastSuccessfulSyncAt = Date()
             saveCache()
             nextCursor = page.nextCursor
             hasLoaded = true

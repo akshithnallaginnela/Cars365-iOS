@@ -8,7 +8,10 @@ struct HomeScreen: View {
     let openLoans: () -> Void
     @ObservedObject private var dealer = DealerStore.shared
     @State private var selectedBrand: String?
-    private let brands = ["Maruti Suzuki", "Hyundai", "Honda", "Tata", "Toyota", "Kia", "Mahindra", "MG", "Skoda", "Volkswagen", "Renault", "Nissan", "Ford", "BMW", "Mercedes", "Audi"]
+    private var brands: [String] {
+        let featured = ["Maruti Suzuki", "Hyundai", "Honda", "Tata", "Toyota", "Kia", "Mahindra", "MG"]
+        return featured + androidCarBrands.filter { !featured.contains($0) }
+    }
 
     private var homeCars: [Car] {
         let filtered = inventory.cars.filter { selectedBrand == nil || ($0.brand ?? "").localizedCaseInsensitiveCompare(selectedBrand!) == .orderedSame }
@@ -55,25 +58,11 @@ struct HomeScreen: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     sectionHeading("browse_by_brand", action: openBuy)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(alignment: .top, spacing: 10) {
-                            ForEach(brands, id: \.self) { brand in
-                                Button { selectedBrand = selectedBrand == brand ? nil : brand } label: {
-                                    VStack(spacing: 5) {
-                                        Image(brandAsset(brand)).resizable().scaledToFit().padding(7)
-                                            .frame(width: 58, height: 58)
-                                            .background(selectedBrand == brand ? Cars365Style.paleGreen : .white, in: RoundedRectangle(cornerRadius: 12))
-                                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(selectedBrand == brand ? Cars365Style.green : Cars365Style.border))
-                                        Text(brand).font(Cars365Style.font(10, .medium)).lineLimit(1).frame(width: 68)
-                                    }
-                                }.buttonStyle(.plain).accessibilityAddTraits(selectedBrand == brand ? .isSelected : [])
-                            }
-                        }.padding(.horizontal, 2)
-                    }
+                    AndroidBrandRail(selection: Binding(get: { selectedBrand.map { Set([$0]) } ?? [] }, set: { selectedBrand = $0.first }), brands: brands, singleSelection: true)
                 }.padding(.horizontal, 16)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    sectionHeading("home_available_cars", action: openBuy)
+                    sectionHeading(homeCars.first?.isSold == true ? "home_recently_sold" : "home_available_cars", action: openBuy)
                     if inventory.isLoading && inventory.cars.isEmpty {
                         ProgressView("Loading cars…").frame(maxWidth: .infinity, minHeight: 120)
                     } else if homeCars.isEmpty {
@@ -82,16 +71,20 @@ struct HomeScreen: View {
                         if let first = homeCars.first {
                             NavigationLink(value: first) {
                                 HStack(spacing: 10) {
-                                    CarPhoto(url: first.coverImage?.thumbnailURL).frame(width: 96, height: 66).clipped()
-                                    VStack(alignment: .leading, spacing: 5) {
-                                        Text(first.name).font(Cars365Style.font(13, .bold)).lineLimit(1)
-                                        Text(first.isSold ? "Sold out" : first.priceText).font(Cars365Style.font(13, .bold))
+                                    ZStack {
+                                        CarPhoto(url: first.coverImage?.thumbnailURL)
+                                        if first.isSold { Image("sold_out_badge").resizable().scaledToFit().frame(width: 112, height: 48) }
+                                    }.frame(width: 124, height: 96).clipped()
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(first.year.map { "\($0) \(first.name)" } ?? first.name).font(Cars365Style.font(13, .bold)).lineLimit(1)
+                                        Text([first.mileageText, first.fuelType].compactMap { $0 }.joined(separator: " · ")).font(Cars365Style.font(11)).foregroundStyle(Cars365Style.secondary).lineLimit(1)
+                                        Text(first.isSold ? "Sold" : first.priceText).font(Cars365Style.font(13, .bold))
                                             .foregroundStyle(first.isSold ? Color(hex: 0xDC2626) : Cars365Style.green)
                                     }
                                     Spacer(minLength: 0)
                                     MaterialIcon(name: "keyboard_arrow_right", size: 18).foregroundStyle(Cars365Style.green).padding(.trailing, 8)
-                                }.padding(4).background(Color.white, in: RoundedRectangle(cornerRadius: 14))
-                                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Cars365Style.border)).clipShape(RoundedRectangle(cornerRadius: 14))
+                                }.background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Cars365Style.border)).clipShape(RoundedRectangle(cornerRadius: 12))
                             }.buttonStyle(.plain)
                         }
                         ForEach(Array(homeCars.dropFirst())) { car in
@@ -100,6 +93,7 @@ struct HomeScreen: View {
                     }
                     if let error = inventory.errorMessage { ErrorNotice(message: error) { Task { await inventory.refresh() } } }
                 }.padding(.horizontal, 16)
+                Button(action: openBuy) { HStack { Text("View More Cars"); MaterialIcon(name: "arrow_forward", size: 20) } }.buttonStyle(BrandButtonStyle(outlined: true)).padding(.horizontal, 16).padding(.top, 8)
                 HomeDealerContent().padding(.horizontal, 16)
             }.padding(.bottom, 24)
         }.background(Color.white).toolbar(.hidden, for: .navigationBar)

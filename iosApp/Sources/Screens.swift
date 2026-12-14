@@ -11,7 +11,7 @@ struct CarPhoto: View {
             switch phase {
             case .success(let image): image.resizable().scaledToFill()
             case .failure: placeholder
-            case .empty: placeholder.overlay(ProgressView())
+            case .empty: placeholder.overlay { if url != nil { ProgressView() } }
             @unknown default: placeholder
             }
         }
@@ -21,7 +21,7 @@ struct CarPhoto: View {
 
     private var placeholder: some View {
         Rectangle().fill(Color.gray.opacity(0.1))
-            .overlay(Image(systemName: "car.side").font(.title2).foregroundStyle(.secondary))
+            .overlay(MaterialIcon(name: "directions_car", size: 28).foregroundStyle(Cars365Style.secondary))
     }
 }
 
@@ -31,12 +31,13 @@ struct ErrorNotice: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(message).font(.footnote).foregroundStyle(Cars365Style.ink)
+            Text(message).font(Cars365Style.font(12)).foregroundStyle(Cars365Style.ink)
             Spacer()
-            Button("Retry", action: retry).font(.footnote.bold())
+            Button("Retry", action: retry).font(Cars365Style.font(12, .bold))
         }
         .padding(14)
-        .glassPanel()
+        .background(Cars365Style.paleGreen, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Cars365Style.border))
     }
 }
 

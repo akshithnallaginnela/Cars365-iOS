@@ -48,7 +48,7 @@ struct MaterialIcon: View {
     var size: CGFloat = 24
     var body: some View {
         if let value = Self.glyphs[name], let scalar = UnicodeScalar(value) {
-            Text(String(scalar)).font(.custom("MaterialIcons-Regular", size: size))
+            Text(String(scalar)).font(.custom("MaterialIcons-Regular", fixedSize: size))
                 .accessibilityHidden(true)
         } else {
             Image(systemName: name).font(.system(size: size)).accessibilityHidden(true)
@@ -117,6 +117,9 @@ struct AndroidHeader: View {
     let title: String
     var showBack = true
     var onBack: (() -> Void)? = nil
+    var background: Color = .white
+    var contentColor = Cars365Style.ink
+    var height: CGFloat = 56
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         HStack(spacing: 4) {
@@ -127,8 +130,8 @@ struct AndroidHeader: View {
             }
             Text(LocalizedStringKey(title)).font(Cars365Style.font(18, .bold))
             Spacer()
-        }.padding(.horizontal, showBack ? 8 : 16).frame(height: 56)
-            .foregroundStyle(Cars365Style.ink).background(Color.white)
+        }.padding(.horizontal, showBack ? 8 : 16).frame(height: height)
+            .foregroundStyle(contentColor).background(background.ignoresSafeArea(edges: .top))
     }
 }
 
@@ -173,13 +176,16 @@ extension View {
 
 struct BrandButtonStyle: ButtonStyle {
     var outlined = false
+    var radius: CGFloat = 28
+    var disabledColor: Color? = nil
+    var disabledText: Color? = nil
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(Cars365Style.font(16, .semibold))
             .frame(maxWidth: .infinity).frame(minHeight: 52)
-            .foregroundStyle(outlined ? Cars365Style.green : .white)
-            .background(outlined ? Color.white : Cars365Style.green.opacity(enabled ? 1 : 0.45), in: Capsule())
-            .overlay(Capsule().stroke(outlined ? Cars365Style.green : .clear))
+            .foregroundStyle(outlined ? Cars365Style.green : enabled ? .white : disabledText ?? .white)
+            .background(outlined ? Color.white : enabled ? Cars365Style.green : disabledColor ?? Cars365Style.green.opacity(0.45), in: RoundedRectangle(cornerRadius: radius))
+            .overlay(RoundedRectangle(cornerRadius: radius).stroke(outlined ? Cars365Style.green : .clear))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -194,11 +200,14 @@ struct BrandFieldStyle: TextFieldStyle {
 
 struct AndroidCard<Content: View>: View {
     var padding: CGFloat = 16
+    var radius: CGFloat = 16
+    var elevation: CGFloat = 0
     @ViewBuilder let content: () -> Content
     var body: some View {
         content().padding(padding).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Cars365Style.border, lineWidth: 1))
+            .background(Color.white, in: RoundedRectangle(cornerRadius: radius))
+            .overlay(RoundedRectangle(cornerRadius: radius).stroke(Cars365Style.border, lineWidth: elevation > 0 ? 0 : 1))
+            .shadow(color: .black.opacity(elevation > 0 ? 0.16 : 0), radius: elevation * 1.5, x: 0, y: elevation)
     }
 }
 
@@ -211,14 +220,14 @@ struct AndroidMenuRow: View {
     var body: some View {
         HStack(spacing: 12) {
             MaterialIcon(name: icon, size: 21).foregroundStyle(tint)
-                .frame(width: 40, height: 40).background(fill, in: RoundedRectangle(cornerRadius: 12))
+                .frame(width: 38, height: 38).background(fill, in: Circle())
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(Cars365Style.font(14, .semibold))
+                Text(title).font(Cars365Style.font(15, .semibold))
                 if let subtitle { Text(subtitle).font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary) }
             }
             Spacer(minLength: 4)
-            MaterialIcon(name: "chevron_right", size: 21).foregroundStyle(Color(hex: 0x94A3B8))
-        }.foregroundStyle(Cars365Style.ink).frame(minHeight: 64).contentShape(Rectangle())
+            MaterialIcon(name: "chevron_right", size: 13).foregroundStyle(Color(hex: 0x94A3B8))
+        }.foregroundStyle(Cars365Style.ink).frame(minHeight: 66).contentShape(Rectangle())
     }
 }
 
@@ -233,5 +242,42 @@ struct AndroidBanner: View {
                     placeholder: { Image(fallback).resizable().scaledToFit() }
             } else { Image(fallback).resizable().scaledToFit() }
         }.aspectRatio(3, contentMode: .fit)
+    }
+}
+
+let androidCarBrands = ["Tata", "Maruti Suzuki", "Mahindra", "Hyundai", "Toyota", "Kia", "Skoda", "MG", "BMW", "Renault", "Honda", "Mercedes", "Volkswagen", "Land Rover", "Audi", "Nissan", "Citroen", "BYD", "VinFast", "Volvo", "Lexus", "Jaguar", "Force Motors", "Ford"]
+
+struct AndroidBrandRail: View {
+    @Binding var selection: Set<String>
+    var brands = androidCarBrands
+    var singleSelection = false
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(brands, id: \.self) { brand in
+                    let selected = selection.contains(brand)
+                    Button {
+                        if selected { selection.remove(brand) }
+                        else if singleSelection { selection = [brand] }
+                        else { selection.insert(brand) }
+                    } label: {
+                        VStack(spacing: 4) {
+                            ZStack(alignment: .topTrailing) {
+                                Image(brandAsset(brand)).resizable().scaledToFit().padding(4).frame(width: 50, height: 50)
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? Cars365Style.green : Cars365Style.border, lineWidth: selected ? 1.8 : 1))
+                                if selected {
+                                    MaterialIcon(name: "check", size: 9).foregroundStyle(.white).frame(width: 13, height: 13)
+                                        .background(Cars365Style.green, in: Circle()).padding(3)
+                                }
+                            }
+                            Text(brand).font(Cars365Style.font(11, selected ? .bold : .medium))
+                                .foregroundStyle(selected ? Cars365Style.green : Cars365Style.ink)
+                                .multilineTextAlignment(.center).lineLimit(2).frame(height: 28, alignment: .top)
+                        }.frame(width: 68).padding(2)
+                    }.buttonStyle(.plain).accessibilityLabel(brand)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+        }
     }
 }

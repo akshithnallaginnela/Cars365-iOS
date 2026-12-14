@@ -39,7 +39,7 @@ struct SellLandingScreen: View {
                 if let latest { ApplicationStatusCard(request: latest, kind: "sell").padding(.horizontal, 16) }
                 if let errorMessage { ErrorNotice(message: errorMessage) { Task { await loadStatus() } }.padding(.horizontal, 16) }
                 if !checking && !locked {
-                    AndroidCard(padding: 20) {
+                    AndroidCard(padding: 20, radius: 20, elevation: 3) {
                         VStack(alignment: .leading, spacing: 10) {
                             AndroidLabel(key: "sell_start_label", size: 11, weight: .bold).tracking(1).foregroundStyle(Color(hex: 0x64748B))
                             AndroidLabel(key: "car_registration_number", size: 16, weight: .bold)
@@ -49,8 +49,10 @@ struct SellLandingScreen: View {
                             Button(action: proceed) {
                                 HStack { AndroidLabel(key: "get_my_car_valuation", size: 15, weight: .bold); MaterialIcon(name: "arrow_forward", size: 20) }
                             }.buttonStyle(BrandButtonStyle()).padding(.top, 6)
-                            AndroidLabel(key: "sell_quick", size: 12).foregroundStyle(Cars365Style.secondary).frame(maxWidth: .infinity)
-                            AndroidLabel(key: "sell_valuation_info", size: 12).foregroundStyle(Cars365Style.secondary).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                            HStack(spacing: 12) { Rectangle().fill(Cars365Style.border).frame(height: 1); Text("or").font(Cars365Style.font(12)).foregroundStyle(Color(hex: 0x94A3B8)); Rectangle().fill(Cars365Style.border).frame(height: 1) }.padding(.top, 4)
+                            Button { presentingForm = true } label: {
+                                AndroidLabel(key: "enter_car_details_manually", size: 14, weight: .semibold).underline().frame(maxWidth: .infinity, minHeight: 40)
+                            }.buttonStyle(.plain).foregroundStyle(Color(hex: 0x15803D))
                         }
                     }.padding(.horizontal, 16)
                 }
@@ -61,14 +63,6 @@ struct SellLandingScreen: View {
                         sellStep(2, title: "step_share_photos", subtitle: "sell_upload_photos", icon: "search")
                         sellStep(3, title: "step_get_paid", subtitle: "sell_receive_offer", icon: "check_circle")
                     }
-                    HStack {
-                        Spacer()
-                        VStack(spacing: 0) {
-                            HStack(spacing: 5) { AndroidLabel(key: "sell_good", size: 17, weight: .bold); AndroidLabel(key: "sell_brighter", size: 17, weight: .bold).foregroundStyle(Cars365Style.green) }
-                            AndroidLabel(key: "sell_tomorrows", size: 17, weight: .bold).foregroundStyle(Cars365Style.green)
-                        }
-                        Spacer()
-                    }.padding(.vertical, 8)
                     Button { controlSheet = true } label: {
                         AndroidMenuRow(title: AndroidCopy.text("sell_control"), subtitle: AndroidCopy.text("sell_review_decide"), icon: "verified_user")
                             .padding(.horizontal, 16).background(Color(hex: 0xEAF7EE), in: RoundedRectangle(cornerRadius: 16))
@@ -106,13 +100,16 @@ struct SellLandingScreen: View {
         } catch { if owner == auth.customer?.id { errorMessage = error.localizedDescription } }
     }
     private func sellStep(_ number: Int, title: String, subtitle: String, icon: String) -> some View {
-        VStack(spacing: 6) {
-            MaterialIcon(name: icon, size: 24).foregroundStyle(Cars365Style.green)
-            AndroidLabel(key: title, size: 11, weight: .bold).multilineTextAlignment(.center)
+        VStack(spacing: 2) {
+            HStack(spacing: 8) {
+                Text(String(number)).font(Cars365Style.font(11, .bold)).foregroundStyle(.white).frame(width: 20, height: 20).background(number == 1 ? Cars365Style.green : Color(hex: 0x94A3B8), in: Circle())
+                MaterialIcon(name: icon, size: 24).foregroundStyle(number == 1 ? Cars365Style.green : Color(hex: 0x475569))
+            }
+            Spacer(minLength: 8)
+            AndroidLabel(key: title, size: 12, weight: .bold).multilineTextAlignment(.center).foregroundStyle(number == 1 ? Cars365Style.green : Cars365Style.ink)
             AndroidLabel(key: subtitle, size: 10).foregroundStyle(Cars365Style.secondary).multilineTextAlignment(.center)
-        }.padding(.horizontal, 8).frame(maxWidth: .infinity).frame(minHeight: 108)
-            .background(number == 1 ? Cars365Style.paleGreen : .white, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Cars365Style.border))
+        }.padding(.horizontal, 8).padding(.vertical, 10).frame(maxWidth: .infinity).frame(height: 108)
+            .background(number == 1 ? Color(hex: 0xE8F5EB) : Color(hex: 0xF1F5F9), in: RoundedRectangle(cornerRadius: 14))
     }
 }
 

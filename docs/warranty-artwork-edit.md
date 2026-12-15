@@ -1,0 +1,7 @@
+# Warranty artwork edit
+
+Replaced `iosApp/Resources/AndroidArtwork.xcassets/engine_warranty_badge.imageset/engine_warranty_badge.png` using the built-in image generation/editing tool. The image has a real alpha channel. The shield face and gold border were removed; the wings, stars, wording, plaques, ribbon and handshake remain. The generated raster was visually inspected, but its retained shapes are not guaranteed to be pixel-identical to the original. Native iPhone rendering still needs verification.
+
+Final prompt:
+
+> Use case: precise-object-edit / background-extraction. Edit target: the attached existing CARS 365 1 YEAR ENGINE WARRANTY badge. Remove ONLY the large shield behind the content: remove its entire dark green shield face and its gold outer shield outline/border, leaving genuine transparent pixels where that shield was. Keep the original left and right gold laurel wings, all three gold stars, exactly the original gold '1 YEAR', white 'ENGINE' on its original red plaque, white 'WARRANTY' on its original green ribbon, and the gold handshake. Preserve all those retained foreground elements, their exact words, original shapes, colors, highlights, sizing, positioning and layout. Keep the red ENGINE plaque and green WARRANTY ribbon intact. No redesign, no new elements, no shield or shield border remaining, no solid background, no checkerboard baked into image. Output PNG with real alpha transparency. Use the same 640x590 canvas and composition if supported. This is a precise removal of only the shield, not a recreation of the badge.

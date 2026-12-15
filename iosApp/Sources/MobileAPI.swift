@@ -11,7 +11,8 @@ enum MobileAPI {
     static func request<T: Decodable>(_ path: String, method: String = "GET", body: Data? = nil,
         token: String? = nil, contentType: String = "application/json",
         headers: [String: String] = [:]) async throws -> T {
-        var request = URLRequest(url: APIConfiguration.baseURL.appendingPathComponent(path))
+        var request = URLRequest(url: APIConfiguration.baseURL.appendingPathComponent(path),
+            cachePolicy: .reloadIgnoringLocalCacheData)
         request.httpMethod = method
         request.httpBody = body
         request.timeoutInterval = method == "PUT" ? 120 : 30
@@ -19,7 +20,7 @@ enum MobileAPI {
         if body != nil { request.setValue(contentType, forHTTPHeaderField: "Content-Type") }
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await HTTPTransport.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw AuthError.invalidResponse }
         if http.statusCode == 401 { throw AuthError.unauthorized }
         guard (200..<300).contains(http.statusCode) else {

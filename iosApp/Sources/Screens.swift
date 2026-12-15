@@ -7,16 +7,27 @@ struct CarPhoto: View {
     let url: URL?
 
     var body: some View {
-        AsyncImage(url: url, transaction: Transaction(animation: reduceMotion ? nil : .easeOut(duration: 0.2))) { phase in
-            switch phase {
-            case .success(let image): image.resizable().scaledToFill()
-            case .failure: placeholder
-            case .empty: placeholder.overlay { if url != nil { ProgressView() } }
-            @unknown default: placeholder
+        Group {
+            if let url {
+                remotePhoto(url)
+                    .id(url)
+            } else {
+                placeholder
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
+    }
+
+    private func remotePhoto(_ url: URL) -> some View {
+        AsyncImage(url: url, transaction: Transaction(animation: reduceMotion ? nil : .easeOut(duration: 0.2))) { phase in
+            switch phase {
+            case .success(let image): image.resizable().scaledToFill()
+            case .failure: placeholder
+            case .empty: placeholder.overlay { ProgressView() }
+            @unknown default: placeholder
+            }
+        }
     }
 
     private var placeholder: some View {

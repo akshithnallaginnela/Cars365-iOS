@@ -20,18 +20,22 @@ final class AuctionPaymentStore: NSObject, ObservableObject, RazorpayPaymentComp
     private var pending: PendingAuctionCheckout?
     private let storageKey = "auction.pendingCheckout"
     private var operationId = UUID()
+    var canCheckStatus: Bool { pending != nil }
 
     func recover(auth: AuthStore) {
         self.auth = auth
         guard let data = UserDefaults.standard.data(forKey: storageKey),
               let saved = try? JSONDecoder().decode(PendingAuctionCheckout.self, from: data),
-              saved.customerId == auth.customer?.id else { pending = nil; return }
+              saved.customerId == auth.customer?.id else { pending = nil; message = nil; return }
         pending = saved
         message = "An earlier checkout needs a status check. Check My bookings before paying again."
     }
 
     func start(auction: Auction, payerName: String, auth: AuthStore) async {
-        guard !busy, let customerId = auth.customer?.id else { return }
+        guard !busy, !presentingCheckout, let customerId = auth.customer?.id else { return }
+        guard auction.isOpen else { message = auction.paymentUnavailableReason; return }
+        let name = payerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard (2...100).contains(name.count) else { message = "Enter the payer name, 2 to 100 letters."; return }
         self.auth = auth
         let operation = UUID()
         operationId = operation
@@ -41,7 +45,7 @@ final class AuctionPaymentStore: NSObject, ObservableObject, RazorpayPaymentComp
         defer { busy = false }
         do {
             let checkout: AuctionCheckout = try await auth.apiRequest("api/v1/auctions/\(auction.id)/checkout",
-                method: "POST", body: MobileAPI.body(["payerName": payerName, "pricingVersion": 2,
+                method: "POST", body: MobileAPI.body(["payerName": name, "pricingVersion": 2,
                     "expectedAmountPaise": auction.advancePaise]))
             guard operationId == operation, auth.customer?.id == customerId else { throw AuthError.unauthorized }
             let live = !APIConfiguration.isTesting

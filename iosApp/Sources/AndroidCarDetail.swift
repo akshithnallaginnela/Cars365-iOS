@@ -18,7 +18,7 @@ struct CarDetailScreen: View {
     @State private var page = 0
     @State private var gallery: GallerySelection?
     @State private var engineVideo = false
-    private var shownCar: Car { detail ?? car }
+    private var shownCar: Car { inventory.cars.first(where: { $0.id == car.id }) ?? detail ?? car }
     private var shareURL: URL { URL(string: "https://cars365.co/inventory/\(shownCar.slug ?? shownCar.id)/")! }
     private var images: [CarImage] { shownCar.images.sorted { ($0.sortOrder ?? 0) < ($1.sortOrder ?? 0) } }
     private var groups: [(String, String)] {
@@ -104,7 +104,8 @@ struct CarDetailScreen: View {
             .fullScreenCover(item: $gallery) { FullCarGallery(selection: $0) }
             .onChange(of: category) { _ in page = 0 }
             .task(id: car.id) {
-                do { detail = try await inventory.detail(for: car) }
+                do { detail = try await inventory.detail(for: car); detailError = nil }
+                catch is CancellationError { }
                 catch { detailError = "Latest details are unavailable. Showing the listing information." }
                 if photos("exterior").isEmpty && !photos("other").isEmpty { category = "other" }
             }

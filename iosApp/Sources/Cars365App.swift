@@ -68,10 +68,13 @@ struct Cars365App: App {
             .environmentObject(auth).environmentObject(inventory)
             .environment(\.locale, Locale(identifier: language)).id(language)
             .task {
-                if auth.session != nil { await auth.loadProfile() }
                 try? await Task.sleep(nanoseconds: 1_200_000_000)
                 showingSplash = false
+                // UI tests pass --ui-testing so system permission alerts do not cover the screens they drive.
+                if !ProcessInfo.processInfo.arguments.contains("--ui-testing") { await push.askAtLaunch() }
             }
+            .task { if auth.session != nil { await auth.loadProfile() } }
+            .task { await inventory.loadIfNeeded() }
             .task { await auth.loadFavorites(); await dealer.refresh() }
             .task(id: auth.customer?.id) { await push.bind(auth: auth) }
             .sheet(isPresented: Binding(get: { push.route != nil }, set: { if !$0 { push.route = nil } })) {
@@ -79,7 +82,9 @@ struct Cars365App: App {
             }
             .onChange(of: scenePhase) { phase in
                 if phase == .active {
-                    Task { await push.bind(auth: auth); await dealer.refresh(); await inventory.refresh() }
+                    Task { await inventory.refresh() }
+                    Task { await push.bind(auth: auth) }
+                    Task { await dealer.refresh() }
                 }
             }
         }
@@ -109,6 +114,9 @@ struct Cars365App: App {
             NavigationStack {
                 ProfileScreen(auth: auth, inventory: inventory)
             }.tabItem { Label(AppTab.profile.label, systemImage: "person.crop.circle") }.tag(AppTab.profile)
+        }
+        .onChange(of: tab) { selected in
+            if selected == .home || selected == .buy { Task { await inventory.refresh() } }
         }
     }
 }

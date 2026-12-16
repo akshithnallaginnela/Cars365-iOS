@@ -3,7 +3,7 @@ import XCTest
 final class CustomerNavigationTests: XCTestCase {
     func testOTPAndRegistrationLayoutsWithoutSendingSMS() {
         let app = XCUIApplication()
-        app.launchArguments = ["-app.language", "en", "--ui-otp-capture"]
+        app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-otp-capture"]
         app.launch()
         XCTAssertTrue(app.textFields["Verification code"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
@@ -13,7 +13,7 @@ final class CustomerNavigationTests: XCTestCase {
         XCTAssertFalse(verify.isEnabled)
         capture(app, "10-OTP-layout")
         app.terminate()
-        app.launchArguments = ["-app.language", "en", "--ui-registration-capture"]
+        app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-registration-capture"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Which brands do you prefer?"].waitForExistence(timeout: 20))
         capture(app, "11-Registration-layout")
@@ -30,7 +30,7 @@ final class CustomerNavigationTests: XCTestCase {
     }
     func testFirstLaunchMatchesAndroidSignInEntry() {
         let app = XCUIApplication()
-        app.launchArguments = ["-app.language", "en"]
+        app.launchArguments = ["--ui-testing", "-app.language", "en"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Enter your mobile number"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.textFields["10-digit mobile number"].exists)
@@ -40,7 +40,7 @@ final class CustomerNavigationTests: XCTestCase {
 
     func testPublicNavigationFiltersAndAccountEntryPoints() {
         let app = XCUIApplication()
-        app.launchArguments = ["-app.language", "en", "--ui-public-capture"]
+        app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-public-capture"]
         app.launch()
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["Explore auction cars"].waitForExistence(timeout: 10))

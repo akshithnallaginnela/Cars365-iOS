@@ -80,6 +80,8 @@ jobs:
           mkdir -p build
           swiftc iosApp/Sources/AuctionModels.swift tests/PaymentContractChecks.swift -o build/payment-checks
           build/payment-checks
+          swiftc -D DEBUG iosApp/Sources/APIConfiguration.swift iosApp/Sources/HTTPTransport.swift iosApp/Sources/InventoryStore.swift tests/InventoryBehaviorChecks.swift -o build/inventory-checks
+          build/inventory-checks
           find iosApp/Resources -name '*.strings' -exec plutil -lint {} \;
       - name: Build release iPhone target
         run: |

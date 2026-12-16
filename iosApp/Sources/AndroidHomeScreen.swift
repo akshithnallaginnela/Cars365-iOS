@@ -15,9 +15,7 @@ struct HomeScreen: View {
 
     private var homeCars: [Car] {
         let filtered = inventory.cars.filter { selectedBrand == nil || ($0.brand ?? "").localizedCaseInsensitiveCompare(selectedBrand!) == .orderedSame }
-        let available = filtered.filter { $0.status == "published" }
-        if APIConfiguration.isTesting && available.isEmpty { return Array(filtered.filter(\.isSold).prefix(1)) }
-        return available
+        return filtered.filter { $0.status == "published" }
     }
 
     var body: some View {
@@ -62,7 +60,7 @@ struct HomeScreen: View {
                 }.padding(.horizontal, 16)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    sectionHeading(homeCars.first?.isSold == true ? "home_recently_sold" : "home_available_cars", action: openBuy)
+                    sectionHeading("home_available_cars", action: openBuy)
                     if inventory.isLoading && inventory.cars.isEmpty {
                         ProgressView("Loading cars…").frame(maxWidth: .infinity, minHeight: 120)
                     } else if homeCars.isEmpty {
@@ -85,7 +83,7 @@ struct HomeScreen: View {
                                     MaterialIcon(name: "keyboard_arrow_right", size: 18).foregroundStyle(Cars365Style.green).padding(.trailing, 8)
                                 }.background(Color.white, in: RoundedRectangle(cornerRadius: 12))
                                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Cars365Style.border)).clipShape(RoundedRectangle(cornerRadius: 12))
-                            }.buttonStyle(.plain)
+                            }.buttonStyle(.plain).id(first.id)
                         }
                         ForEach(Array(homeCars.dropFirst())) { car in
                             NavigationLink(value: car) { CarRow(car: car) }.buttonStyle(.plain)

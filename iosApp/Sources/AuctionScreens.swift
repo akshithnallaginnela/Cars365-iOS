@@ -106,24 +106,60 @@ struct AuctionDetailScreen: View {
                         }
                         Toggle("I have reviewed the amount and the booking terms.", isOn: $agreed)
                         Link("Read booking terms", destination: URL(string: "https://cars365.co/terms/")!)
-                        Button("Pay " + rupees(Double(auction.advancePaise) / 100)) {
-                            Task { await payment.start(auction: auction, payerName: payerName, auth: auth) }
-                        }
-                        .disabled(payment.busy || !auction.isOpen || !agreed || payerName.trimmingCharacters(in: .whitespacesAndNewlines).count < 2)
                     }
                 }
             } else if errorMessage == nil { ProgressView("Loading auction…") }
-            if let errorMessage { Section { Text(errorMessage).foregroundStyle(.red) } }
+            if let errorMessage {
+                Section {
+                    Text(errorMessage).foregroundStyle(.red)
+                    Button("Retry") { Task { await load() } }
+                }
+            }
             if payment.busy { Section { ProgressView("Checking payment…") } }
-            if let message = payment.message {
+            if let message = payment.message, payment.canCheckStatus {
                 Section {
                     Text(message).foregroundStyle(.secondary)
-                    Button("Check payment status") { Task { await payment.checkStatus() } }.disabled(payment.busy)
+                    if payment.canCheckStatus {
+                        Button("Check payment status") { Task { await payment.checkStatus() } }.disabled(payment.busy)
+                    }
                     NavigationLink("My bookings") { AuctionBookingsScreen(auth: auth) }
                 }
             }
         }
         .navigationTitle("Auction")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let auction, payment.booking == nil, auth.session != nil {
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    VStack(spacing: 8) {
+                        if let message = payment.message, !payment.canCheckStatus {
+                            Text(message).font(.footnote).foregroundStyle(.red)
+                                .accessibilityIdentifier("auction.paymentError")
+                        }
+                        if let reason = auction.paymentUnavailableReason {
+                            Text(reason).font(.footnote).foregroundStyle(.secondary)
+                        } else if !agreed {
+                            Text("Review the total and accept the booking terms to pay.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        } else if !(2...100).contains(payerName.trimmingCharacters(in: .whitespacesAndNewlines).count) {
+                            Text("Enter the payer's full name to continue.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                        Button {
+                            Task { await payment.start(auction: auction, payerName: payerName, auth: auth) }
+                        } label: {
+                            HStack(spacing: 10) {
+                                if payment.busy { ProgressView().tint(.white) }
+                                Text(payment.busy ? "Preparing checkout…" : "Pay " + rupees(Double(auction.advancePaise) / 100))
+                            }.frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(BrandButtonStyle())
+                        .disabled(payment.busy || payment.presentingCheckout || !auction.isOpen || !agreed
+                            || !(2...100).contains(payerName.trimmingCharacters(in: .whitespacesAndNewlines).count))
+                        .accessibilityIdentifier("auction.pay")
+                    }.padding(16).background(Color.white)
+                }
+            }
+        }
         .sheet(isPresented: $showSignIn) { SignInScreen(auth: auth) { showSignIn = false } }
         .fullScreenCover(isPresented: $payment.presentingCheckout) {
             NativeAuctionCheckout(payment: payment).interactiveDismissDisabled()
@@ -137,6 +173,7 @@ struct AuctionDetailScreen: View {
     }
     private func load() async {
         do { auction = try await MobileAPI.request("api/v1/auctions/\(auctionId)"); errorMessage = nil }
+        catch is CancellationError { }
         catch { errorMessage = error.localizedDescription }
     }
 }

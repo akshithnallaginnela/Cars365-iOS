@@ -15,6 +15,23 @@ enum PaymentContractChecks {
                 amountPaise: amount, bookingFeePaise: fee, gstPaise: gst, carAdvancePaise: 0, currency: currency)
         }
         assert(auction.isOpen)
+        func changedAuction(_ changes: [String: Any]) throws -> Auction {
+            var value = try JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]
+            value.merge(changes) { _, new in new }
+            return try JSONDecoder().decode(Auction.self, from: JSONSerialization.data(withJSONObject: value))
+        }
+        let ended = try changedAuction(["endsAt": "2020-01-01T00:00:00Z"])
+        assert(!ended.isOpen && ended.paymentUnavailableReason == "This auction has ended.")
+        let upcoming = try changedAuction(["startsAt": "2098-01-01T00:00:00Z"])
+        assert(!upcoming.isOpen && upcoming.paymentUnavailableReason != nil)
+        let booked = try changedAuction(["status": "booked"])
+        assert(!booked.isOpen && booked.paymentUnavailableReason != nil)
+        let invalidStart = try changedAuction(["startsAt": "invalid"])
+        assert(!invalidStart.isOpen, "An invalid schedule must never enable payment.")
+        let invalidEnd = try changedAuction(["endsAt": "invalid"])
+        assert(!invalidEnd.isOpen)
+        let reserved = try changedAuction(["status": "reserved"])
+        assert(reserved.isOpen, "An existing reservation must allow the server to resume its order.")
         assert(checkout().matches(auction, live: false))
         assert(!checkout().matches(auction, live: true), "A production app must reject a test key.")
         assert(checkout(key: "rzp_live_fixture").matches(auction, live: true))

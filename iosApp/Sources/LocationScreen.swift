@@ -9,6 +9,12 @@ final class CityLocation: NSObject, ObservableObject, CLLocationManagerDelegate 
     @Published var message: String?
     @Published var busy = false
     private let manager = CLLocationManager()
+    // Kept alive for the whole app run: the system prompt is dismissed if its manager is released.
+    private static let launchManager = CLLocationManager()
+    /// Permission only; nothing is stored or sent until the customer consents on the Location screen.
+    static func askAtLaunch() {
+        if launchManager.authorizationStatus == .notDetermined { launchManager.requestWhenInUseAuthorization() }
+    }
     override init() {
         super.init()
         manager.delegate = self

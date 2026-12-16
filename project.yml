@@ -29,6 +29,8 @@ targets:
         product: RazorpayCheckout
       - package: Firebase
         product: FirebaseMessaging
+      - target: Cars365NotificationService
+        embed: true
     entitlements:
       path: iosApp/Cars365.entitlements
       properties:
@@ -58,6 +60,29 @@ targets:
         INFOPLIST_KEY_FirebaseAppDelegateProxyEnabled: NO
         INFOPLIST_KEY_UIBackgroundModes: [remote-notification]
         INFOPLIST_KEY_LSApplicationQueriesSchemes: [tez, phonepe, paytmmp, credpay, bhim]
+  Cars365NotificationService:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: iosApp/NotificationService
+    info:
+      path: build/NotificationService-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: '$(PRODUCT_MODULE_NAME).NotificationService'
+    settings:
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer.notification-service
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer.notification-service
+        Staging:
+          PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer.staging.notification-service
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer.notification-service
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        SKIP_INSTALL: YES
   Cars365UITests:
     type: bundle.ui-testing
     platform: iOS

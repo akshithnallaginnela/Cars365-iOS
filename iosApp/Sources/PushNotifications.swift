@@ -23,7 +23,20 @@ final class PushNotifications: NSObject, ObservableObject {
     private(set) var token: String?
     weak var auth: AuthStore?
     private var owner: String?
+    // A tap that cold-launches the app arrives before bind(auth:) runs.
+    private var pendingTap: [AnyHashable: Any]?
     var configured: Bool { FirebaseApp.app() != nil }
+
+    /// Like Android, ask once per install at launch: notifications first, then approximate location.
+    /// iOS only shows each system prompt while the status is still undetermined.
+    func askAtLaunch() async {
+        let center = UNUserNotificationCenter.current()
+        if await center.notificationSettings().authorizationStatus == .notDetermined {
+            _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
+            if let auth { await bind(auth: auth) }
+        }
+        CityLocation.askAtLaunch()
+    }
 
     func bind(auth: AuthStore) async {
         self.auth = auth
@@ -32,6 +45,10 @@ final class PushNotifications: NSObject, ObservableObject {
             preferences = owner.flatMap { UserDefaults.standard.data(forKey: "push.preferences.\($0)") }
                 .flatMap { try? JSONDecoder().decode(PushPreferences.self, from: $0) } ?? PushPreferences()
             registered = false
+        }
+        if let tap = pendingTap, auth.customer != nil {
+            pendingTap = nil
+            _ = accept(tap, open: true)
         }
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         if settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional {
@@ -57,7 +74,6 @@ final class PushNotifications: NSObject, ObservableObject {
 
     func sync() async {
         guard !busy else { return }
-        guard DealerStore.shared.config.notificationsEnabled else { return }
         guard DealerStore.shared.config.notificationsEnabled else { return }
         guard let auth, let owner = auth.customer?.id, let token, configured else { return }
         busy = true
@@ -86,6 +102,7 @@ final class PushNotifications: NSObject, ObservableObject {
     }
 
     func accept(_ data: [AnyHashable: Any], open: Bool) -> Bool {
+        if open && auth?.customer == nil { pendingTap = data; return false }
         guard let expected = data["customerId"] as? String, expected == auth?.customer?.id,
               let kind = data["type"] as? String else { return false }
         let allowed: Bool
@@ -136,7 +153,7 @@ final class Cars365AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificat
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         Task { @MainActor in
-            completionHandler(PushNotifications.shared.accept(notification.request.content.userInfo, open: false) ? [.banner, .sound] : [])
+            completionHandler(PushNotifications.shared.accept(notification.request.content.userInfo, open: false) ? [.banner, .list, .sound] : [])
         }
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,

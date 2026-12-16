@@ -20,10 +20,19 @@ struct Auction: Decodable, Identifiable {
     let mileageKm: Int?
     let bodyType: String?
     let status: String
-    var isOpen: Bool {
-        ["active", "reserved"].contains(status) && (AppDate.parse(endsAt) ?? .distantPast) > Date()
-            && (startsAt.flatMap(AppDate.parse) ?? .distantPast) <= Date()
+    var paymentUnavailableReason: String? {
+        guard let end = AppDate.parse(endsAt) else { return "Refresh this auction to check its closing time." }
+        if end <= Date() { return "This auction has ended." }
+        if let startsAt {
+            guard let start = AppDate.parse(startsAt) else { return "Refresh this auction to check its opening time." }
+            if start > Date() { return "Payment opens when this auction starts." }
+        }
+        guard ["active", "reserved"].contains(status) else {
+            return status == "booked" ? "This car has already been booked." : "This auction is not open for payment."
+        }
+        return nil
     }
+    var isOpen: Bool { paymentUnavailableReason == nil }
 }
 enum AppDate {
     static func parse(_ text: String) -> Date? {

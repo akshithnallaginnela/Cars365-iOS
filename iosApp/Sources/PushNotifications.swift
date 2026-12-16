@@ -72,6 +72,25 @@ final class PushNotifications: NSObject, ObservableObject {
         } catch { message = error.localizedDescription }
     }
 
+    static let soundTest = "cars365.sound-test"
+
+    /// Testing builds only: a local notification, so the sound can be heard without push (which needs a paid Apple account).
+    func testSound() async {
+        let center = UNUserNotificationCenter.current()
+        guard (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) == true else {
+            message = "Allow notifications in iPhone Settings to receive updates."; return
+        }
+        let content = UNMutableNotificationContent()
+        content.title = "CARS 365"
+        content.body = "Test notification sound"
+        content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: "cars365_notification.wav"))
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
+        do {
+            try await center.add(UNNotificationRequest(identifier: Self.soundTest, content: content, trigger: trigger))
+            message = "Test notification in 5 seconds. Lock the iPhone to hear it in the background."
+        } catch { message = error.localizedDescription }
+    }
+
     func sync() async {
         guard !busy else { return }
         guard DealerStore.shared.config.notificationsEnabled else { return }
@@ -153,7 +172,9 @@ final class Cars365AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificat
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         Task { @MainActor in
-            completionHandler(PushNotifications.shared.accept(notification.request.content.userInfo, open: false) ? [.banner, .list, .sound] : [])
+            let show = notification.request.identifier == PushNotifications.soundTest
+                || PushNotifications.shared.accept(notification.request.content.userInfo, open: false)
+            completionHandler(show ? [.banner, .list, .sound] : [])
         }
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
@@ -180,6 +201,9 @@ struct NotificationsScreen: View {
                 Button("Enable iPhone notifications") { Task { await push.enable() } }
                 Button("Save preferences") { Task { await push.sync() } }.disabled(push.busy || !push.configured)
                 Link("Open iPhone Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
+                if APIConfiguration.isTesting {
+                    Button("Test notification sound") { Task { await push.testSound() } }
+                }
                 if push.busy { ProgressView() }
                 if let message = push.message { Text(message).font(.footnote) }
                 Text(push.registered ? "This iPhone is registered for updates." : "This iPhone is not registered for updates yet.")

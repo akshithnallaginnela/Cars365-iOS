@@ -38,7 +38,7 @@ private struct FullCarPhoto: View {
             errorMessage = nil
             do {
                 var request = URLRequest(url: url); request.timeoutInterval = 25
-                let (data, response) = try await URLSession.shared.data(for: request)
+                let (data, response) = try await Cars365URLSession.shared.data(for: request)
                 guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), data.count <= 30 * 1024 * 1024, let loaded = UIImage(data: data) else { throw URLError(.cannotDecodeContentData) }
                 guard !Task.isCancelled else { return }
                 image = loaded

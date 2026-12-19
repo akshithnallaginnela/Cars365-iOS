@@ -53,8 +53,8 @@ final class PushNotifications: NSObject, ObservableObject {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         if settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional {
             UIApplication.shared.registerForRemoteNotifications()
-            await sync()
         }
+        await sync()
     }
 
     func receivedToken(_ value: String?) {
@@ -97,6 +97,18 @@ final class PushNotifications: NSObject, ObservableObject {
         guard let auth, let owner = auth.customer?.id, let token, configured else { return }
         busy = true
         defer { busy = false }
+
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        guard status == .authorized || status == .provisional else {
+            // FCM may issue a token even after the user denies system notification permission.
+            // Do not keep registering that device for pushes the user cannot receive.
+            let _: PushRegistration? = try? await auth.apiRequest("api/v1/me/notifications", method: "DELETE",
+                body: MobileAPI.body(["token": token]))
+            guard auth.customer?.id == owner else { return }
+            registered = false
+            return
+        }
+
         do {
             let _: PushRegistration = try await auth.apiRequest("api/v1/me/notifications", method: "PUT",
                 body: MobileAPI.body(["token": token, "inventory": preferences.inventory,

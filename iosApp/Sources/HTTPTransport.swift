@@ -2,7 +2,7 @@ import Foundation
 
 /// Retry interrupted reads without replaying writes such as payment creation.
 enum HTTPTransport {
-    static func data(for request: URLRequest, session: URLSession = .shared) async throws -> (Data, URLResponse) {
+    static func data(for request: URLRequest, session: URLSession = Cars365URLSession.shared) async throws -> (Data, URLResponse) {
         let canRetry = (request.httpMethod ?? "GET") == "GET"
         for attempt in 0...2 {
             try Task.checkCancellation()

@@ -134,7 +134,7 @@ private struct AuthAPI {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await Cars365URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw AuthError.invalidResponse }
         if http.statusCode == 401 { throw AuthError.unauthorized }
         guard (200..<300).contains(http.statusCode) else {
@@ -183,7 +183,7 @@ private struct AuthAPI {
         request.httpMethod = saved ? "PUT" : "DELETE"
         request.timeoutInterval = 20
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        let (_, response) = try await URLSession.shared.data(for: request)
+        let (_, response) = try await Cars365URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw AuthError.invalidResponse }
         if http.statusCode == 401 { throw AuthError.unauthorized }
         guard (200..<300).contains(http.statusCode) else {
@@ -268,7 +268,7 @@ private struct AuthAPI {
         request.httpBody = try? JSONEncoder().encode(RefreshBody(refreshToken: refreshToken))
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 20
-        _ = try? await URLSession.shared.data(for: request)
+        _ = try? await Cars365URLSession.shared.data(for: request)
     }
 }
 

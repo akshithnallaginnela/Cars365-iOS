@@ -1,0 +1,21 @@
+diff --git a/backend/src/lib/fcm.ts b/backend/src/lib/fcm.ts
+index 44fc313..5a75680 100644
+--- a/backend/src/lib/fcm.ts
++++ b/backend/src/lib/fcm.ts
+@@ -28,9 +28,14 @@ export function createFcmSender(env: Env, fetchImpl: typeof fetch = fetch): Noti
+         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+         body: JSON.stringify({ message: {
+           token,
+-          // Data-only messages let the app enforce logout and local opt-out before display.
++          // Android handles data locally; APNs requires an alert for reliable iOS background delivery.
+-          data: { eventId: event.id, customerId, type: event.kind, title: event.title, body: event.body, route: event.route, url: event.url ?? '' },
++          data: { eventId: event.id, customerId, type: event.kind, title: event.title, body: event.body, route: event.route, url: event.url ?? '', imageUrl: (event as typeof event & { imageUrl?: string }).imageUrl ?? '' },
+           android: { priority: 'HIGH', ttl: event.kind === 'marketing' ? '14400s' : '86400s' },
++          apns: {
++            headers: { 'apns-push-type': 'alert', 'apns-priority': '10',
++              'apns-expiration': String(Math.floor(Date.now() / 1000) + (event.kind === 'marketing' ? 14400 : 86400)) },
++            payload: { aps: { alert: { title: event.title, body: event.body }, sound: 'cars365_notification.wav', ...((event as typeof event & { imageUrl?: string }).imageUrl ? { 'mutable-content': 1 } : {}) }, ...((event as typeof event & { imageUrl?: string }).imageUrl ? { imageUrl: (event as typeof event & { imageUrl?: string }).imageUrl } : {}) },
++          },
+         } }),
+         signal: AbortSignal.timeout(10_000),
+       });

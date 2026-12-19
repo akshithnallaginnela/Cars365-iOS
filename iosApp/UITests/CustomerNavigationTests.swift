@@ -1,0 +1,105 @@
+import XCTest
+
+final class CustomerNavigationTests: XCTestCase {
+    func testOTPAndRegistrationLayoutsWithoutSendingSMS() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-otp-capture"]
+        app.launch()
+        XCTAssertTrue(app.textFields["Verification code"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        let verify = app.buttons["auth.verify"]
+        XCTAssertTrue(verify.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(verify.frame.maxY, app.keyboards.firstMatch.frame.minY + 1)
+        XCTAssertFalse(verify.isEnabled)
+        capture(app, "10-OTP-layout")
+        app.terminate()
+        app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-registration-capture"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Which brands do you prefer?"].waitForExistence(timeout: 20))
+        capture(app, "11-Registration-layout")
+        app.swipeUp()
+        let submit = app.buttons["Continue"].firstMatch
+        XCTAssertTrue(submit.isHittable)
+        XCTAssertFalse(submit.isEnabled)
+        capture(app, "11b-Registration-submit-reachable")
+        app.swipeDown()
+        let back = app.buttons["auth.registration.back"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(app.staticTexts["Enter your mobile number"].waitForExistence(timeout: 10))
+    }
+    func testFirstLaunchMatchesAndroidSignInEntry() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "-app.language", "en"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Enter your mobile number"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.textFields["10-digit mobile number"].exists)
+        XCTAssertFalse(app.buttons["auth.send"].isEnabled)
+        capture(app, "01-Android-matched-login")
+    }
+
+    func testPublicNavigationFiltersAndAccountEntryPoints() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-public-capture"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Explore auction cars"].waitForExistence(timeout: 10))
+        capture(app, "02-Home-with-glass-tabs")
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["Instagram"].waitForExistence(timeout: 10))
+        capture(app, "02b-Home-social-and-handovers")
+        let handover = app.buttons["Customer vehicle handover 1"]
+        if !handover.isHittable { app.swipeUp() }
+        XCTAssertTrue(handover.waitForExistence(timeout: 10))
+        handover.tap()
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10))
+        capture(app, "02c-Customer-handover-gallery")
+        app.buttons["Close"].tap()
+
+        app.tabBars.buttons["Buy Cars"].tap()
+        XCTAssertTrue(app.textFields["Search brand or model (e.g. Swift, Creta)"].waitForExistence(timeout: 10))
+        capture(app, "03-Buy-Cars")
+        app.buttons["inventory.filters"].tap()
+        XCTAssertTrue(app.buttons["Apply filters"].waitForExistence(timeout: 10))
+        capture(app, "04-Filter-sheet")
+        app.buttons["Diesel"].tap()
+        app.buttons["Apply filters"].tap()
+        XCTAssertTrue(app.buttons["Clear all"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["inventory.filters"].label.contains("(1)"))
+        app.buttons["Clear all"].tap()
+
+        app.tabBars.buttons["Sell"].tap()
+        XCTAssertTrue(app.textFields["TS09 AB 1234"].waitForExistence(timeout: 10))
+        capture(app, "05-Sell-landing")
+        app.textFields["TS09 AB 1234"].tap()
+        app.textFields["TS09 AB 1234"].typeText("TS09AB1234")
+        app.buttons["Get my car valuation"].tap()
+        XCTAssertTrue(app.buttons["Sign in"].waitForExistence(timeout: 10))
+        app.buttons["Sign in"].tap()
+        XCTAssertTrue(app.textFields["10-digit mobile number"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["auth.send"].isEnabled)
+        capture(app, "06-Contextual-sign-in")
+        app.buttons["Close"].tap()
+
+        app.tabBars.buttons["Loans"].tap()
+        XCTAssertTrue(app.staticTexts["Car Loans"].waitForExistence(timeout: 10))
+        capture(app, "07-Loans-landing")
+        app.tabBars.buttons["Profile"].tap()
+        XCTAssertTrue(app.staticTexts["My Profile"].waitForExistence(timeout: 10))
+        capture(app, "08-Profile")
+        app.swipeUp()
+        let faq = app.buttons["FAQ and support"]
+        if !faq.isHittable { app.swipeUp() }
+        XCTAssertTrue(faq.waitForExistence(timeout: 10))
+        faq.tap()
+        XCTAssertTrue(app.staticTexts["Buying a car"].waitForExistence(timeout: 10))
+        capture(app, "09-FAQ")
+    }
+
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

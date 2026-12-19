@@ -13,6 +13,8 @@ struct LoansScreen: View {
     @State private var idempotencyKey = UUID().uuidString
     @State private var history: [RequestStatus] = []
     @State private var historyError: String?
+    @State private var confirmingConsentWithdrawal = false
+    @State private var consentWithdrawalMessage: String?
 
     private var validPhone: Bool {
         phone.count == 10 && phone.first.map { "6789".contains($0) } == true
@@ -29,12 +31,12 @@ struct LoansScreen: View {
                     Image(systemName: "banknote")
                         .font(.system(size: 48, weight: .ultraLight))
                         .foregroundStyle(Cars365Style.green)
-                    Text("Car loan callback").font(.title2.bold())
+                    Text("Car loan callback").font(Cars365Style.font(20, .bold))
                     Text("Sign in to request a call about vehicle-loan options.")
                         .foregroundStyle(Cars365Style.secondary)
                         .multilineTextAlignment(.center)
                     Button("Sign in") { showingSignIn = true }
-                        .font(.headline)
+                        .font(Cars365Style.font(16, .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -42,21 +44,21 @@ struct LoansScreen: View {
                 }
                 .padding(28)
             } else {
-                Form {
-                    Section {
+                AndroidForm {
+                    AndroidSection {
                         Text("Request a free callback about car-loan options. A bank or NBFC may contact you after you agree below.")
                             .foregroundStyle(Cars365Style.secondary)
                     }
                     if let requestId {
-                        Section {
+                        AndroidSection {
                             Label("Callback requested", systemImage: "checkmark.circle.fill")
                                 .foregroundStyle(Cars365Style.green)
                             Text("Reference: \(requestId)")
-                                .font(.footnote)
+                                .font(Cars365Style.font(12))
                                 .textSelection(.enabled)
                         }
                     } else {
-                        Section("Your details") {
+                        AndroidSection("Your details") {
                             TextField("Full name", text: $name)
                                 .textContentType(.name)
                                 .onChange(of: name) { _ in idempotencyKey = UUID().uuidString }
@@ -69,10 +71,10 @@ struct LoansScreen: View {
                                 }
                         }
                         .disabled(busy)
-                        Section("Consent") {
+                        AndroidSection("Consent") {
                             Toggle(isOn: $agreed) {
-                                Text(LoanConsent.text)
-                                    .font(.footnote)
+                                Text(LocalizedStringKey(LoanConsent.text))
+                                    .font(Cars365Style.font(12))
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Link("Read Privacy Policy", destination: URL(string: "https://cars365.co/privacy/")!)
@@ -80,9 +82,9 @@ struct LoansScreen: View {
                         }
                         .disabled(busy)
                         if let errorMessage {
-                            Section { Text(errorMessage).foregroundStyle(.red) }
+                            AndroidSection { Text(errorMessage).foregroundStyle(.red) }
                         }
-                        Section {
+                        AndroidSection {
                             Button {
                                 Task {
                                     busy = true
@@ -106,20 +108,48 @@ struct LoansScreen: View {
                         }
                     }
                     if !history.isEmpty {
-                        Section("Your loan requests") {
+                        AndroidSection("Your loan requests") {
                             ForEach(history) { request in RequestStatusRow(request: request) }
                         }
+                        AndroidSection("Consent") {
+                            Text("Withdrawing closes your loan requests and stops future sharing of their contact details with lender partners.")
+                                .font(Cars365Style.font(12))
+                                .foregroundStyle(Cars365Style.secondary)
+                            Button("Withdraw loan-sharing consent", role: .destructive) {
+                                confirmingConsentWithdrawal = true
+                            }
+                            .disabled(busy || auth.isBusy)
+                        }
+                    }
+                    if let consentWithdrawalMessage {
+                        AndroidSection { Text(consentWithdrawalMessage).foregroundStyle(Cars365Style.green) }
                     }
                     if let historyError {
-                        Section { Text(historyError).font(.footnote).foregroundStyle(.secondary) }
+                        AndroidSection { Text(historyError).font(Cars365Style.font(12)).foregroundStyle(.secondary) }
                     }
                 }
                 .refreshable { await loadHistory() }
             }
         }
-        .navigationTitle("Loans")
+        .androidPageTitle("Loans")
         .sheet(isPresented: $showingSignIn) {
             SignInScreen(auth: auth) { showingSignIn = false }
+        }
+        .confirmationDialog("Withdraw loan-sharing consent?", isPresented: $confirmingConsentWithdrawal,
+            titleVisibility: .visible) {
+            Button("Withdraw consent", role: .destructive) {
+                Task {
+                    if await auth.withdrawLoanConsent() {
+                        consentWithdrawalMessage = "Consent withdrawn. Loan requests are closed and contact details have been removed."
+                        await loadHistory()
+                    } else {
+                        consentWithdrawalMessage = auth.errorMessage ?? "Consent could not be withdrawn. Please try again."
+                    }
+                }
+            }
+            Button("Keep consent", role: .cancel) { }
+        } message: {
+            Text("This action closes your existing loan requests and removes their contact details from active follow-up.")
         }
         .onAppear { fillFromAccount() }
         .onChange(of: auth.customer?.id) { _ in

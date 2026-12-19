@@ -9,20 +9,20 @@ struct MyEnquiriesScreen: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        Form {
+        AndroidForm {
             if loading && buy.isEmpty && sell.isEmpty && loans.isEmpty {
-                Section { ProgressView("Loading enquiries") }
+                AndroidSection { ProgressView("Loading enquiries") }
             }
             if let errorMessage {
-                Section { Text(errorMessage).font(.footnote).foregroundStyle(.secondary) }
+                AndroidSection { Text(errorMessage).font(Cars365Style.font(12)).foregroundStyle(.secondary) }
             }
             if !loading && buy.isEmpty && sell.isEmpty && loans.isEmpty && errorMessage == nil {
-                Section {
+                AndroidSection {
                     VStack(spacing: 8) {
                         Image(systemName: "tray").font(.largeTitle)
-                        Text("No enquiries yet").font(.headline)
+                        Text("No enquiries yet").font(Cars365Style.font(16, .semibold))
                         Text("Your car and loan requests will appear here.")
-                            .font(.subheadline)
+                            .font(Cars365Style.font(14))
                     }
                     .foregroundStyle(Cars365Style.secondary)
                     .frame(maxWidth: .infinity)
@@ -30,22 +30,22 @@ struct MyEnquiriesScreen: View {
                 }
             }
             if !buy.isEmpty {
-                Section("Car enquiries") {
+                AndroidSection("Car enquiries") {
                     ForEach(buy) { RequestStatusRow(request: $0) }
                 }
             }
             if !sell.isEmpty {
-                Section("Sell requests") {
+                AndroidSection("Sell requests") {
                     ForEach(sell) { RequestStatusRow(request: $0) }
                 }
             }
             if !loans.isEmpty {
-                Section("Loan requests") {
+                AndroidSection("Loan requests") {
                     ForEach(loans) { RequestStatusRow(request: $0) }
                 }
             }
         }
-        .navigationTitle("My enquiries")
+        .androidPageTitle("My enquiries")
         .task { await load() }
         .refreshable { await load() }
     }

@@ -5,3 +5,7 @@ build/
 xcuserdata/
 .DS_Store
 .vscode/settings.json
+GoogleService-Info*.plist
+*.p12
+*.mobileprovision
+Cars365.xcodeproj/

@@ -1,0 +1,98 @@
+name: iOS native parity build
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ios-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: macos-26
+    timeout-minutes: 35
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Developer/Xcode/DerivedData/SourcePackages
+            build/packages
+          key: ios-packages-${{ runner.os }}-${{ hashFiles('project.yml') }}
+      - name: Start latest iPhone simulator
+        timeout-minutes: 4
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin)["devices"]; runtimes=sorted((k for k in data if ".iOS-" in k), key=lambda k: tuple(map(int,k.split(".iOS-")[1].split("-"))), reverse=True); print(next(d["udid"] for r in runtimes for d in data[r] if "iPhone" in d["name"]))')
+          echo "SIMULATOR_ID=$DEVICE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE" || true
+          open -a Simulator --args -CurrentDeviceUDID "$DEVICE"
+      - name: Generate native project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate --spec project.yml
+      - name: Build simulator
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build | tee build-simulator.log
+      - name: Launch simulator and capture
+        timeout-minutes: 10
+        run: |
+          DEVICE="$SIMULATOR_ID"
+          python3 - "$SIMULATOR_ID" <<'PY'
+          import subprocess, sys
+          try:
+              subprocess.run(["xcrun", "simctl", "bootstatus", sys.argv[1], "-b"], check=True, timeout=480)
+          except subprocess.TimeoutExpired:
+              print("Boot readiness wait timed out; checking whether the booted simulator can install the app.")
+              subprocess.run(["xcrun", "simctl", "list", "devices", "booted"], check=True)
+          PY
+          xcrun simctl install "$DEVICE" build/xcode/Build/Products/Debug-iphonesimulator/Cars365.app
+          xcrun simctl launch "$DEVICE" co.cars365.customer
+          sleep 5
+          xcrun simctl io "$DEVICE" screenshot build/launch.png
+          echo "SIMULATOR_ID=$DEVICE" >> "$GITHUB_ENV"
+      - name: Verify public native navigation
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode -resultBundlePath build/navigation.xcresult CODE_SIGNING_ALLOWED=NO test | tee build-navigation.log
+      - name: Export native screen captures
+        if: always()
+        run: |
+          if [ -d build/navigation.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/navigation.xcresult --output-path build/screenshots
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-screen-captures
+          path: |
+            build/launch.png
+            build/screenshots
+            build/navigation.xcresult
+            build-navigation.log
+            build-simulator.log
+      - name: Check payment contract
+        run: |
+          mkdir -p build
+          swiftc iosApp/Sources/AuctionModels.swift tests/PaymentContractChecks.swift -o build/payment-checks
+          build/payment-checks
+          swiftc -D DEBUG iosApp/Sources/APIConfiguration.swift iosApp/Sources/Cars365URLSession.swift iosApp/Sources/HTTPTransport.swift iosApp/Sources/InventoryStore.swift tests/InventoryBehaviorChecks.swift -o build/inventory-checks
+          build/inventory-checks
+          find iosApp/Resources -name '*.strings' -exec plutil -lint {} \;
+      - name: Build release iPhone target
+        run: |
+          set -o pipefail
+          xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO build | tee build-iphone.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-build-evidence
+          path: |
+            build-*.log
+            build/launch.png
+            build/navigation.xcresult
+            build/screenshots

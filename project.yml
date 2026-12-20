@@ -41,6 +41,10 @@ targets:
           APS_ENVIRONMENT: development
         Release:
           APS_ENVIRONMENT: production
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+          PROVISIONING_PROFILE_SPECIFIER: $(IOS_APP_ADHOC_PROFILE_NAME)
         Staging:
           APS_ENVIRONMENT: production
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STAGING"
@@ -77,6 +81,10 @@ targets:
           PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer.notification-service
         Release:
           PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer.notification-service
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+          PROVISIONING_PROFILE_SPECIFIER: $(IOS_NOTIFICATION_ADHOC_PROFILE_NAME)
         Staging:
           PRODUCT_BUNDLE_IDENTIFIER: co.cars365.customer.staging.notification-service
       base:

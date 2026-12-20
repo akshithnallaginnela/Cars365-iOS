@@ -22,7 +22,7 @@ struct OtpChallenge: Decodable {
     let resendAfterSeconds: Int?
 }
 
-private enum AuthError: LocalizedError {
+enum AuthError: LocalizedError {
     case unauthorized
     case server(String)
     case invalidResponse
@@ -47,6 +47,8 @@ private struct AuthEnvelope<Payload: Decodable>: Decodable {
 private struct ErrorBody: Decodable { let error: String? }
 private struct FavoritesPayload: Decodable { let carIds: [String] }
 private struct DeletionStatus: Decodable { let status: String? }
+private struct ConsentWithdrawalBody: Encodable { let purpose = "loan_share"; let action = "withdraw" }
+private struct ConsentWithdrawalReceipt: Decodable { let purpose: String?; let status: String? }
 
 private struct OtpSendBody: Encodable { let phone: String }
 private struct OtpResendBody: Encodable { let challengeId: String }
@@ -132,7 +134,7 @@ private struct AuthAPI {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await Cars365URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw AuthError.invalidResponse }
         if http.statusCode == 401 { throw AuthError.unauthorized }
         guard (200..<300).contains(http.statusCode) else {
@@ -181,7 +183,7 @@ private struct AuthAPI {
         request.httpMethod = saved ? "PUT" : "DELETE"
         request.timeoutInterval = 20
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        let (_, response) = try await URLSession.shared.data(for: request)
+        let (_, response) = try await Cars365URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw AuthError.invalidResponse }
         if http.statusCode == 401 { throw AuthError.unauthorized }
         guard (200..<300).contains(http.statusCode) else {
@@ -196,6 +198,11 @@ private struct AuthAPI {
 
     func requestDeletion(token: String) async throws {
         let _: DeletionStatus = try await request("api/v1/me/deletion-requests", method: "POST", token: token)
+    }
+
+    func withdrawLoanConsent(token: String) async throws {
+        let _: ConsentWithdrawalReceipt = try await request("api/v1/me/consents", method: "POST",
+            body: JSONEncoder().encode(ConsentWithdrawalBody()), token: token)
     }
 
     func createEnquiry(token: String, carId: String, message: String, idempotencyKey: String) async throws {
@@ -261,7 +268,7 @@ private struct AuthAPI {
         request.httpBody = try? JSONEncoder().encode(RefreshBody(refreshToken: refreshToken))
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 20
-        _ = try? await URLSession.shared.data(for: request)
+        _ = try? await Cars365URLSession.shared.data(for: request)
     }
 }
 
@@ -308,6 +315,8 @@ final class AuthStore: ObservableObject {
     @Published var errorMessage: String?
     private let api = AuthAPI()
     private var refreshTask: Task<StoredSession, Error>?
+    private var sessionGeneration = UUID()
+    private var refreshGeneration = UUID()
 
     var customer: Customer? { session?.customer }
 
@@ -323,6 +332,7 @@ final class AuthStore: ObservableObject {
         let signedIn = try await api.verify(challengeId: challengeId, code: code)
         guard KeychainSession.save(signedIn) else { throw AuthError.secureStorage }
         session = signedIn
+        sessionGeneration = UUID()
         errorMessage = nil
         await loadFavorites()
     }
@@ -331,9 +341,12 @@ final class AuthStore: ObservableObject {
         if let refreshTask { return try await refreshTask.value }
         guard let refreshToken = session?.refreshToken else { throw AuthError.unauthorized }
         let task = Task { try await api.refresh(token: refreshToken) }
+        let generation = UUID()
+        refreshGeneration = generation
         refreshTask = task
-        defer { refreshTask = nil }
+        defer { if refreshGeneration == generation { refreshTask = nil } }
         let renewed = try await task.value
+        guard session?.refreshToken == refreshToken else { throw AuthError.unauthorized }
         guard KeychainSession.save(renewed) else {
             signOut()
             throw AuthError.secureStorage
@@ -344,15 +357,32 @@ final class AuthStore: ObservableObject {
 
     private func withSession<Payload>(_ operation: (String) async throws -> Payload) async throws -> Payload {
         guard let token = session?.accessToken else { throw AuthError.unauthorized }
-        do { return try await operation(token) }
+        let generation = sessionGeneration
+        do {
+            let result = try await operation(token)
+            guard sessionGeneration == generation, session != nil else { throw AuthError.unauthorized }
+            return result
+        }
         catch AuthError.unauthorized {
+            guard sessionGeneration == generation, session != nil else { throw AuthError.unauthorized }
             do {
                 let renewed = try await renewedSession()
-                return try await operation(renewed.accessToken)
+                let result = try await operation(renewed.accessToken)
+                guard sessionGeneration == generation else { throw AuthError.unauthorized }
+                return result
             } catch AuthError.unauthorized {
-                signOut()
+                if sessionGeneration == generation { signOut() }
                 throw AuthError.unauthorized
             }
+        }
+    }
+
+    func apiRequest<Payload: Decodable>(_ path: String, method: String = "GET",
+        body: Data? = nil, contentType: String = "application/json",
+        headers: [String: String] = [:]) async throws -> Payload {
+        try await withSession { token in
+            try await MobileAPI.request(path, method: method, body: body,
+                token: token, contentType: contentType, headers: headers)
         }
     }
 
@@ -393,8 +423,23 @@ final class AuthStore: ObservableObject {
         isBusy = true
         defer { isBusy = false }
         do {
+            await PushNotifications.shared.unregister(auth: self)
             try await withSession { try await api.requestDeletion(token: $0) }
             signOut()
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    func withdrawLoanConsent() async -> Bool {
+        guard !isBusy else { return false }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            try await withSession { try await api.withdrawLoanConsent(token: $0) }
+            errorMessage = nil
             return true
         } catch {
             errorMessage = error.localizedDescription
@@ -457,6 +502,10 @@ final class AuthStore: ObservableObject {
     }
 
     func signOut() {
+        sessionGeneration = UUID()
+        refreshGeneration = UUID()
+        refreshTask?.cancel()
+        refreshTask = nil
         KeychainSession.delete()
         session = nil
         savedCarIds = []
@@ -464,6 +513,7 @@ final class AuthStore: ObservableObject {
     }
 
     func logout() async {
+        await PushNotifications.shared.unregister(auth: self)
         let refreshToken = session?.refreshToken
         signOut()
         if let refreshToken { await api.logout(refreshToken: refreshToken) }

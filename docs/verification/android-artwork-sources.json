@@ -1,0 +1,347 @@
+[
+    {
+        "name":  "about_founder_portrait_new_logo",
+        "source":  "app/src/main/res/drawable-nodpi/about_founder_portrait_new_logo.webp",
+        "sourceSHA256":  "545fe878f76d42af20105112077ea12b3e609544de69666330ff7453b862721c"
+    },
+    {
+        "name":  "bg_otp_car",
+        "source":  "app/src/main/res/drawable-nodpi/bg_otp_car.webp",
+        "sourceSHA256":  "da1207b1bb728ffc275a0176b9e5aff561d8a8e19caf89815daa137fe6b7cafb"
+    },
+    {
+        "name":  "bg_reg_car",
+        "source":  "app/src/main/res/drawable-nodpi/bg_reg_car.webp",
+        "sourceSHA256":  "9ea4f24f3b9640e5018d96263b213a9b201146ee4e782a72ed83b8f6c0f0972b"
+    },
+    {
+        "name":  "brand_audi",
+        "source":  "app/src/main/res/drawable-nodpi/brand_audi.webp",
+        "sourceSHA256":  "744697284fc14132aceef113825e285e831d44585accecd223efb88b4ca45dc6"
+    },
+    {
+        "name":  "brand_bmw",
+        "source":  "app/src/main/res/drawable-nodpi/brand_bmw.webp",
+        "sourceSHA256":  "7359529725832473a1764b5b2d300b00468e2fdf22b9cda425965cc3aa4ff2a7"
+    },
+    {
+        "name":  "brand_byd",
+        "source":  "app/src/main/res/drawable-nodpi/brand_byd.webp",
+        "sourceSHA256":  "01b139b09fd5e82389ec2edfe0edad49160a3536f01928834396cd6cc914888b"
+    },
+    {
+        "name":  "brand_citroen",
+        "source":  "app/src/main/res/drawable-nodpi/brand_citroen.webp",
+        "sourceSHA256":  "4da6aeaedafcbcacdbaa1b0ca484c9289d3a802b5e6bd55902fe634e6a8152e3"
+    },
+    {
+        "name":  "brand_force_motors",
+        "source":  "app/src/main/res/drawable-nodpi/brand_force_motors.webp",
+        "sourceSHA256":  "fd73dc00fe85bc3ebfb136af11dfd1d234cc7639c5920ed17d9aa52c3c4e62dd"
+    },
+    {
+        "name":  "brand_ford",
+        "source":  "app/src/main/res/drawable-nodpi/brand_ford.webp",
+        "sourceSHA256":  "238a6f4a341446fae125e8d379c9b66f2c77bd9f24f72c60fd546605800d01fe"
+    },
+    {
+        "name":  "brand_honda",
+        "source":  "app/src/main/res/drawable-nodpi/brand_honda.webp",
+        "sourceSHA256":  "2c06f516c5c06b8e71d5df0376089f7a0cc0238c1ec6ceae76c41efbbd78e6bf"
+    },
+    {
+        "name":  "brand_hyundai",
+        "source":  "app/src/main/res/drawable-nodpi/brand_hyundai.webp",
+        "sourceSHA256":  "c36ca913b8db51a785fccab85c12ecbdaf5291c877846ca1283537e5ae58ec4d"
+    },
+    {
+        "name":  "brand_jaguar",
+        "source":  "app/src/main/res/drawable-nodpi/brand_jaguar.webp",
+        "sourceSHA256":  "f81970be35b348106bebfe7ba017af0a8915d7aa49a9faee5a982d941eb1bf61"
+    },
+    {
+        "name":  "brand_kia",
+        "source":  "app/src/main/res/drawable-nodpi/brand_kia.webp",
+        "sourceSHA256":  "ae59d95a6917cf45c8d208bbc423ef0d5121023d6791b2a304613b5cd2cfe74b"
+    },
+    {
+        "name":  "brand_land_rover",
+        "source":  "app/src/main/res/drawable-nodpi/brand_land_rover.webp",
+        "sourceSHA256":  "7d5c779401ea77278a309d6e7b46b0cd6adf20af9d165c5a885d9059c48ff216"
+    },
+    {
+        "name":  "brand_lexus",
+        "source":  "app/src/main/res/drawable-nodpi/brand_lexus.webp",
+        "sourceSHA256":  "8733456ba26a3f291d6a0af68fc0acfcd65aea0454c67b0da7a305b7d8736d8b"
+    },
+    {
+        "name":  "brand_mahindra",
+        "source":  "app/src/main/res/drawable-nodpi/brand_mahindra.webp",
+        "sourceSHA256":  "7d1c1e83ab0ec909432161544ccbe039a7384b761bca810cb7696a20b57aa7e2"
+    },
+    {
+        "name":  "brand_maruti",
+        "source":  "app/src/main/res/drawable-nodpi/brand_maruti.webp",
+        "sourceSHA256":  "543e1a27772ef210728b00902cc928505b03599f3d48544cf166edcf61754aae"
+    },
+    {
+        "name":  "brand_mercedes",
+        "source":  "app/src/main/res/drawable-nodpi/brand_mercedes.webp",
+        "sourceSHA256":  "310600abfb368479d0bf90b204fa48761da925b11ed63a96d8b1cdbe6dd51c1c"
+    },
+    {
+        "name":  "brand_mg",
+        "source":  "app/src/main/res/drawable-nodpi/brand_mg.webp",
+        "sourceSHA256":  "6fb620336d67a785f323885eb996fde1071e1b16595333132255a8ceaa0bc134"
+    },
+    {
+        "name":  "brand_nissan",
+        "source":  "app/src/main/res/drawable-nodpi/brand_nissan.webp",
+        "sourceSHA256":  "eb75eb00c5b3a34b2070942e71c2b51914d56730fe7bb06e3a130d39faf9f492"
+    },
+    {
+        "name":  "brand_renault",
+        "source":  "app/src/main/res/drawable-nodpi/brand_renault.webp",
+        "sourceSHA256":  "1800cbce75460b7db254e6662540b1f67c5640305efebea01777b4eca80811ea"
+    },
+    {
+        "name":  "brand_skoda",
+        "source":  "app/src/main/res/drawable-nodpi/brand_skoda.webp",
+        "sourceSHA256":  "4e2e4194d76151e39553bdaa3a83f7b3da9e6012983910dbae1b6d827d22ad12"
+    },
+    {
+        "name":  "brand_tata",
+        "source":  "app/src/main/res/drawable-nodpi/brand_tata.webp",
+        "sourceSHA256":  "419b1277d3061a412e039b56cd48eda00751245b6e822bba5ee9176f35576bec"
+    },
+    {
+        "name":  "brand_toyota",
+        "source":  "app/src/main/res/drawable-nodpi/brand_toyota.webp",
+        "sourceSHA256":  "14b8bfc763562ec5dcb13c548cb11c259d11f4a044783eac95cd6785850f193e"
+    },
+    {
+        "name":  "brand_vinfast",
+        "source":  "app/src/main/res/drawable-nodpi/brand_vinfast.webp",
+        "sourceSHA256":  "c90edb36d9e37681199e782d47b7631194450b4c1c103e7c88eb9409f749a6fe"
+    },
+    {
+        "name":  "brand_volkswagen",
+        "source":  "app/src/main/res/drawable-nodpi/brand_volkswagen.webp",
+        "sourceSHA256":  "17f901959a167d7fa6041ef9b71ee92a318429bef5586fcd74b27d5fbdf2a4b6"
+    },
+    {
+        "name":  "brand_volvo",
+        "source":  "app/src/main/res/drawable-nodpi/brand_volvo.webp",
+        "sourceSHA256":  "d07ffa68a136f57356bf1cf0c0578d6fed02981ba60b18fbece7041dfae3090c"
+    },
+    {
+        "name":  "cars365_launch_logo",
+        "source":  "app/src/main/res/drawable-nodpi/cars365_launch_logo.jpg",
+        "sourceSHA256":  "3f9c62a58707087816a6df076bf02960e0e990ecee06a490edeea918d3de16c4"
+    },
+    {
+        "name":  "customer_handover_01",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_01.webp",
+        "sourceSHA256":  "749690ac9b56254e73425b0bb073639a746ed78fc36be35a35dbd3d0d9a77818"
+    },
+    {
+        "name":  "customer_handover_02",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_02.webp",
+        "sourceSHA256":  "411d1f1c3b62fe0a1b6ddb5d823468237736a76d042cdc1ffd01cefb31d32ca6"
+    },
+    {
+        "name":  "customer_handover_03",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_03.webp",
+        "sourceSHA256":  "d31cb10ad25d6f9a082d70d22f3ad8bbe5636e145558ccd254cf7c219a93c2ae"
+    },
+    {
+        "name":  "customer_handover_04",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_04.webp",
+        "sourceSHA256":  "b41d8258b9cc04390476d5d0d55727faaee6baf9e6493bbbce54958628c1e95e"
+    },
+    {
+        "name":  "customer_handover_05",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_05.webp",
+        "sourceSHA256":  "fdd8e4bf33176eeecd6b9edef31a809818c5148b99dff3aa667a39578683eae5"
+    },
+    {
+        "name":  "customer_handover_06",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_06.webp",
+        "sourceSHA256":  "fc278efc2cbcb921f700df399a5ee2ba298f0571cb153cc0fef8001fd8970bc6"
+    },
+    {
+        "name":  "customer_handover_07",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_07.webp",
+        "sourceSHA256":  "9a0d821b50aec3386a1d551b742cc6d781b15aa562ace0e95461c074ce6124b0"
+    },
+    {
+        "name":  "customer_handover_08",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_08.webp",
+        "sourceSHA256":  "629eb802bb31d16562e3edb2b977f43fad52ddb60c80955f187591c681bc63d6"
+    },
+    {
+        "name":  "customer_handover_09",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_09.webp",
+        "sourceSHA256":  "bb7dc623a270defd01ce01382b0acdc727f04b3c160576ebf5a4a999f2554065"
+    },
+    {
+        "name":  "customer_handover_10",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_10.webp",
+        "sourceSHA256":  "9241f399c9a1b7a4216181ffef7d4891421c33226964ff6cf5fd3fcdb05ac1f7"
+    },
+    {
+        "name":  "customer_handover_11",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_11.webp",
+        "sourceSHA256":  "250dd5b4e2b67d99feb93e4822c330b78c889379f358aff2c39f0cae21bdcec9"
+    },
+    {
+        "name":  "customer_handover_12",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_12.webp",
+        "sourceSHA256":  "139d08f54863be310d04d3c2f520544eb9ca96ebdfe2c36c98c80b85709d031a"
+    },
+    {
+        "name":  "customer_handover_13",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_13.webp",
+        "sourceSHA256":  "314b6700a4867ab4e306aadfdae7f652489e6fba765d448c998d985c958148b5"
+    },
+    {
+        "name":  "customer_handover_14",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_14.webp",
+        "sourceSHA256":  "34b6368147a08d2625fdbd184510927d1fb4d084ff0ebf92cbad6a93ecca7518"
+    },
+    {
+        "name":  "customer_handover_15",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_15.webp",
+        "sourceSHA256":  "0982765d90cd2b4ed6ad75a6af530930c6adb3d05a495eaed4e6ef218ce17c0c"
+    },
+    {
+        "name":  "customer_handover_16",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_16.webp",
+        "sourceSHA256":  "e5e1c007da03c43b59250cb801ae1001a8419e64eeea7b93accb531b74d5f0c1"
+    },
+    {
+        "name":  "customer_handover_17",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_17.webp",
+        "sourceSHA256":  "11a1bc5fd720086f7b7ecd5144be841dc06b0100a89576b4cc071ae33b168398"
+    },
+    {
+        "name":  "customer_handover_18",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_18.webp",
+        "sourceSHA256":  "0b86ca98f342762e9236001638fcc874dd262be9b8908c2938f27fef5bf5e8c7"
+    },
+    {
+        "name":  "customer_handover_19",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_19.webp",
+        "sourceSHA256":  "102d49649d1f15424e8f1b19b62da4d7b87a0430c2f7b87e0555589de421e917"
+    },
+    {
+        "name":  "customer_handover_20",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_20.webp",
+        "sourceSHA256":  "6e25bd1b6f10e41e0b05b03e53741cadd095bbb52a80d9559ac7011e7a47b3e3"
+    },
+    {
+        "name":  "customer_handover_21",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_21.webp",
+        "sourceSHA256":  "2c00934b202ce6d471216c99c0d2440fefddc08443f91884455d53012e74b9f9"
+    },
+    {
+        "name":  "customer_handover_22",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_22.webp",
+        "sourceSHA256":  "011472a1f24269f9cdbdc3981ef0cdde7ba8f6767a8ae9d7af7b13625d1191fc"
+    },
+    {
+        "name":  "customer_handover_23",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_23.webp",
+        "sourceSHA256":  "48662d05534c3ef0768beea2952e06b5d6624223cfa6faf75d8591de892ad7e9"
+    },
+    {
+        "name":  "customer_handover_24",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_24.webp",
+        "sourceSHA256":  "637b3f871b8bb023d615ef4c38b4669c6c7ab81aaccabf2e8220deaba0bf52c5"
+    },
+    {
+        "name":  "customer_handover_25",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_25.webp",
+        "sourceSHA256":  "50453b920fd57417a09ba212134e1709cb0ef9bdcec76aa11e676cd181801591"
+    },
+    {
+        "name":  "customer_handover_26",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_26.webp",
+        "sourceSHA256":  "8a0f3e035477bca366820264455a6d409a850e6312ee5547109c93197ab112b7"
+    },
+    {
+        "name":  "customer_handover_27",
+        "source":  "app/src/main/res/drawable-nodpi/customer_handover_27.webp",
+        "sourceSHA256":  "8bcbc987daad5a312e66e090ff8032ebe050844761a0b9da90c75f8036c91180"
+    },
+    {
+        "name":  "engine_warranty_badge",
+        "source":  "app/src/main/res/drawable-nodpi/engine_warranty_badge.webp",
+        "sourceSHA256":  "2cfe4fa07753a3e1b808280d9f7ae6cb6a6f8dff20b143bff6dec21371c74a51"
+    },
+    {
+        "name":  "home_banner_cars",
+        "source":  "app/src/main/res/drawable-nodpi/home_banner_cars.jpg",
+        "sourceSHA256":  "6d00c5faa32999ff0826969225d1a5c6cd5eebd39e867d544b56c106b07872b5"
+    },
+    {
+        "name":  "home_banner_cars_new_logo",
+        "source":  "app/src/main/res/drawable-nodpi/home_banner_cars_new_logo.jpg",
+        "sourceSHA256":  "8264c3eda5764f32985c0adcaa6055a2b1a96696dcb1fa9bf739177ba34f4821"
+    },
+    {
+        "name":  "home_banner_inventory",
+        "source":  "app/src/main/res/drawable-nodpi/home_banner_inventory.jpg",
+        "sourceSHA256":  "0047708bbaf6b7b38521e0f83e2364f9da3fcefc6344b0550215839ebbc3d29c"
+    },
+    {
+        "name":  "home_banner_inventory_new_logo",
+        "source":  "app/src/main/res/drawable-nodpi/home_banner_inventory_new_logo.jpg",
+        "sourceSHA256":  "68cb345bc99c3391d0b3ee5f16a7722de2fdd7aed3a3af89b07fb6c3a8d462e5"
+    },
+    {
+        "name":  "home_banner_offers",
+        "source":  "app/src/main/res/drawable-nodpi/home_banner_offers.jpg",
+        "sourceSHA256":  "c188c68d0e84d708857fd15e5803d839da67f9b3ae1887392f9a31b75d45f331"
+    },
+    {
+        "name":  "home_banner_offers_new_logo",
+        "source":  "app/src/main/res/drawable-nodpi/home_banner_offers_new_logo.jpg",
+        "sourceSHA256":  "0537db4527d1591043e6e59254f33cc8641b6e941d1a84f157eff6458de80a0d"
+    },
+    {
+        "name":  "home_buy_cars",
+        "source":  "app/src/main/res/drawable-nodpi/home_buy_cars.webp",
+        "sourceSHA256":  "28664ec2be67b437001d6ce0e6a60f84729b939e444b3c82bea333e9e8c03caf"
+    },
+    {
+        "name":  "home_loan_wallet",
+        "source":  "app/src/main/res/drawable-nodpi/home_loan_wallet.webp",
+        "sourceSHA256":  "37dbb6473664cc0693db2f55930ece48719caf4085b72d11ab9aa4ebb79424ee"
+    },
+    {
+        "name":  "home_sell_car",
+        "source":  "app/src/main/res/drawable-nodpi/home_sell_car.webp",
+        "sourceSHA256":  "68dc80d1480d36232cb5043fadd671d3430825aa28783035a43a3858494bb724"
+    },
+    {
+        "name":  "loan_banner_new_logo",
+        "source":  "app/src/main/res/drawable-nodpi/loan_banner_new_logo.jpg",
+        "sourceSHA256":  "a2b75eefd1fe5cf772790e77c3f649a6a65fd99a1b2c8dfd16a19e54f674b34c"
+    },
+    {
+        "name":  "login_welcome_founder_new_logo",
+        "source":  "app/src/main/res/drawable-nodpi/login_welcome_founder_new_logo.webp",
+        "sourceSHA256":  "19884a4d66a2445cc5015defef9f0f9fc204782a087f1fb87b365d9cf1cdcabd"
+    },
+    {
+        "name":  "sell_banner_new_logo",
+        "source":  "app/src/main/res/drawable-nodpi/sell_banner_new_logo.jpg",
+        "sourceSHA256":  "047db64e578b13fef0a7d06038e435d72c2b0bbeece0332978157456a790d74f"
+    },
+    {
+        "name":  "sold_out_badge",
+        "source":  "app/src/main/res/drawable-nodpi/sold_out_badge.webp",
+        "sourceSHA256":  "99a82e21af1699a89518cfcdcb3bb1f6a6dbc06d0e872c2b4490a5a10abde080"
+    }
+]

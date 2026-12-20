@@ -1,227 +1,6 @@
 import SwiftUI
 
-struct ProfileScreen: View {
-    @ObservedObject var auth: AuthStore
-    @ObservedObject var inventory: InventoryStore
-    @State private var showingSignIn = false
-    @State private var name = ""
-    @State private var email = ""
-    @State private var city = ""
-    @State private var savedMessage: String?
-
-    var body: some View {
-        Group {
-            if let customer = auth.customer {
-                Form {
-                    Section("Account") {
-                        LabeledContent("Mobile number", value: customer.phone ?? "")
-                        TextField("Full name", text: $name)
-                            .textContentType(.name)
-                        TextField("Email address", text: $email)
-                            .textContentType(.emailAddress)
-                            .keyboardType(.emailAddress)
-                            .textInputAutocapitalization(.never)
-                        TextField("City", text: $city)
-                            .textContentType(.addressCity)
-                    }
-                    Section {
-                        NavigationLink("Saved cars") {
-                            SavedCarsScreen(auth: auth, inventory: inventory)
-                        }
-                        NavigationLink("My enquiries") {
-                            MyEnquiriesScreen(auth: auth)
-                        }
-                    }
-                    Section("Legal") {
-                        Link("Privacy Policy", destination: URL(string: "https://cars365.co/privacy/")!)
-                        Link("Terms and Conditions", destination: URL(string: "https://cars365.co/terms/")!)
-                    }
-                    Section {
-                        Button {
-                            Task {
-                                savedMessage = nil
-                                if await auth.saveProfile(name: name.trimmingCharacters(in: .whitespacesAndNewlines),
-                                    email: email.trimmingCharacters(in: .whitespacesAndNewlines),
-                                    city: city.trimmingCharacters(in: .whitespacesAndNewlines)) {
-                                    savedMessage = "Profile saved"
-                                }
-                            }
-                        } label: {
-                            HStack {
-                                Spacer()
-                                if auth.isBusy { ProgressView().padding(.trailing, 8) }
-                                Text("Save profile").fontWeight(.semibold)
-                                Spacer()
-                            }
-                        }
-                        .disabled(auth.isBusy || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    }
-                    if let savedMessage {
-                        Section { Text(savedMessage).foregroundStyle(Cars365Style.green) }
-                    }
-                    if let error = auth.errorMessage {
-                        Section { Text(error).foregroundStyle(.red) }
-                    }
-                    Section {
-                        Button("Sign out", role: .destructive) {
-                            Task { await auth.logout() }
-                        }
-                        NavigationLink("Delete account") {
-                            DeleteAccountScreen(auth: auth)
-                        }
-                    }
-                }
-            } else {
-                VStack(spacing: 18) {
-                    Image(systemName: "person.crop.circle")
-                        .font(.system(size: 52, weight: .ultraLight))
-                        .foregroundStyle(Cars365Style.green)
-                    Text("Your CARS 365 account")
-                        .font(.title2.bold())
-                    Text("Sign in to manage your profile and car enquiries.")
-                        .font(.body)
-                        .foregroundStyle(Cars365Style.secondary)
-                        .multilineTextAlignment(.center)
-                    Button("Sign in") { showingSignIn = true }
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Cars365Style.green, in: RoundedRectangle(cornerRadius: 14))
-                    HStack(spacing: 20) {
-                        Link("Privacy", destination: URL(string: "https://cars365.co/privacy/")!)
-                        Link("Terms", destination: URL(string: "https://cars365.co/terms/")!)
-                    }
-                    .font(.footnote)
-                }
-                .padding(28)
-            }
-        }
-        .navigationTitle("Profile")
-        .sheet(isPresented: $showingSignIn) {
-            SignInScreen(auth: auth) { showingSignIn = false }
-        }
-        .task { await auth.loadProfile() }
-        .onChange(of: auth.session?.accessToken) { _ in
-            name = auth.customer?.name ?? ""
-            email = auth.customer?.email ?? ""
-            city = auth.customer?.city ?? ""
-        }
-        .onAppear {
-            name = auth.customer?.name ?? ""
-            email = auth.customer?.email ?? ""
-            city = auth.customer?.city ?? ""
-        }
-    }
-}
-
-struct SignInScreen: View {
-    @ObservedObject var auth: AuthStore
-    let onDone: () -> Void
-    @State private var phone = ""
-    @State private var code = ""
-    @State private var challenge: OtpChallenge?
-    @State private var busy = false
-    @State private var errorMessage: String?
-    @State private var resendRemaining = 0
-
-    private var validPhone: Bool {
-        phone.count == 10 && phone.first.map { "6789".contains($0) } == true
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                if let challenge {
-                    Section {
-                        Text("Enter the 4-digit code sent to \(phone).")
-                            .foregroundStyle(Cars365Style.secondary)
-                        TextField("Verification code", text: $code)
-                            .keyboardType(.numberPad)
-                            .textContentType(.oneTimeCode)
-                            .onChange(of: code) { code = String($0.filter(\.isNumber).prefix(4)) }
-                    }
-                    Section {
-                        Button("Verify and continue") {
-                            Task {
-                                busy = true
-                                defer { busy = false }
-                                do {
-                                    try await auth.verify(challengeId: challenge.challengeId, code: code)
-                                    onDone()
-                                } catch {
-                                    code = ""
-                                    errorMessage = error.localizedDescription
-                                }
-                            }
-                        }
-                        .disabled(code.count != 4 || busy)
-                        Button(resendRemaining > 0 ? "Resend in \(resendRemaining)s" : "Resend code") {
-                            Task {
-                                busy = true
-                                defer { busy = false }
-                                do {
-                                    let renewed = try await auth.resend(challengeId: challenge.challengeId)
-                                    self.challenge = renewed
-                                    resendRemaining = renewed.resendAfterSeconds ?? 30
-                                    code = ""
-                                    errorMessage = nil
-                                } catch { errorMessage = error.localizedDescription }
-                            }
-                        }
-                        .disabled(resendRemaining > 0 || busy)
-                        Button("Change number") {
-                            self.challenge = nil
-                            code = ""
-                            errorMessage = nil
-                        }
-                    }
-                } else {
-                    Section {
-                        Text("We’ll send a one-time code to your mobile number.")
-                            .foregroundStyle(Cars365Style.secondary)
-                        TextField("10-digit mobile number", text: $phone)
-                            .keyboardType(.phonePad)
-                            .textContentType(.telephoneNumber)
-                            .onChange(of: phone) { phone = String($0.filter(\.isNumber).prefix(10)) }
-                    }
-                    Section {
-                        Button("Send code") {
-                            Task {
-                                busy = true
-                                defer { busy = false }
-                                do {
-                                    challenge = try await auth.send(phone: phone)
-                                    resendRemaining = challenge?.resendAfterSeconds ?? 30
-                                    errorMessage = nil
-                                } catch { errorMessage = error.localizedDescription }
-                            }
-                        }
-                        .disabled(!validPhone || busy)
-                    }
-                }
-                if let errorMessage {
-                    Section { Text(errorMessage).foregroundStyle(.red) }
-                }
-            }
-            .navigationTitle(challenge == nil ? "Sign in" : "Verify number")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", action: onDone)
-                }
-            }
-            .task(id: resendRemaining) {
-                guard resendRemaining > 0 else { return }
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
-                if !Task.isCancelled { resendRemaining -= 1 }
-            }
-        }
-        .tint(Cars365Style.green)
-    }
-}
-
-private struct SavedCarsScreen: View {
+struct SavedCarsScreen: View {
     @ObservedObject var auth: AuthStore
     @ObservedObject var inventory: InventoryStore
     @State private var resolvedCars: [Car] = []
@@ -238,9 +17,9 @@ private struct SavedCarsScreen: View {
                 } else if resolvedCars.isEmpty {
                     VStack(spacing: 10) {
                         Image(systemName: "heart").font(.largeTitle).foregroundStyle(Cars365Style.green)
-                        Text("No saved cars yet").font(.headline)
+                        Text("No saved cars yet").font(Cars365Style.font(16, .semibold))
                         Text("Save a car from its detail screen to find it here.")
-                            .font(.subheadline).foregroundStyle(Cars365Style.secondary)
+                            .font(Cars365Style.font(14)).foregroundStyle(Cars365Style.secondary)
                             .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity, minHeight: 200)
@@ -255,7 +34,7 @@ private struct SavedCarsScreen: View {
             }
             .padding(18)
         }
-        .navigationTitle("Saved cars")
+        .androidPageTitle("Saved cars")
         .task { await auth.loadFavorites() }
         .task(id: idsKey) {
             loading = true
@@ -273,7 +52,7 @@ private struct SavedCarsScreen: View {
     }
 }
 
-private struct DeleteAccountScreen: View {
+struct DeleteAccountScreen: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var auth: AuthStore
     @State private var confirming = false
@@ -285,10 +64,10 @@ private struct DeleteAccountScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Text(explanation)
-                    .font(.body)
+                    .font(Cars365Style.font(16))
                     .foregroundStyle(Cars365Style.ink)
                 if let error = auth.errorMessage {
-                    Text(error).font(.footnote).foregroundStyle(.red)
+                    Text(error).font(Cars365Style.font(12)).foregroundStyle(.red)
                 }
                 if requested {
                     Label("Deletion requested. Your account is closed for further activity. Data removal is being processed.",
@@ -303,7 +82,7 @@ private struct DeleteAccountScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
-        .navigationTitle("Delete account")
+        .androidPageTitle("Delete account")
         .confirmationDialog("Delete your CARS 365 account?", isPresented: $confirming) {
             Button("Delete account", role: .destructive) {
                 Task { requested = await auth.requestAccountDeletion() }

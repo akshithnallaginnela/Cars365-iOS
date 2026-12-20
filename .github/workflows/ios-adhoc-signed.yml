@@ -158,6 +158,7 @@ jobs:
             -project Cars365.xcodeproj \
             -scheme Cars365 \
             -configuration Release \
+            -jobs 2 \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -clonedSourcePackagesDirPath build/packages \

@@ -12,7 +12,7 @@ Implemented in the iOS workspace:
 Checks completed:
 
 - Payment contract checks: passed with the installed Swift compiler, including expired/upcoming/booked/invalid schedules, fee/GST totals, currency and test/live key isolation.
-- Inventory regression checks: passed for automatic retry, shared refresh cancellation, same-ID status/photo updates, blank photo URLs, cursor revision restart, stale pagination responses and preventing automatic payment-write replay. The initial Windows run used an ignored `build/CombineTestShim.swift`; the subsequent macOS build also passed these checks with actual Combine.
+- Inventory regression checks: passed for automatic retry, shared refresh cancellation, same-ID status/photo updates, blank photo URLs, cursor revision restart, stale pagination responses and preventing automatic payment-write replay. The initial Windows run used an ignored `build/CombineTestShim.swift` for the store's Combine wrappers; this verifies state/network logic, not native observation or rendering. The subsequent macOS build passed the checks with actual Combine.
 - Staging configuration checks: passed.
 - Swift source syntax and `git diff --check`: passed.
 - PNG inspection: genuine alpha transparency, including the former shield region.

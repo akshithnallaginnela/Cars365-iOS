@@ -33,7 +33,7 @@ jobs:
           build/staging-checks
           swiftc iosApp/Sources/AuctionModels.swift tests/PaymentContractChecks.swift -o build/payment-checks
           build/payment-checks
-          swiftc -D STAGING iosApp/Sources/APIConfiguration.swift iosApp/Sources/HTTPTransport.swift iosApp/Sources/InventoryStore.swift tests/InventoryBehaviorChecks.swift -o build/inventory-checks
+          swiftc -D STAGING iosApp/Sources/APIConfiguration.swift iosApp/Sources/Cars365URLSession.swift iosApp/Sources/HTTPTransport.swift iosApp/Sources/InventoryStore.swift tests/InventoryBehaviorChecks.swift -o build/inventory-checks
           build/inventory-checks
           xcodebuild -project Cars365.xcodeproj -scheme Cars365 -configuration Staging -sdk iphoneos -destination 'generic/platform=iOS' -clonedSourcePackagesDirPath build/packages -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO CODE_SIGN_ENTITLEMENTS='' CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build | tee build-staging.log
       - name: Package unsigned app for local signing
@@ -44,7 +44,7 @@ jobs:
           cd build/iphone-package
           zip -qr ../Cars365-Staging-unsigned.ipa Payload
           cd ../..
-          printf '%s\n' 'CARS 365 staging test package' 'This IPA is unsigned. Sign it locally before installing; it cannot be installed directly.' 'Uses the isolated staging API and Razorpay test keys.' 'Never enter Apple account passwords in chat or commit them to this repository.' 'Push delivery is unavailable until Firebase iOS and Apple/APNs setup is complete.' > build/INSTALL-NOTES.txt
+          printf '%s\n' 'CARS 365 staging test package' 'This IPA is unsigned. Sideloadly must sign it locally before installing; it cannot be installed directly.' 'Uses the isolated staging API and Razorpay test keys.' 'Includes current notification screens and local sound test. Remote push is tested with the signed Ad Hoc build.' 'Never enter Apple account passwords in chat or commit them to this repository.' > build/INSTALL-NOTES.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Cars365-iPhone-staging-unsigned

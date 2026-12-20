@@ -37,7 +37,7 @@ struct AuctionsScreen: View {
                             Text(start, style: .date) + Text(" ") + Text(start, style: .time)
                         }
                         if !upcoming, let end = AppDate.parse(auction.endsAt), end > Date() {
-                            Text(end, style: .timer).monospacedDigit()
+                            AuctionCountdown(end: end, compact: true)
                         }
                     }.padding(.vertical, 5)
                 }
@@ -60,6 +60,51 @@ struct AuctionsScreen: View {
     }
 }
 
+private struct AuctionCountdown: View {
+    let end: Date
+    var compact = false
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+            let urgent = end.timeIntervalSince(timeline.date) <= 10 * 60
+            let tint = urgent ? Color.orange : Cars365Style.green
+
+            ViewThatFits(in: .horizontal) {
+                countdown(tint: tint, showLabel: true)
+                countdown(tint: tint, showLabel: false)
+            }
+            .padding(.horizontal, compact ? 11 : 15)
+            .padding(.vertical, compact ? 7 : 11)
+            .frame(maxWidth: compact ? nil : .infinity, alignment: .leading)
+            .background(tint.opacity(0.10), in: Capsule())
+            .overlay(Capsule().strokeBorder(tint.opacity(0.22), lineWidth: 1))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Auction time remaining")
+            .accessibilityValue(Text(end, style: .timer))
+        }
+    }
+
+    private func countdown(tint: Color, showLabel: Bool) -> some View {
+        HStack(spacing: compact ? 7 : 10) {
+            Image(systemName: "timer")
+                .font(.system(size: compact ? 16 : 20, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
+            if showLabel {
+                Text("Time left")
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+            }
+            Text(end, style: .timer)
+                .font(.system(size: compact ? 17 : 23, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
+        }
+        .foregroundStyle(tint)
+        .fixedSize(horizontal: true, vertical: false)
+    }
+}
+
 struct AuctionDetailScreen: View {
     let auctionId: String
     @ObservedObject var auth: AuthStore
@@ -79,7 +124,7 @@ struct AuctionDetailScreen: View {
                     Text(rupees(Double(auction.price))).font(.title.bold()).foregroundStyle(Cars365Style.green)
                     Text(auction.status.capitalized)
                     if let end = AppDate.parse(auction.endsAt), end > Date() {
-                        LabeledContent("Time remaining") { Text(end, style: .timer).monospacedDigit() }
+                        AuctionCountdown(end: end)
                     }
                     NavigationLink("View vehicle details") {
                         AuctionCarScreen(carId: auction.carId, inventory: inventory, auth: auth)

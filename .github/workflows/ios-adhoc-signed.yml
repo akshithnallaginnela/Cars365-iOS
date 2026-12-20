@@ -15,8 +15,8 @@ jobs:
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       APPLE_TEAM_ID: TPT6JTC9RP
-      IOS_APP_ADHOC_PROFILE_NAME: Cars365_iPhone_QA_Ad_Hoc
-      IOS_NOTIFICATION_ADHOC_PROFILE_NAME: Cars365_Notification_Service_QA_Ad_Hoc
+      IOS_APP_PROFILE_NAME: Cars365 iPhone QA Ad Hoc
+      IOS_NOTIFICATION_PROFILE_NAME: Cars365_Notification_Service_QA_Ad_Hoc
     steps:
       - uses: actions/checkout@v5
 
@@ -54,6 +54,14 @@ jobs:
               output.write(data)
           PY
           plutil -lint iosApp/Resources/GoogleService-Info.plist
+          python3 - <<'PY'
+          import plistlib
+          with open("iosApp/Resources/GoogleService-Info.plist", "rb") as source:
+              config = plistlib.load(source)
+          if config.get("BUNDLE_ID") != "co.cars365.customer":
+              raise SystemExit("Firebase plist BUNDLE_ID does not match co.cars365.customer")
+          print("Firebase plist bundle ID matches the production app.")
+          PY
 
       - name: Install signing certificate and profiles
         env:
@@ -82,7 +90,7 @@ jobs:
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security import "$RUNNER_TEMP/cars365-distribution.p12" -f pkcs12 -P "$P12_PASSWORD" -A -k "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/cars365-distribution.p12" -f pkcs12 -P "$P12_PASSWORD" -k "$KEYCHAIN_PATH"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security list-keychains -d user -s "$KEYCHAIN_PATH" "$HOME/Library/Keychains/login.keychain-db"
           security default-keychain -d user -s "$KEYCHAIN_PATH"
@@ -96,6 +104,46 @@ jobs:
             PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' "$PROFILE_PLIST")
             cp "$SOURCE" "$PROFILE_DIR/$PROFILE_UUID.mobileprovision"
           done
+
+          python3 - <<'PY'
+          import os, plistlib
+          from datetime import datetime, timezone
+          from pathlib import Path
+          expected = {
+              "app": (os.environ["IOS_APP_PROFILE_NAME"], "co.cars365.customer"),
+              "notification": (os.environ["IOS_NOTIFICATION_PROFILE_NAME"], "co.cars365.customer.notification-service"),
+          }
+          for label, (profile_name, bundle_id) in expected.items():
+              path = Path(os.environ["RUNNER_TEMP"]) / f"cars365-{label}-profile.plist"
+              with path.open("rb") as source:
+                  profile = plistlib.load(source)
+              if profile.get("Name") != profile_name:
+                  raise SystemExit(f"{label} profile name mismatch: expected {profile_name!r}, got {profile.get('Name')!r}")
+              teams = profile.get("TeamIdentifier", [])
+              app_id = profile.get("Entitlements", {}).get("application-identifier", "")
+              if os.environ["APPLE_TEAM_ID"] not in teams or app_id != f"{os.environ['APPLE_TEAM_ID']}.{bundle_id}":
+                  raise SystemExit(f"{label} provisioning profile does not match the expected team/bundle ID")
+              if not profile.get("ProvisionedDevices"):
+                  raise SystemExit(f"{label} profile is not an Ad Hoc profile with registered devices")
+              if profile.get("Entitlements", {}).get("get-task-allow", True):
+                  raise SystemExit(f"{label} profile allows debugging and is not a distribution profile")
+              expiration = profile.get("ExpirationDate")
+              if expiration is None:
+                  raise SystemExit(f"{label} profile has no expiration date")
+              if expiration.tzinfo is None:
+                  expiration = expiration.replace(tzinfo=timezone.utc)
+              if expiration <= datetime.now(timezone.utc):
+                  raise SystemExit(f"{label} Ad Hoc profile is expired")
+              if label == "app" and profile.get("Entitlements", {}).get("aps-environment") != "production":
+                  raise SystemExit("Main app profile is missing production APNs entitlement; verify Push Notifications on its App ID")
+              uuid = profile.get("UUID")
+              if not uuid:
+                  raise SystemExit(f"{label} provisioning profile has no UUID")
+              with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+                  env_file.write(f"IOS_{label.upper()}_PROFILE_UUID={uuid}\n")
+              print(f"Validated {label} Ad Hoc profile {profile_name!r} for {bundle_id}.")
+          print("Ad Hoc profiles match the production bundle IDs and APNs environment.")
+          PY
 
       - name: Generate native project
         run: |
@@ -116,8 +164,8 @@ jobs:
             -derivedDataPath build/xcode \
             -archivePath build/Cars365-AdHoc.xcarchive \
             APPLE_TEAM_ID="$APPLE_TEAM_ID" \
-            IOS_APP_ADHOC_PROFILE_NAME="$IOS_APP_ADHOC_PROFILE_NAME" \
-            IOS_NOTIFICATION_ADHOC_PROFILE_NAME="$IOS_NOTIFICATION_ADHOC_PROFILE_NAME" \
+            IOS_APP_PROFILE_UUID="$IOS_APP_PROFILE_UUID" \
+            IOS_NOTIFICATION_PROFILE_UUID="$IOS_NOTIFICATION_PROFILE_UUID" \
             archive | tee build-adhoc-archive.log
 
       - name: Export Ad Hoc IPA
@@ -131,8 +179,8 @@ jobs:
               "signingStyle": "manual",
               "teamID": os.environ["APPLE_TEAM_ID"],
               "provisioningProfiles": {
-                  "co.cars365.customer": os.environ["IOS_APP_ADHOC_PROFILE_NAME"],
-                  "co.cars365.customer.notification-service": os.environ["IOS_NOTIFICATION_ADHOC_PROFILE_NAME"],
+                  "co.cars365.customer": os.environ["IOS_APP_PROFILE_UUID"],
+                  "co.cars365.customer.notification-service": os.environ["IOS_NOTIFICATION_PROFILE_UUID"],
               },
           }
           with open("build/ExportOptions.plist", "wb") as output:

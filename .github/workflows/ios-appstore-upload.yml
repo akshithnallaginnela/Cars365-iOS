@@ -1,0 +1,229 @@
+name: iOS App Store Connect upload
+
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-appstore-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      APPLE_TEAM_ID: TPT6JTC9RP
+      IOS_APP_PROFILE_NAME: Cars365_App_Store
+      IOS_NOTIFICATION_PROFILE_NAME: Cars365_Notification_Service_App_Store
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Validate upload secrets
+        env:
+          P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          APP_PROFILE_BASE64: ${{ secrets.IOS_APPSTORE_APP_PROFILE_BASE64 }}
+          NOTIFICATION_PROFILE_BASE64: ${{ secrets.IOS_APPSTORE_NOTIFICATION_PROFILE_BASE64 }}
+          FIREBASE_PLIST_BASE64: ${{ secrets.IOS_PRODUCTION_GOOGLESERVICE_PLIST_BASE64 }}
+          ASC_APPLE_ID: ${{ secrets.ASC_APPLE_ID }}
+          ASC_APP_SPECIFIC_PASSWORD: ${{ secrets.ASC_APP_SPECIFIC_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os
+          required = [
+              "P12_BASE64", "P12_PASSWORD", "APP_PROFILE_BASE64",
+              "NOTIFICATION_PROFILE_BASE64", "FIREBASE_PLIST_BASE64",
+              "ASC_APPLE_ID", "ASC_APP_SPECIFIC_PASSWORD",
+          ]
+          missing = [name for name in required if not os.environ.get(name)]
+          if missing:
+              raise SystemExit("Missing GitHub Actions secrets: " + ", ".join(missing))
+          print("All required signing, Firebase, and App Store Connect secrets are present.")
+          PY
+
+      - name: Restore and validate Firebase configuration
+        env:
+          FIREBASE_PLIST_BASE64: ${{ secrets.IOS_PRODUCTION_GOOGLESERVICE_PLIST_BASE64 }}
+        run: |
+          python3 - <<'PY'
+          import base64, os, plistlib
+          path = "iosApp/Resources/GoogleService-Info.plist"
+          data = base64.b64decode(os.environ["FIREBASE_PLIST_BASE64"], validate=True)
+          with open(path, "wb") as output:
+              output.write(data)
+          with open(path, "rb") as source:
+              config = plistlib.load(source)
+          if config.get("BUNDLE_ID") != "co.cars365.customer":
+              raise SystemExit("Firebase plist BUNDLE_ID does not match co.cars365.customer")
+          print("Firebase plist bundle ID matches the production app.")
+          PY
+          plutil -lint iosApp/Resources/GoogleService-Info.plist
+
+      - name: Install certificate and validate App Store profiles
+        env:
+          P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          APP_PROFILE_BASE64: ${{ secrets.IOS_APPSTORE_APP_PROFILE_BASE64 }}
+          NOTIFICATION_PROFILE_BASE64: ${{ secrets.IOS_APPSTORE_NOTIFICATION_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, os
+          from pathlib import Path
+          output = Path(os.environ["RUNNER_TEMP"])
+          files = {
+              "P12_BASE64": output / "cars365-distribution.p12",
+              "APP_PROFILE_BASE64": output / "cars365-app.mobileprovision",
+              "NOTIFICATION_PROFILE_BASE64": output / "cars365-notification.mobileprovision",
+          }
+          for secret, path in files.items():
+              path.write_bytes(base64.b64decode(os.environ[secret], validate=True))
+          PY
+
+          KEYCHAIN_PATH="$RUNNER_TEMP/cars365-signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 24)"
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/cars365-distribution.p12" -f pkcs12 -P "$P12_PASSWORD" -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" "$HOME/Library/Keychains/login.keychain-db"
+          security default-keychain -d user -s "$KEYCHAIN_PATH"
+
+          PROFILE_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PROFILE_DIR"
+          for NAME in app notification; do
+            SOURCE="$RUNNER_TEMP/cars365-${NAME}.mobileprovision"
+            PROFILE_PLIST="$RUNNER_TEMP/cars365-${NAME}-profile.plist"
+            security cms -D -i "$SOURCE" > "$PROFILE_PLIST"
+          done
+
+          python3 - <<'PY'
+          import os, plistlib
+          from datetime import datetime, timezone
+          from pathlib import Path
+          expected = {
+              "app": (os.environ["IOS_APP_PROFILE_NAME"], "co.cars365.customer"),
+              "notification": (os.environ["IOS_NOTIFICATION_PROFILE_NAME"], "co.cars365.customer.notification-service"),
+          }
+          team = os.environ["APPLE_TEAM_ID"]
+          for label, (expected_name, bundle_id) in expected.items():
+              path = Path(os.environ["RUNNER_TEMP"]) / f"cars365-{label}-profile.plist"
+              with path.open("rb") as source:
+                  profile = plistlib.load(source)
+              actual_name = profile.get("Name")
+              if actual_name != expected_name:
+                  raise SystemExit(f"{label} profile name mismatch: expected {expected_name!r}, got {actual_name!r}")
+              if team not in profile.get("TeamIdentifier", []):
+                  raise SystemExit(f"{label} profile does not match the expected Apple team")
+              app_id = profile.get("Entitlements", {}).get("application-identifier")
+              if app_id != f"{team}.{bundle_id}":
+                  raise SystemExit(f"{label} profile does not match bundle ID {bundle_id}")
+              if profile.get("ProvisionedDevices"):
+                  raise SystemExit(f"{label} profile is Ad Hoc; use an App Store distribution profile")
+              if profile.get("ProvisionsAllDevices"):
+                  raise SystemExit(f"{label} profile is Enterprise; use an App Store distribution profile")
+              entitlements = profile.get("Entitlements", {})
+              if entitlements.get("get-task-allow", True):
+                  raise SystemExit(f"{label} profile allows debugging and is not an App Store profile")
+              if label == "app" and entitlements.get("aps-environment") != "production":
+                  raise SystemExit("Main app profile is missing production APNs entitlement")
+              expiration = profile.get("ExpirationDate")
+              if expiration is None:
+                  raise SystemExit(f"{label} profile has no expiration date")
+              if expiration.tzinfo is None:
+                  expiration = expiration.replace(tzinfo=timezone.utc)
+              if expiration <= datetime.now(timezone.utc):
+                  raise SystemExit(f"{label} App Store profile is expired")
+              uuid = profile.get("UUID")
+              if not uuid:
+                  raise SystemExit(f"{label} profile has no UUID")
+              (Path(os.environ["RUNNER_TEMP"]) / f"cars365-{label}.mobileprovision").replace(
+                  Path.home() / "Library" / "MobileDevice" / "Provisioning Profiles" / f"{uuid}.mobileprovision"
+              )
+              with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+                  env_file.write(f"IOS_{label.upper()}_PROFILE_UUID={uuid}\n")
+              print(f"Validated App Store profile {actual_name!r} for {bundle_id}.")
+          PY
+
+      - name: Generate native project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate --spec project.yml
+
+      - name: Archive signed iPhone app
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild \
+            -project Cars365.xcodeproj \
+            -scheme Cars365 \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -clonedSourcePackagesDirPath build/packages \
+            -derivedDataPath build/xcode \
+            -archivePath build/Cars365-AppStore.xcarchive \
+            APPLE_TEAM_ID="$APPLE_TEAM_ID" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            IOS_APP_PROFILE_UUID="$IOS_APP_PROFILE_UUID" \
+            IOS_NOTIFICATION_PROFILE_UUID="$IOS_NOTIFICATION_PROFILE_UUID" \
+            archive | tee build-appstore-archive.log
+
+      - name: Export App Store IPA
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, plistlib
+          options = {
+              "method": "app-store-connect",
+              "destination": "export",
+              "signingStyle": "manual",
+              "teamID": os.environ["APPLE_TEAM_ID"],
+              "provisioningProfiles": {
+                  "co.cars365.customer": os.environ["IOS_APP_PROFILE_UUID"],
+                  "co.cars365.customer.notification-service": os.environ["IOS_NOTIFICATION_PROFILE_UUID"],
+              },
+          }
+          with open("build/ExportOptions-AppStore.plist", "wb") as output:
+              plistlib.dump(options, output)
+          PY
+          xcodebuild -exportArchive \
+            -archivePath build/Cars365-AppStore.xcarchive \
+            -exportPath build/appstore-export \
+            -exportOptionsPlist build/ExportOptions-AppStore.plist | tee build-appstore-export.log
+
+      - name: Upload build to App Store Connect
+        env:
+          ASC_APPLE_ID: ${{ secrets.ASC_APPLE_ID }}
+          ASC_APP_SPECIFIC_PASSWORD: ${{ secrets.ASC_APP_SPECIFIC_PASSWORD }}
+        run: |
+          set -euo pipefail
+          IPA_PATH="$(find build/appstore-export -maxdepth 1 -name '*.ipa' -print -quit)"
+          if [ -z "$IPA_PATH" ]; then
+            echo "No App Store IPA was exported."
+            exit 1
+          fi
+          xcrun altool --upload-app --type ios --file "$IPA_PATH" \
+            -u "$ASC_APPLE_ID" -p "$ASC_APP_SPECIFIC_PASSWORD" | tee build-appstore-upload.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cars365-appstore-upload-logs
+          path: |
+            build-appstore-archive.log
+            build-appstore-export.log
+            build-appstore-upload.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Remove temporary signing materials
+        if: always()
+        run: |
+          if [ -n "${KEYCHAIN_PATH:-}" ] && [ -f "$KEYCHAIN_PATH" ]; then
+            security delete-keychain "$KEYCHAIN_PATH" || true
+          fi

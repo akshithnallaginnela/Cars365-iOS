@@ -54,6 +54,7 @@ private struct OtpSendBody: Encodable { let phone: String }
 private struct OtpResendBody: Encodable { let challengeId: String }
 private struct OtpVerifyBody: Encodable { let challengeId: String; let code: String }
 private struct RefreshBody: Encodable { let refreshToken: String }
+private struct LogoutBody: Encodable { let refreshToken: String; let notificationToken: String? }
 private struct ProfilePatch: Encodable { let name: String; let email: String; let city: String }
 private struct EnquiryBody: Encodable { let idempotencyKey: String; let carId: String; let message: String }
 private struct EnquiryReceipt: Decodable { let enquiryId: String? }
@@ -261,11 +262,11 @@ private struct AuthAPI {
         }
     }
 
-    func logout(refreshToken: String) async {
+    func logout(refreshToken: String, notificationToken: String? = nil) async {
         let url = APIConfiguration.baseURL.appendingPathComponent("api/v1/auth/logout")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.httpBody = try? JSONEncoder().encode(RefreshBody(refreshToken: refreshToken))
+        request.httpBody = try? JSONEncoder().encode(LogoutBody(refreshToken: refreshToken, notificationToken: notificationToken))
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 20
         _ = try? await Cars365URLSession.shared.data(for: request)
@@ -513,9 +514,10 @@ final class AuthStore: ObservableObject {
     }
 
     func logout() async {
+        let notificationToken = PushNotifications.shared.token
         await PushNotifications.shared.unregister(auth: self)
         let refreshToken = session?.refreshToken
         signOut()
-        if let refreshToken { await api.logout(refreshToken: refreshToken) }
+        if let refreshToken { await api.logout(refreshToken: refreshToken, notificationToken: notificationToken) }
     }
 }

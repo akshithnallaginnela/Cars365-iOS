@@ -109,7 +109,7 @@ struct ProfileScreen: View {
             HStack(spacing: 3) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(value).font(Cars365Style.font(20, .bold))
-                    AndroidLabel(key: key, size: 11).foregroundStyle(Cars365Style.secondary).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                    AndroidLabel(key: key, size: 11).foregroundStyle(Cars365Style.secondary).lineLimit(2).minimumScaleFactor(0.85)
                 }
                 Spacer(minLength: 0)
                 MaterialIcon(name: icon, size: 17).foregroundStyle(Color(hex: tint)).frame(width: 34, height: 34).background(Color(hex: fill), in: Circle())

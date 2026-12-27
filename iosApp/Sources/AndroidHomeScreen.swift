@@ -9,7 +9,6 @@ struct HomeScreen: View {
     let openLoans: () -> Void
     @ObservedObject private var dealer = DealerStore.shared
     @State private var selectedBrand: String?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var brands: [String] {
         let featured = ["Maruti Suzuki", "Hyundai", "Honda", "Tata", "Toyota", "Kia", "Mahindra", "MG"]
         return featured + androidCarBrands.filter { !featured.contains($0) }
@@ -60,9 +59,7 @@ struct HomeScreen: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     sectionHeading("browse_by_brand", action: openBuy)
-                    AndroidBrandRail(selection: Binding(get: { selectedBrand.map { Set([$0]) } ?? [] }, set: { value in
-                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) { selectedBrand = value.first }
-                    }), brands: brands, singleSelection: true)
+                    AndroidBrandRail(selection: Binding(get: { selectedBrand.map { Set([$0]) } ?? [] }, set: { selectedBrand = $0.first }), brands: brands, singleSelection: true)
                     SankrantiDivider()
                 }.padding(.horizontal, 16)
 

@@ -83,7 +83,7 @@ struct BuyCarsScreen: View {
                     AndroidLabel(key: "browse_by_brand", size: 19, weight: .bold).foregroundStyle(SankrantiStyle.maroon)
                     AndroidBrandRail(selection: $filters.brands)
                     SankrantiDivider()
-                    HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 8) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(cars.count) cars").font(Cars365Style.font(19, .bold)).foregroundStyle(SankrantiStyle.maroon)
                             Text("Browsing as \(auth.customer?.city?.isEmpty == false ? auth.customer!.city! : "Hyderabad")").font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary)
@@ -91,13 +91,20 @@ struct BuyCarsScreen: View {
                                 Text(Date().timeIntervalSince(date) < 60 ? "Synced just now" : "Updated \(date.formatted(.relative(presentation: .numeric)))").font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary)
                             }
                         }
-                        Spacer()
-                        Menu {
-                            ForEach(sortKeys, id: \.self) { key in Button(AndroidCopy.text(key)) { sorting = key } }
-                        } label: { Text(AndroidCopy.text(sorting)).font(Cars365Style.font(12, .bold)).lineLimit(1) }
-                        Button { showingFilters = true } label: {
-                            HStack(spacing: 5) { MaterialIcon(name: "filter_list", size: 19); Text(filters.count == 0 ? AndroidCopy.text("filters") : "\(AndroidCopy.text("filters")) (\(filters.count))").font(Cars365Style.font(12, .bold)) }.frame(minHeight: 44)
-                        }.buttonStyle(.plain).foregroundStyle(Cars365Style.green).accessibilityIdentifier("inventory.filters")
+                        HStack(spacing: 12) {
+                            Menu {
+                                ForEach(sortKeys, id: \.self) { key in Button(AndroidCopy.text(key)) { sorting = key } }
+                            } label: {
+                                HStack(spacing: 4) { Text(AndroidCopy.text(sorting)); MaterialIcon(name: "expand_more", size: 16) }
+                                    .font(Cars365Style.font(12, .bold)).lineLimit(1)
+                                    .padding(.horizontal, 10).frame(minHeight: 38)
+                                    .background(Cars365Style.paleGreen, in: Capsule())
+                            }
+                            Button { showingFilters = true } label: {
+                                HStack(spacing: 5) { MaterialIcon(name: "filter_list", size: 19); Text(filters.count == 0 ? AndroidCopy.text("filters") : "\(AndroidCopy.text("filters")) (\(filters.count))").font(Cars365Style.font(12, .bold)) }
+                                    .padding(.horizontal, 10).frame(minHeight: 38).background(Cars365Style.paleGreen, in: Capsule())
+                            }.buttonStyle(.plain).foregroundStyle(Cars365Style.green).accessibilityIdentifier("inventory.filters")
+                        }
                     }
                     if filters.count > 0 { Button("Clear all") { filters = CarFilters() }.font(Cars365Style.font(12, .semibold)) }
                     if let error = inventory.errorMessage { ErrorNotice(message: error) { Task { await inventory.refresh() } } }
@@ -142,6 +149,7 @@ struct CarRow: View {
     let car: Car
     var width: CGFloat? = nil
     @EnvironmentObject private var auth: AuthStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var signingIn = false
     var body: some View {
         let cardWidth = min(width ?? UIScreen.main.bounds.width - 36, UIScreen.main.bounds.width - 32)
@@ -160,6 +168,8 @@ struct CarRow: View {
                 } label: {
                     MaterialIcon(name: auth.savedCarIds.contains(car.id) ? "favorite" : "favorite_border", size: 22)
                         .foregroundStyle(auth.savedCarIds.contains(car.id) ? Color(hex: 0xDC2626) : .white)
+                        .scaleEffect(auth.savedCarIds.contains(car.id) && !reduceMotion ? 1.12 : 1)
+                        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.62), value: auth.savedCarIds.contains(car.id))
                         .frame(width: 44, height: 44).background(Color.black.opacity(0.22), in: Circle())
                 }.buttonStyle(.plain).padding(8).accessibilityLabel(auth.savedCarIds.contains(car.id) ? "Remove saved car" : "Save car")
             }.frame(width: cardWidth, height: cardWidth * 0.75).clipped()

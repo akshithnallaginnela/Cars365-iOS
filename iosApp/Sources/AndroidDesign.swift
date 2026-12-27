@@ -261,15 +261,18 @@ struct AndroidBrandRail: View {
     @Binding var selection: Set<String>
     var brands = androidCarBrands
     var singleSelection = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: 10) {
                 ForEach(brands, id: \.self) { brand in
                     let selected = selection.contains(brand)
                     Button {
-                        if selected { selection.remove(brand) }
-                        else if singleSelection { selection = [brand] }
-                        else { selection.insert(brand) }
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
+                            if selected { selection.remove(brand) }
+                            else if singleSelection { selection = [brand] }
+                            else { selection.insert(brand) }
+                        }
                     } label: {
                         VStack(spacing: 4) {
                             ZStack(alignment: .topTrailing) {

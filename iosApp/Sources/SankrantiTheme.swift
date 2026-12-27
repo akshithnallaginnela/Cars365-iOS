@@ -74,6 +74,19 @@ struct SankrantiRangoli: View {
     }
 }
 
+struct SankrantiPot: View {
+    var body: some View {
+        ZStack {
+            Capsule().fill(SankrantiStyle.green).frame(width: 5, height: 54).rotationEffect(.degrees(-15)).offset(x: 16, y: -15)
+            Capsule().fill(Color(hex: 0x66A43A)).frame(width: 5, height: 58).rotationEffect(.degrees(12)).offset(x: 24, y: -17)
+            Ellipse().fill(SankrantiStyle.maroon).frame(width: 43, height: 37).offset(x: -3, y: 13)
+            Ellipse().fill(SankrantiStyle.gold).frame(width: 43, height: 7).offset(x: -3, y: 7)
+            Ellipse().fill(.white).frame(width: 36, height: 13).offset(x: -3, y: 1)
+            Ellipse().stroke(SankrantiStyle.gold, lineWidth: 2).frame(width: 31, height: 8).offset(x: -3, y: 22)
+        }.frame(width: 57, height: 72).accessibilityHidden(true)
+    }
+}
+
 struct SankrantiDivider: View {
     var body: some View {
         HStack(spacing: 0) {
@@ -88,23 +101,35 @@ struct SankrantiHero: View {
     let title: String
     let subtitle: String
     var carArt = "home_buy_cars"
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
     var body: some View {
+        GeometryReader { geometry in
         ZStack(alignment: .leading) {
             LinearGradient(colors: [SankrantiStyle.cream, SankrantiStyle.paleGold], startPoint: .topLeading, endPoint: .bottomTrailing)
-            Circle().fill(Color.white.opacity(0.5)).frame(width: 130, height: 130).offset(x: 255, y: -65)
-            SankrantiKite(size: 24).offset(x: 145, y: -42)
-            Image(carArt).resizable().scaledToFit().frame(width: 180, height: 120)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing).padding(.trailing, 3)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Happy Sankranti").font(.system(size: 19, weight: .bold, design: .serif)).foregroundStyle(SankrantiStyle.maroon)
-                Text(title).font(Cars365Style.font(19, .black)).foregroundStyle(SankrantiStyle.green).fixedSize(horizontal: false, vertical: true)
-                Text(subtitle).font(Cars365Style.font(11, .medium)).foregroundStyle(SankrantiStyle.maroon).fixedSize(horizontal: false, vertical: true)
-            }.frame(maxWidth: 185, alignment: .leading).padding(.leading, 17)
+            Circle().fill(Color.white.opacity(0.5)).frame(width: 130, height: 130)
+                .position(x: geometry.size.width - 28, y: 12)
+            SankrantiKite(size: 24).position(x: geometry.size.width * 0.53, y: appeared ? 45 : 53)
+                .opacity(appeared || reduceMotion ? 1 : 0)
+            HStack(alignment: .bottom, spacing: 0) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Happy Sankranti").font(.system(size: 18, weight: .bold, design: .serif)).foregroundStyle(SankrantiStyle.maroon)
+                    Text(title).font(Cars365Style.font(19, .black)).foregroundStyle(SankrantiStyle.green).fixedSize(horizontal: false, vertical: true)
+                    Text(subtitle).font(Cars365Style.font(11, .medium)).foregroundStyle(SankrantiStyle.maroon).fixedSize(horizontal: false, vertical: true)
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 16).padding(.bottom, 30)
+                Image(carArt).resizable().scaledToFit()
+                    .frame(width: geometry.size.width * 0.44, height: 120, alignment: .bottom)
+            }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            SankrantiPot().position(x: geometry.size.width * 0.58, y: 116)
             SankrantiRangoli(size: 30).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading).padding(7)
         }
-        .frame(height: 152)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(SankrantiStyle.gold.opacity(0.7), lineWidth: 1))
         .accessibilityElement(children: .combine)
+        }
+        .frame(height: 152)
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.45)) { appeared = true }
+        }
     }
 }

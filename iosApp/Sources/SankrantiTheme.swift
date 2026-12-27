@@ -121,7 +121,6 @@ struct SankrantiHero: View {
                     .frame(width: geometry.size.width * 0.44, height: 120, alignment: .bottom)
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             SankrantiPot().position(x: geometry.size.width * 0.58, y: 116)
-            SankrantiRangoli(size: 30).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading).padding(7)
         }
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(SankrantiStyle.gold.opacity(0.7), lineWidth: 1))

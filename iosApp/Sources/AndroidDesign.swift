@@ -78,13 +78,13 @@ struct BrandTopBar: View {
     @AppStorage("app.language") private var language = "en"
     var body: some View {
         VStack(spacing: 0) {
-        HStack(spacing: 4) {
-            BrandLogo()
+        HStack(spacing: 3) {
+            BrandLogo(height: 36)
             NavigationLink { LocationScreen(auth: auth) } label: {
                 HStack(spacing: 4) {
                     MaterialIcon(name: "location_on", size: 16).foregroundStyle(Cars365Style.green)
                     Text(auth.customer?.city?.isEmpty == false ? auth.customer!.city! : "Hyderabad")
-                        .font(Cars365Style.font(14, .medium)).lineLimit(1)
+                        .font(Cars365Style.font(14, .medium)).lineLimit(1).minimumScaleFactor(0.85)
                     MaterialIcon(name: "arrow_drop_down", size: 20).foregroundStyle(Cars365Style.green)
                 }.frame(maxWidth: .infinity, alignment: .leading).frame(minHeight: 48)
             }.buttonStyle(.plain).accessibilityLabel("Change city")
@@ -102,14 +102,14 @@ struct BrandTopBar: View {
             }.accessibilityLabel("Change language")
             if showActions, let inventory {
                 NavigationLink { SavedCarsScreen(auth: auth, inventory: inventory) } label: {
-                    MaterialIcon(name: "favorite_border", size: 21).frame(width: 38, height: 48)
+                    MaterialIcon(name: "favorite_border", size: 21).frame(width: 44, height: 48)
                 }.accessibilityLabel("Saved cars")
                 NavigationLink { NotificationsScreen(auth: auth) } label: {
-                    MaterialIcon(name: "notifications_none", size: 21).frame(width: 38, height: 48)
+                    MaterialIcon(name: "notifications_none", size: 21).frame(width: 44, height: 48)
                 }.accessibilityLabel("Notifications")
             }
         }
-        .foregroundStyle(Cars365Style.ink).padding(.horizontal, 16)
+        .foregroundStyle(Cars365Style.ink).padding(.horizontal, 12)
         .frame(height: 56)
         SankrantiGarland()
         }

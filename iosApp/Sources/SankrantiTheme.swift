@@ -1,11 +1,11 @@
 import SwiftUI
 
 enum SankrantiStyle {
-    static let cream = Color(hex: 0xFFF5E6)
+    static let cream = Color(hex: 0xFFF8EC)
     static let green = Color(hex: 0x086B32)
     static let gold = Color(hex: 0xEDA51A)
     static let maroon = Color(hex: 0x7B2030)
-    static let paleGold = Color(hex: 0xFFE6AE)
+    static let paleGold = Color(hex: 0xFFF0C9)
 }
 
 struct SankrantiGarland: View {
@@ -24,8 +24,15 @@ struct SankrantiGarland: View {
                 ForEach(0..<(count * 8), id: \.self) { index in
                     let fraction = CGFloat(index % 8) / 8
                     let swag = CGFloat(index / 8)
-                    Circle().fill(index.isMultiple(of: 3) ? Color(hex: 0xF27D0C) : SankrantiStyle.gold)
-                        .frame(width: 7, height: 7)
+                    ZStack {
+                        ForEach(0..<5, id: \.self) { petal in
+                            Circle().fill(index.isMultiple(of: 3) ? Color(hex: 0xF27D0C) : SankrantiStyle.gold)
+                                .frame(width: 3.5, height: 3.5)
+                                .offset(y: -2.6).rotationEffect(.degrees(Double(petal) * 72))
+                        }
+                        Circle().fill(Color(hex: 0xD06A09)).frame(width: 2.3, height: 2.3)
+                    }
+                        .frame(width: 8, height: 8)
                         .position(x: (swag + fraction) * step, y: 5 + 12 * (1 - (2 * fraction - 1) * (2 * fraction - 1)))
                 }
                 ForEach(0...count, id: \.self) { index in
@@ -81,12 +88,17 @@ struct SankrantiRangoli: View {
     var size: CGFloat = 42
     var body: some View {
         ZStack {
-            ForEach(0..<8, id: \.self) { index in
+            ForEach(0..<12, id: \.self) { index in
                 Ellipse().fill(index.isMultiple(of: 2) ? Color(hex: 0xD32971) : SankrantiStyle.gold)
-                    .frame(width: size * 0.23, height: size * 0.52)
-                    .offset(y: -size * 0.22).rotationEffect(.degrees(Double(index) * 45))
+                    .frame(width: size * 0.18, height: size * 0.48)
+                    .offset(y: -size * 0.24).rotationEffect(.degrees(Double(index) * 30))
             }
-            Circle().fill(SankrantiStyle.green).frame(width: size * 0.25, height: size * 0.25)
+            ForEach(0..<8, id: \.self) { index in
+                Ellipse().fill(index.isMultiple(of: 2) ? SankrantiStyle.green : Color(hex: 0x2879BD))
+                    .frame(width: size * 0.13, height: size * 0.27)
+                    .offset(y: -size * 0.13).rotationEffect(.degrees(Double(index) * 45))
+            }
+            Circle().fill(SankrantiStyle.gold).frame(width: size * 0.26, height: size * 0.26)
             Circle().fill(SankrantiStyle.cream).frame(width: size * 0.1, height: size * 0.1)
         }.frame(width: size, height: size).accessibilityHidden(true)
     }
@@ -108,10 +120,25 @@ struct SankrantiPot: View {
 struct SankrantiDivider: View {
     var body: some View {
         HStack(spacing: 0) {
-            Rectangle().fill(SankrantiStyle.gold).frame(height: 1)
-            SankrantiRangoli(size: 36).padding(.horizontal, 8)
-            Rectangle().fill(SankrantiStyle.gold).frame(height: 1)
+            harvestLine
+            SankrantiRangoli(size: 38).padding(.horizontal, 7)
+            harvestLine.scaleEffect(x: -1)
         }.frame(height: 40).accessibilityHidden(true)
+    }
+
+    private var harvestLine: some View {
+        GeometryReader { geometry in
+            Path { path in
+                let y = geometry.size.height / 2
+                path.move(to: CGPoint(x: 2, y: y + 5))
+                path.addQuadCurve(to: CGPoint(x: geometry.size.width, y: y), control: CGPoint(x: geometry.size.width * 0.45, y: y - 7))
+                for index in 0..<5 {
+                    let x = CGFloat(index) * 8 + 7
+                    path.move(to: CGPoint(x: x, y: y + 3))
+                    path.addQuadCurve(to: CGPoint(x: x + 7, y: y - 7), control: CGPoint(x: x + 1, y: y - 5))
+                }
+            }.stroke(SankrantiStyle.gold, style: StrokeStyle(lineWidth: 1.7, lineCap: .round))
+        }
     }
 }
 
@@ -204,10 +231,10 @@ struct FestivalUtilityCard: View {
             HStack(spacing: 0) {
                 Spacer()
                 if let artwork {
-                    Image(artwork).resizable().scaledToFit().frame(width: 64, height: 54)
+                    Image(artwork).resizable().scaledToFit().frame(width: 60, height: 44)
                 } else {
-                    MaterialIcon(name: icon, size: 35).foregroundStyle(accent)
-                        .frame(width: 60, height: 54)
+                    MaterialIcon(name: icon, size: 33).foregroundStyle(accent)
+                        .frame(width: 56, height: 44)
                 }
             }.padding(.top, 4).padding(.trailing, 10)
         }

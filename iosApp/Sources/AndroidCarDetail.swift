@@ -39,7 +39,6 @@ struct CarDetailScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 SankrantiGarland().background(Cars365Style.canvas)
-                hero
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(groups, id: \.0) { group in
@@ -49,11 +48,14 @@ struct CarDetailScreen: View {
                         }
                     }.padding(.horizontal, 16).padding(.vertical, 10)
                 }
+                hero.clipShape(RoundedRectangle(cornerRadius: 18))
+                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(SankrantiStyle.gold, lineWidth: 1.4))
+                    .padding(.horizontal, 12)
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .center) {
                         Text(shownCar.priceText).font(Cars365Style.font(27, .bold)).foregroundStyle(SankrantiStyle.green)
                         Spacer()
-                        SankrantiKite(size: 22)
+                        SankrantiFloatingKite(size: 22).frame(width: 28, height: 32)
                     }
                     Text(shownCar.year.map { "\($0) \(shownCar.name)" } ?? shownCar.name).font(Cars365Style.font(17, .bold)).foregroundStyle(SankrantiStyle.maroon)
                     if shownCar.isSold {
@@ -67,8 +69,8 @@ struct CarDetailScreen: View {
                     }
                     if let detailError { Text(detailError).font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary) }
                     if let error = auth.errorMessage { Text(error).font(Cars365Style.font(12)).foregroundStyle(.red) }
-                    AndroidLabel(key: "vehicle_overview", size: 19, weight: .bold).foregroundStyle(SankrantiStyle.maroon).padding(.top, 4)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 8) {
+                    SankrantiPageHeading(title: AndroidCopy.text("vehicle_overview")).padding(.top, 4)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 8) {
                         fact("Manufacture year", value: shownCar.year.map(String.init), icon: "directions_car")
                         fact("Kilometres", value: shownCar.mileageText, icon: "speed")
                         fact("Fuel", value: shownCar.fuelType, icon: "local_gas_station")
@@ -100,10 +102,18 @@ struct CarDetailScreen: View {
             }
         }.background(Cars365Style.canvas).toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                HStack(spacing: 12) {
+                HStack(spacing: 9) {
+                    Button {
+                        if auth.session == nil { pendingAction = .save; showingSignIn = true }
+                        else { Task { await auth.toggleFavorite(carId: car.id) } }
+                    } label: {
+                        MaterialIcon(name: auth.savedCarIds.contains(car.id) ? "favorite" : "favorite_border", size: 24)
+                            .foregroundStyle(SankrantiStyle.maroon).frame(width: 52, height: 52)
+                            .background(Color(hex: 0xFFF0DF), in: Circle())
+                    }.buttonStyle(FestivalPressStyle()).accessibilityLabel(auth.savedCarIds.contains(car.id) ? "Remove saved car" : "Save car")
                     Button { contact() } label: { HStack { MaterialIcon(name: "phone", size: 20); Text("Call") } }.buttonStyle(BrandButtonStyle(outlined: true))
                     Link(destination: whatsappURL) { Label("WhatsApp", systemImage: "message.fill") }.buttonStyle(BrandButtonStyle())
-                }.padding(16).background(Color.white)
+                }.padding(10).background(Cars365Style.canvas)
             }
             .navigationDestination(isPresented: $showingContact) { EnquiryScreen(auth: auth, car: shownCar) }
             .sheet(isPresented: $showingSignIn, onDismiss: finishAccountAction) { SignInScreen(auth: auth) { showingSignIn = false } }

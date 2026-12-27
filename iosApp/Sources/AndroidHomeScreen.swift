@@ -96,6 +96,7 @@ struct HomeScreen: View {
     private func sectionHeading(_ key: String, action: @escaping () -> Void) -> some View {
         HStack {
             AndroidLabel(key: key, size: 20, weight: .bold).foregroundStyle(SankrantiStyle.green)
+            SankrantiFloatingKite(size: 16).frame(width: 19, height: 25)
             Spacer()
             Button(action: action) {
                 HStack(spacing: 4) { AndroidLabel(key: "view_all", size: 14, weight: .bold); MaterialIcon(name: "arrow_forward", size: 16) }

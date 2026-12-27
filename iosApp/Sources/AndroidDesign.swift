@@ -6,11 +6,11 @@ enum Cars365Style {
     static let green = SankrantiStyle.green
     static let ink = Color(hex: 0x292B23)
     static let secondary = Color(hex: 0x5F625C)
-    static let canvas = SankrantiStyle.cream
+    static let canvas = Color(hex: 0xFFF5E6)
     static let paleGreen = Color(hex: 0xE5F3D5)
     static let softGreen = Color(hex: 0xF3F8E9)
     static let border = Color(hex: 0xE4CDA8)
-    static let surface = SankrantiStyle.cream
+    static let surface = Color(hex: 0xFFF5E6)
 
     static func font(_ size: CGFloat = 14, _ weight: Font.Weight = .regular) -> Font {
         .custom("Roboto-Regular", size: size).weight(weight)
@@ -38,7 +38,7 @@ struct BrandLogo: View {
     var height: CGFloat = 42
     var body: some View {
         Image("cars365_launch_logo").resizable().scaledToFill()
-            .frame(width: height * 2.3, height: height).clipped()
+            .frame(width: height * 2.3, height: height).clipped().blendMode(.multiply)
             .accessibilityLabel("CARS 365 logo")
     }
 }

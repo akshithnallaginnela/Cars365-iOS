@@ -42,7 +42,7 @@ final class CustomerNavigationTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-public-capture"]
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["tab.home"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["Explore auction cars"].waitForExistence(timeout: 10))
         capture(app, "02-Home-with-glass-tabs")
         app.swipeUp()
@@ -56,7 +56,7 @@ final class CustomerNavigationTests: XCTestCase {
         capture(app, "02c-Customer-handover-gallery")
         app.buttons["Close"].tap()
 
-        app.tabBars.buttons["Buy Cars"].tap()
+        app.buttons["tab.buy"].tap()
         XCTAssertTrue(app.textFields["Search brand or model (e.g. Swift, Creta)"].waitForExistence(timeout: 10))
         capture(app, "03-Buy-Cars")
         app.buttons["inventory.filters"].tap()
@@ -68,7 +68,7 @@ final class CustomerNavigationTests: XCTestCase {
         XCTAssertTrue(app.buttons["inventory.filters"].label.contains("(1)"))
         app.buttons["Clear all"].tap()
 
-        app.tabBars.buttons["Sell"].tap()
+        app.buttons["tab.sell"].tap()
         XCTAssertTrue(app.textFields["TS09 AB 1234"].waitForExistence(timeout: 10))
         capture(app, "05-Sell-landing")
         app.textFields["TS09 AB 1234"].tap()
@@ -81,10 +81,10 @@ final class CustomerNavigationTests: XCTestCase {
         capture(app, "06-Contextual-sign-in")
         app.buttons["Close"].tap()
 
-        app.tabBars.buttons["Loans"].tap()
+        app.buttons["tab.loans"].tap()
         XCTAssertTrue(app.staticTexts["Car Loans"].waitForExistence(timeout: 10))
         capture(app, "07-Loans-landing")
-        app.tabBars.buttons["Profile"].tap()
+        app.buttons["tab.profile"].tap()
         XCTAssertTrue(app.staticTexts["My Profile"].waitForExistence(timeout: 10))
         capture(app, "08-Profile")
         app.swipeUp()

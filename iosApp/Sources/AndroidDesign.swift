@@ -4,12 +4,12 @@ import UIKit
 // Values come from Android ui/theme/{Color,Type,Dimens}.kt.
 enum Cars365Style {
     static let green = SankrantiStyle.green
-    static let ink = Color(hex: 0x252D26)
+    static let ink = Color(hex: 0x292B23)
     static let secondary = Color(hex: 0x5F625C)
     static let canvas = SankrantiStyle.cream
     static let paleGreen = Color(hex: 0xE5F3D5)
     static let softGreen = Color(hex: 0xF3F8E9)
-    static let border = Color(hex: 0xE9DCC5)
+    static let border = Color(hex: 0xE4CDA8)
     static let surface = SankrantiStyle.cream
 
     static func font(_ size: CGFloat = 14, _ weight: Font.Weight = .regular) -> Font {
@@ -67,7 +67,7 @@ struct MaterialIcon: View {
         "logout": 0xe9ba, "edit": 0xe3c9, "camera_alt": 0xe3b0,
         "mail_outline": 0xe0e1, "share": 0xe80d, "speed": 0xe9e4,
         "local_gas_station": 0xe546, "check": 0xe5ca, "expand_more": 0xe5cf,
-        "groups": 0xf233, "trending_up": 0xe8e5, "account_balance_wallet": 0xe850
+        "groups": 0xf233, "trending_up": 0xe8e5, "account_balance_wallet": 0xe850, "gavel": 0xe90e
     ]
 }
 
@@ -212,7 +212,7 @@ struct AndroidCard<Content: View>: View {
     @ViewBuilder let content: () -> Content
     var body: some View {
         content().padding(padding).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: radius))
+            .background(Color(hex: 0xFFF9EF), in: RoundedRectangle(cornerRadius: radius))
             .overlay(RoundedRectangle(cornerRadius: radius).stroke(Cars365Style.border, lineWidth: elevation > 0 ? 0 : 1))
             .compositingGroup()
             .shadow(color: .black.opacity(elevation > 0 ? 0.16 : 0), radius: elevation * 1.5, x: 0, y: elevation)

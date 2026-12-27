@@ -23,41 +23,25 @@ struct HomeScreen: View {
         GeometryReader { geometry in
         let contentWidth = min(geometry.size.width, UIScreen.main.bounds.width)
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 11) {
                 VStack(spacing: 8) {
                     BrandTopBar(auth: auth, inventory: inventory)
                     HomeCampaigns(auth: auth, inventory: inventory, openBuy: openBuy)
                 }
                 VStack(spacing: 8) {
                     HStack(spacing: 8) {
-                        utility("home_sell_title", detail: "home_sell_detail", art: "home_sell_car", fill: 0xFFF3F6, action: openSell)
-                        utility("nav_loans", detail: "home_loan_detail", art: "home_loan_wallet", fill: 0xF4F3FF, action: openLoans)
+                        utility("home_sell_title", detail: "home_sell_detail", icon: "sell", fill: 0xFFDDD4, action: openSell)
+                        utility("nav_loans", detail: "home_loan_detail", art: "home_loan_wallet", icon: "account_balance_wallet", fill: 0xE9DEFA, action: openLoans)
                     }
                     HStack(spacing: 8) {
-                        Button(action: openBuy) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Image("home_buy_cars").resizable().scaledToFit().frame(maxWidth: .infinity).frame(height: 34)
-                                AndroidLabel(key: "home_buy_title", size: 13, weight: .bold).padding(.horizontal, 10)
-                                HStack(alignment: .bottom) {
-                                    AndroidLabel(key: "home_buy_detail", size: 11).foregroundStyle(Cars365Style.secondary)
-                                    Spacer(minLength: 0)
-                                    MaterialIcon(name: "keyboard_arrow_right", size: 19).foregroundStyle(Cars365Style.green)
-                                        .frame(width: 23, height: 23).background(Cars365Style.green.opacity(0.1), in: Circle())
-                                }.padding(.horizontal, 10).padding(.bottom, 5)
-                            }.frame(maxWidth: .infinity, minHeight: 92).background(Color(hex: 0xEAF3DE), in: RoundedRectangle(cornerRadius: 16))
-                        }.buttonStyle(.plain)
+                        utility("home_buy_title", detail: "home_buy_detail", art: "home_buy_cars", icon: "directions_car", fill: 0xE6F1D5, accent: SankrantiStyle.green, action: openBuy)
                         NavigationLink { AuctionsScreen(auth: auth, inventory: inventory) } label: {
-                            VStack(alignment: .leading, spacing: 5) {
-                                MaterialIcon(name: "timer", size: 19).foregroundStyle(Color(hex: 0xC36B00))
-                                Text("Auction Cars").font(Cars365Style.font(14, .bold))
-                                Text("Book fast · Limited time").font(Cars365Style.font(10)).foregroundStyle(Cars365Style.secondary)
-                            }.padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
-                                .background(Color(hex: 0xFFF1BD), in: RoundedRectangle(cornerRadius: 16))
-                        }.buttonStyle(.plain)
+                            FestivalUtilityCard(title: "Auction Cars", subtitle: "Book fast · Limited time", fill: Color(hex: 0xFFE9A9), icon: "gavel")
+                        }.buttonStyle(FestivalPressStyle())
                     }
                 }.padding(.horizontal, 16)
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 5) {
                     sectionHeading("browse_by_brand", action: openBuy)
                     AndroidBrandRail(selection: Binding(get: { selectedBrand.map { Set([$0]) } ?? [] }, set: { selectedBrand = $0.first }), brands: brands, singleSelection: true)
                     SankrantiDivider()
@@ -103,17 +87,10 @@ struct HomeScreen: View {
         }
     }
 
-    private func utility(_ key: String, detail: String, art: String, fill: UInt32, action: @escaping () -> Void) -> some View {
+    private func utility(_ key: String, detail: String, art: String? = nil, icon: String, fill: UInt32, accent: Color = SankrantiStyle.maroon, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                VStack(alignment: .leading, spacing: 3) {
-                    AndroidLabel(key: key, size: 12, weight: .bold).lineLimit(1)
-                    AndroidLabel(key: detail, size: 10).foregroundStyle(Cars365Style.secondary).lineLimit(1)
-                }.frame(maxWidth: .infinity, alignment: .leading)
-                Image(art).resizable().scaledToFit().frame(width: 50, height: 50)
-            }.padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 90)
-                .background(Color(hex: fill), in: RoundedRectangle(cornerRadius: 16))
-        }.buttonStyle(.plain)
+            FestivalUtilityCard(title: AndroidCopy.text(key), subtitle: AndroidCopy.text(detail), fill: Color(hex: fill), icon: icon, artwork: art, accent: accent)
+        }.buttonStyle(FestivalPressStyle())
     }
 
     private func sectionHeading(_ key: String, action: @escaping () -> Void) -> some View {

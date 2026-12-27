@@ -1,11 +1,11 @@
 import SwiftUI
 
 enum SankrantiStyle {
-    static let cream = Color(hex: 0xFFF8EC)
+    static let cream = Color(hex: 0xFFF5E6)
     static let green = Color(hex: 0x086B32)
     static let gold = Color(hex: 0xEDA51A)
     static let maroon = Color(hex: 0x7B2030)
-    static let paleGold = Color(hex: 0xFFF0C9)
+    static let paleGold = Color(hex: 0xFFE6AE)
 }
 
 struct SankrantiGarland: View {
@@ -59,6 +59,24 @@ struct SankrantiKite: View {
     }
 }
 
+struct SankrantiFloatingKite: View {
+    var size: CGFloat = 20
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var floating = false
+
+    var body: some View {
+        SankrantiKite(size: size)
+            .offset(y: floating ? -5 : 2)
+            .rotationEffect(.degrees(floating ? 5 : -4))
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { floating = true }
+            }
+            .onDisappear { floating = false }
+            .accessibilityHidden(true)
+    }
+}
+
 struct SankrantiRangoli: View {
     var size: CGFloat = 42
     var body: some View {
@@ -94,6 +112,117 @@ struct SankrantiDivider: View {
             SankrantiRangoli(size: 36).padding(.horizontal, 8)
             Rectangle().fill(SankrantiStyle.gold).frame(height: 1)
         }.frame(height: 40).accessibilityHidden(true)
+    }
+}
+
+struct SankrantiCorner: View {
+    var color = SankrantiStyle.gold
+    var body: some View {
+        Path { path in
+            path.move(to: CGPoint(x: 3, y: 43))
+            path.addQuadCurve(to: CGPoint(x: 43, y: 3), control: CGPoint(x: 5, y: 5))
+            path.move(to: CGPoint(x: 3, y: 27))
+            path.addQuadCurve(to: CGPoint(x: 27, y: 3), control: CGPoint(x: 4, y: 4))
+            path.move(to: CGPoint(x: 3, y: 12))
+            path.addQuadCurve(to: CGPoint(x: 12, y: 3), control: CGPoint(x: 3, y: 3))
+            path.move(to: CGPoint(x: 10, y: 35))
+            path.addQuadCurve(to: CGPoint(x: 35, y: 10), control: CGPoint(x: 11, y: 11))
+        }
+        .stroke(color, style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+        .frame(width: 46, height: 46)
+        .accessibilityHidden(true)
+    }
+}
+
+struct SankrantiPageHeading: View {
+    let title: String
+    var body: some View {
+        HStack(alignment: .center, spacing: 7) {
+            Text(title).font(Cars365Style.font(20, .bold)).foregroundStyle(SankrantiStyle.maroon)
+            SankrantiFloatingKite(size: 17).frame(width: 22, height: 27)
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+struct SankrantiScreenHeader: View {
+    let title: String
+    var onBack: (() -> Void)? = nil
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SankrantiGarland()
+            ZStack(alignment: .bottom) {
+                LinearGradient(colors: [SankrantiStyle.cream, Color(hex: 0xFFE7B2)], startPoint: .top, endPoint: .bottom)
+                HStack(alignment: .center, spacing: 5) {
+                    Button { if let onBack { onBack() } else { dismiss() } } label: {
+                        MaterialIcon(name: "arrow_back", size: 23).frame(width: 44, height: 44)
+                    }.accessibilityLabel("Navigate back")
+                    Text(title).font(Cars365Style.font(18, .bold)).lineLimit(1)
+                    Spacer(minLength: 0)
+                    SankrantiFloatingKite(size: 17).frame(width: 24, height: 44)
+                    Text("Happy\nSankranti").font(.system(size: 19, weight: .bold, design: .serif))
+                        .foregroundStyle(SankrantiStyle.maroon).multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.8).frame(width: 91)
+                    SankrantiPot().scaleEffect(0.62).frame(width: 34, height: 55)
+                }
+                .foregroundStyle(SankrantiStyle.green)
+                .padding(.horizontal, 9).padding(.bottom, 12)
+                Capsule().fill(SankrantiStyle.gold).frame(height: 4)
+            }.frame(height: 91)
+        }
+        .background(SankrantiStyle.cream)
+    }
+}
+
+struct FestivalUtilityCard: View {
+    let title: String
+    let subtitle: String
+    let fill: Color
+    let icon: String
+    var artwork: String? = nil
+    var accent = SankrantiStyle.maroon
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            RoundedRectangle(cornerRadius: 17).fill(fill)
+            SankrantiCorner().rotationEffect(.degrees(180))
+                .frame(width: 46, height: 46).opacity(0.8)
+            SankrantiCorner().frame(width: 46, height: 46)
+                .rotationEffect(.degrees(0)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                .opacity(0.65)
+            VStack(alignment: .leading, spacing: 4) {
+                Spacer(minLength: 0)
+                Text(title).font(Cars365Style.font(16, .bold)).foregroundStyle(accent)
+                    .lineLimit(1).minimumScaleFactor(0.82)
+                Text(subtitle).font(Cars365Style.font(11)).foregroundStyle(Cars365Style.ink)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .padding(.leading, 14).padding(.trailing, 8).padding(.bottom, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            HStack(spacing: 0) {
+                Spacer()
+                if let artwork {
+                    Image(artwork).resizable().scaledToFit().frame(width: 64, height: 54)
+                } else {
+                    MaterialIcon(name: icon, size: 35).foregroundStyle(accent)
+                        .frame(width: 60, height: 54)
+                }
+            }.padding(.top, 4).padding(.trailing, 10)
+        }
+        .frame(height: 90)
+        .overlay(RoundedRectangle(cornerRadius: 17).stroke(SankrantiStyle.gold.opacity(0.35), lineWidth: 0.8))
+        .contentShape(RoundedRectangle(cornerRadius: 17))
+    }
+}
+
+struct FestivalPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.975 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: configuration.isPressed)
     }
 }
 

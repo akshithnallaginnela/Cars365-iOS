@@ -96,27 +96,63 @@ struct Cars365App: App {
                 HomeScreen(inventory: inventory, auth: auth,
                     openBuy: { tab = .buy }, openSell: { tab = .sell }, openLoans: { tab = .loans })
                     .navigationDestination(for: Car.self) { CarDetailScreen(car: $0, inventory: inventory, auth: auth) }
-            }.tabItem { Label(AppTab.home.label, systemImage: "house") }.tag(AppTab.home)
+            }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.home.label, systemImage: "house") }.tag(AppTab.home)
             NavigationStack {
                 BuyCarsScreen(inventory: inventory, onBack: { tab = .home })
                     .navigationDestination(for: Car.self) { CarDetailScreen(car: $0, inventory: inventory, auth: auth) }
-            }.tabItem { Label(AppTab.buy.label, systemImage: "magnifyingglass") }.tag(AppTab.buy)
+            }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.buy.label, systemImage: "magnifyingglass") }.tag(AppTab.buy)
             NavigationStack {
                 ServiceGate(enabled: dealer.config.sellEnabled, message: dealer.config.maintenanceMessage) {
                     SellLandingScreen(auth: auth)
                 }
-            }.tabItem { Label(AppTab.sell.label, systemImage: "tag") }.tag(AppTab.sell)
+            }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.sell.label, systemImage: "tag") }.tag(AppTab.sell)
             NavigationStack {
                 ServiceGate(enabled: dealer.config.loansEnabled, message: dealer.config.maintenanceMessage) {
                     LoansLandingScreen(auth: auth, inventory: inventory, openBuy: { tab = .buy })
                 }
-            }.tabItem { Label(AppTab.loans.label, systemImage: "banknote") }.tag(AppTab.loans)
+            }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.loans.label, systemImage: "banknote") }.tag(AppTab.loans)
             NavigationStack {
                 ProfileScreen(auth: auth, inventory: inventory)
-            }.tabItem { Label(AppTab.profile.label, systemImage: "person.crop.circle") }.tag(AppTab.profile)
+            }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.profile.label, systemImage: "person.crop.circle") }.tag(AppTab.profile)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { FestivalTabBar(selection: $tab) }
         .onChange(of: tab) { selected in
             if selected == .home || selected == .buy { Task { await inventory.refresh() } }
         }
+    }
+}
+
+private struct FestivalTabBar: View {
+    @Binding var selection: AppTab
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 1) {
+            ForEach(AppTab.allCases, id: \.self) { item in
+                let selected = selection == item
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { selection = item }
+                } label: {
+                    VStack(spacing: 2) {
+                        MaterialIcon(name: item.icon, size: 24)
+                        Text(item.label).font(Cars365Style.font(11, selected ? .bold : .medium))
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                    }
+                    .foregroundStyle(selected ? SankrantiStyle.green : Color(hex: 0x3E4145))
+                    .frame(maxWidth: .infinity).frame(height: 62)
+                    .background(selected ? Color(hex: 0xDFF0C8) : .clear, in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(FestivalPressStyle())
+                .accessibilityIdentifier("tab.\(item.rawValue)")
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(5)
+        .background(Color(hex: 0xFFF9EE), in: Capsule())
+        .overlay(Capsule().stroke(Color(hex: 0xDDCDAE), lineWidth: 1))
+        .shadow(color: SankrantiStyle.maroon.opacity(0.14), radius: 9, y: 4)
+        .padding(.horizontal, 9).padding(.top, 5).padding(.bottom, 3)
+        .background(Cars365Style.canvas.opacity(0.97))
     }
 }

@@ -28,7 +28,7 @@ struct ProfileScreen: View {
                                     .padding(.horizontal, 10).padding(.vertical, 6).overlay(Capsule().stroke(Cars365Style.green, lineWidth: 1.5))
                             }.buttonStyle(.plain).foregroundStyle(Cars365Style.green)
                         }
-                    }
+                    }.overlay(RoundedRectangle(cornerRadius: 20).stroke(SankrantiStyle.gold.opacity(0.75)))
                     HStack(spacing: 10) {
                         NavigationLink { MyEnquiriesScreen(auth: auth) } label: { stat("—", key: "profile_enquiries", icon: "question_answer", tint: 0x16A34A, fill: 0xDCFCE7) }
                         NavigationLink { SavedCarsScreen(auth: auth, inventory: inventory) } label: { stat(String(auth.savedCarIds.count), key: "profile_saved_title", icon: "favorite", tint: 0xE11D48, fill: 0xFFE4E6) }
@@ -79,29 +79,27 @@ struct ProfileScreen: View {
 
     private var header: some View {
         VStack(spacing: 0) {
-        SankrantiGarland()
-        ZStack(alignment: .topTrailing) {
-            LinearGradient(colors: [SankrantiStyle.cream, SankrantiStyle.paleGold, Cars365Style.surface], startPoint: .top, endPoint: .bottom)
-            Image("bg_reg_car").resizable().scaledToFill().frame(width: 230, height: 230).clipped().opacity(0.28)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    BrandLogo(height: 56)
-                    Spacer()
-                    NavigationLink { EditProfileScreen(auth: auth) } label: { MaterialIcon(name: "settings", size: 22).frame(width: 44, height: 44) }.accessibilityLabel("Settings")
-                }
-                HStack(spacing: 4) {
-                    Text("Happy Sankranti").font(.system(size: 23, weight: .bold, design: .serif)).foregroundStyle(SankrantiStyle.maroon)
-                    SankrantiKite(size: 21)
-                }.padding(.top, 8)
-                VStack(alignment: .trailing, spacing: 2) {
-                    AndroidLabel(key: "profile_quality", size: 9, weight: .bold).tracking(1)
-                    AndroidLabel(key: "profile_journeys", size: 9, weight: .bold).tracking(1)
-                    AndroidLabel(key: "profile_move", size: 17, weight: .bold).italic().foregroundStyle(Color(hex: 0x15803D))
-                }.foregroundStyle(Color(hex: 0x64748B)).frame(maxWidth: .infinity, alignment: .trailing)
-                AndroidLabel(key: "profile_title", size: 28, weight: .bold).foregroundStyle(Color(hex: 0x17452F)).padding(.top, 8)
-                AndroidLabel(key: "profile_manage", size: 14).foregroundStyle(Color(hex: 0x64748B))
-            }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 16)
-        }.clipped()
+            SankrantiGarland()
+            ZStack(alignment: .bottomTrailing) {
+                LinearGradient(colors: [SankrantiStyle.cream, Color(hex: 0xFFE9BA)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                SankrantiPot().scaleEffect(0.86).padding(.trailing, 17).padding(.bottom, 5)
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack {
+                        BrandLogo(height: 44)
+                        Spacer()
+                        NavigationLink { EditProfileScreen(auth: auth) } label: { MaterialIcon(name: "settings", size: 22).frame(width: 44, height: 44) }.accessibilityLabel("Settings")
+                    }
+                    HStack(spacing: 4) {
+                        Text("Happy Sankranti").font(.system(size: 22, weight: .bold, design: .serif)).foregroundStyle(SankrantiStyle.maroon)
+                        SankrantiFloatingKite(size: 19).frame(width: 25, height: 30)
+                    }
+                    AndroidLabel(key: "profile_title", size: 27, weight: .bold).foregroundStyle(SankrantiStyle.green).padding(.top, 3)
+                    AndroidLabel(key: "profile_manage", size: 13).foregroundStyle(Cars365Style.secondary)
+                        .frame(maxWidth: 210, alignment: .leading)
+                }.padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 18)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Capsule().fill(SankrantiStyle.gold).frame(height: 4).frame(maxHeight: .infinity, alignment: .bottom)
+            }.frame(height: 173).clipped()
         }
     }
     private func stat(_ value: String, key: String, icon: String, tint: UInt32, fill: UInt32) -> some View {
@@ -115,20 +113,21 @@ struct ProfileScreen: View {
                 MaterialIcon(name: icon, size: 17).foregroundStyle(Color(hex: tint)).frame(width: 34, height: 34).background(Color(hex: fill), in: Circle())
             }
             MaterialIcon(name: "chevron_right", size: 13).foregroundStyle(Color(hex: 0x94A3B8)).frame(maxWidth: .infinity, alignment: .trailing)
-        }.frame(maxWidth: .infinity).padding(12).background(.white, in: RoundedRectangle(cornerRadius: 16))
+        }.frame(maxWidth: .infinity).padding(12).background(Color(hex: 0xFFF9ED), in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(SankrantiStyle.gold.opacity(0.38)))
             .compositingGroup()
             .shadow(color: .black.opacity(0.14), radius: 3, y: 2)
     }
     private func section(_ key: String, trailing: String) -> some View {
         HStack {
-            AndroidLabel(key: key, size: 18, weight: .bold).foregroundStyle(Cars365Style.ink)
+            AndroidLabel(key: key, size: 19, weight: .bold).foregroundStyle(SankrantiStyle.maroon)
             Spacer()
             if key == "profile_account" {
                 NavigationLink { MyEnquiriesScreen(auth: auth) } label: { HStack(spacing: 3) { AndroidLabel(key: trailing, size: 11); MaterialIcon(name: "chevron_right", size: 12) } }
             } else {
                 NavigationLink { AboutSupportScreen(page: .about) } label: { HStack(spacing: 3) { AndroidLabel(key: trailing, size: 11); MaterialIcon(name: "chevron_right", size: 12) } }
             }
-        }.foregroundStyle(Color(hex: 0x64748B)).buttonStyle(.plain).padding(.top, 4)
+        }.foregroundStyle(SankrantiStyle.green).buttonStyle(.plain).padding(.top, 4)
     }
     private func row(_ key: String, subtitle: String, icon: String, tint: UInt32 = 0x1A8B4B, fill: UInt32 = 0xECF8E5) -> some View {
         AndroidMenuRow(title: AndroidCopy.text(key), subtitle: AndroidCopy.text(subtitle), icon: icon, tint: Color(hex: tint), fill: Color(hex: fill)).padding(.horizontal, 16)

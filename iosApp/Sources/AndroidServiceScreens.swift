@@ -44,8 +44,9 @@ struct SellLandingScreen: View {
                 if !checking && !locked {
                     AndroidCard(padding: 20, radius: 20, elevation: 0) {
                         VStack(alignment: .leading, spacing: 10) {
-                            AndroidLabel(key: "sell_start_label", size: 11, weight: .bold).tracking(1).foregroundStyle(Color(hex: 0x64748B))
-                            AndroidLabel(key: "car_registration_number", size: 16, weight: .bold)
+                            AndroidLabel(key: "sell_start_label", size: 12, weight: .bold).tracking(0.7).foregroundStyle(SankrantiStyle.green)
+                                .frame(maxWidth: .infinity)
+                            AndroidLabel(key: "car_registration_number", size: 18, weight: .bold).foregroundStyle(SankrantiStyle.maroon)
                             TextField("TS09 AB 1234", text: $registration, prompt: Text("TS09 AB 1234").foregroundColor(Color(hex: 0x94A3B8))).textInputAutocapitalization(.characters).autocorrectionDisabled().textFieldStyle(BrandFieldStyle())
                                 .onChange(of: registration) { registration = String($0.uppercased().prefix(40)); emptyWarning = false }
                             if emptyWarning { Text("Enter your car registration number.").font(Cars365Style.font(12)).foregroundStyle(.red) }
@@ -56,11 +57,14 @@ struct SellLandingScreen: View {
                             Button { presentingForm = true } label: {
                                 AndroidLabel(key: "enter_car_details_manually", size: 14, weight: .semibold).underline().frame(maxWidth: .infinity, minHeight: 40)
                             }.buttonStyle(.plain).foregroundStyle(Color(hex: 0x15803D))
+                            SankrantiRangoli(size: 27).frame(maxWidth: .infinity).frame(height: 25)
                         }
-                    }.overlay(RoundedRectangle(cornerRadius: 20).stroke(SankrantiStyle.gold.opacity(0.8))).padding(.horizontal, 16)
+                    }.overlay(RoundedRectangle(cornerRadius: 20).stroke(SankrantiStyle.gold.opacity(0.8)))
+                        .overlay(alignment: .topTrailing) { SankrantiCorner().rotationEffect(.degrees(180)).padding(2) }
+                        .padding(.horizontal, 16)
                 }
-                VStack(alignment: .leading, spacing: 14) {
-                    AndroidLabel(key: "sell_how", size: 20, weight: .bold).foregroundStyle(SankrantiStyle.maroon)
+                VStack(alignment: .leading, spacing: 12) {
+                    SankrantiPageHeading(title: AndroidCopy.text("sell_how"))
                     HStack(spacing: 10) {
                         sellStep(1, title: "step_car_details", subtitle: "sell_enter_info", icon: "directions_car")
                         sellStep(2, title: "step_share_photos", subtitle: "sell_upload_photos", icon: "search")
@@ -69,7 +73,7 @@ struct SellLandingScreen: View {
                     Button { controlSheet = true } label: {
                         AndroidMenuRow(title: AndroidCopy.text("sell_control"), subtitle: AndroidCopy.text("sell_review_decide"), icon: "verified_user")
                             .padding(.horizontal, 16).background(Color(hex: 0xEAF7EE), in: RoundedRectangle(cornerRadius: 16))
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(FestivalPressStyle())
                 }.padding(.horizontal, 16)
             }.padding(.bottom, 36)
         }.background(Cars365Style.surface).toolbar(.hidden, for: .navigationBar)
@@ -112,7 +116,8 @@ struct SellLandingScreen: View {
             AndroidLabel(key: title, size: 12, weight: .bold).multilineTextAlignment(.center).foregroundStyle(number == 1 ? Cars365Style.green : Cars365Style.ink)
             AndroidLabel(key: subtitle, size: 10).foregroundStyle(Cars365Style.secondary).multilineTextAlignment(.center)
         }.padding(.horizontal, 8).padding(.vertical, 10).frame(maxWidth: .infinity).frame(height: 108)
-            .background(number == 1 ? Color(hex: 0xE8F5D9) : Color(hex: 0xFFF0DA), in: RoundedRectangle(cornerRadius: 14))
+            .background(number == 1 ? Color(hex: 0xE5F1C9) : Color(hex: 0xFFE5C4), in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(SankrantiStyle.gold.opacity(0.3)))
     }
 }
 
@@ -127,7 +132,7 @@ struct LoansLandingScreen: View {
         VStack(spacing: 0) {
             BrandTopBar(auth: auth, showActions: false)
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 13) {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 4) {
                             AndroidLabel(key: "loan_headline", size: 30, weight: .bold).lineLimit(1).foregroundStyle(SankrantiStyle.green)
@@ -159,7 +164,7 @@ struct LoansLandingScreen: View {
                             .background(Color(hex: 0xE7F5ED), in: RoundedRectangle(cornerRadius: 18))
                     }.buttonStyle(.plain)
                     if inventory.cars.contains(where: { $0.status == "published" }) {
-                        AndroidLabel(key: "home_available_cars", size: 16, weight: .bold)
+                        SankrantiPageHeading(title: AndroidCopy.text("home_available_cars"))
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
                                 ForEach(inventory.cars.filter { $0.status == "published" }) { car in
@@ -202,7 +207,7 @@ struct LoansLandingScreen: View {
                     }
                 }.padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 28)
             }
-        }.background(Color.white).toolbar(.hidden, for: .navigationBar)
+        }.background(Cars365Style.canvas).toolbar(.hidden, for: .navigationBar)
             .task(id: auth.customer?.id) { await loadStatus() }
             .refreshable { await loadStatus() }
     }

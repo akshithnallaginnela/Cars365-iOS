@@ -3,14 +3,14 @@ import UIKit
 
 // Values come from Android ui/theme/{Color,Type,Dimens}.kt.
 enum Cars365Style {
-    static let green = Color(hex: 0x1A8B4B)
-    static let ink = Color(hex: 0x1F2933)
-    static let secondary = Color(hex: 0x4B5563)
-    static let canvas = Color.white
-    static let paleGreen = Color(hex: 0xECF8E5)
-    static let softGreen = Color(hex: 0xF5FCEF)
-    static let border = Color(hex: 0xE5E7EB)
-    static let surface = Color(hex: 0xF7FBF8)
+    static let green = SankrantiStyle.green
+    static let ink = Color(hex: 0x252D26)
+    static let secondary = Color(hex: 0x5F625C)
+    static let canvas = SankrantiStyle.cream
+    static let paleGreen = Color(hex: 0xE5F3D5)
+    static let softGreen = Color(hex: 0xF3F8E9)
+    static let border = Color(hex: 0xE9DCC5)
+    static let surface = SankrantiStyle.cream
 
     static func font(_ size: CGFloat = 14, _ weight: Font.Weight = .regular) -> Font {
         .custom("Roboto-Regular", size: size).weight(weight)
@@ -77,6 +77,7 @@ struct BrandTopBar: View {
     var showActions = true
     @AppStorage("app.language") private var language = "en"
     var body: some View {
+        VStack(spacing: 0) {
         HStack(spacing: 4) {
             BrandLogo()
             NavigationLink { LocationScreen(auth: auth) } label: {
@@ -109,8 +110,10 @@ struct BrandTopBar: View {
             }
         }
         .foregroundStyle(Cars365Style.ink).padding(.horizontal, 16)
-        .frame(height: 56).background(Color.white)
-        .overlay(alignment: .bottom) { Cars365Style.border.opacity(0.45).frame(height: 1) }
+        .frame(height: 56)
+        SankrantiGarland()
+        }
+        .background(SankrantiStyle.cream)
     }
 }
 
@@ -181,6 +184,7 @@ struct BrandButtonStyle: ButtonStyle {
     var disabledColor: Color? = nil
     var disabledText: Color? = nil
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(Cars365Style.font(16, .semibold))
             .frame(maxWidth: .infinity).frame(minHeight: 52)
@@ -188,6 +192,8 @@ struct BrandButtonStyle: ButtonStyle {
             .background(outlined ? Color.white : enabled ? Cars365Style.green : disabledColor ?? Cars365Style.green.opacity(0.45), in: RoundedRectangle(cornerRadius: radius))
             .overlay(RoundedRectangle(cornerRadius: radius).stroke(outlined ? Cars365Style.green : .clear))
             .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 
@@ -267,8 +273,9 @@ struct AndroidBrandRail: View {
                     } label: {
                         VStack(spacing: 4) {
                             ZStack(alignment: .topTrailing) {
-                                Image(brandAsset(brand)).resizable().scaledToFit().padding(4).frame(width: 50, height: 50)
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? Cars365Style.green : Cars365Style.border, lineWidth: selected ? 1.8 : 1))
+                                Image(brandAsset(brand)).resizable().scaledToFit().padding(4).frame(width: 54, height: 54)
+                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? SankrantiStyle.gold : Cars365Style.border, lineWidth: selected ? 2 : 1))
                                 if selected {
                                     MaterialIcon(name: "check", size: 9).foregroundStyle(.white).frame(width: 13, height: 13)
                                         .background(Cars365Style.green, in: Circle()).padding(3)

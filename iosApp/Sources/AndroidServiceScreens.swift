@@ -34,12 +34,15 @@ struct SellLandingScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Button(action: proceed) { AndroidBanner(slot: "sell_banner", fallback: "sell_banner_new_logo") }.buttonStyle(.plain).disabled(checking || locked)
+                SankrantiGarland()
+                Button(action: proceed) {
+                    SankrantiHero(title: "Sell your car", subtitle: "A fresh start at a fair value")
+                }.buttonStyle(.plain).disabled(checking || locked).padding(.horizontal, 16)
                 if checking { ProgressView("Checking your request…").frame(maxWidth: .infinity).padding() }
                 if let latest { ApplicationStatusCard(request: latest, kind: "sell").padding(.horizontal, 16) }
                 if let errorMessage { ErrorNotice(message: errorMessage) { Task { await loadStatus() } }.padding(.horizontal, 16) }
                 if !checking && !locked {
-                    AndroidCard(padding: 20, radius: 20, elevation: 3) {
+                    AndroidCard(padding: 20, radius: 20, elevation: 0) {
                         VStack(alignment: .leading, spacing: 10) {
                             AndroidLabel(key: "sell_start_label", size: 11, weight: .bold).tracking(1).foregroundStyle(Color(hex: 0x64748B))
                             AndroidLabel(key: "car_registration_number", size: 16, weight: .bold)
@@ -54,10 +57,10 @@ struct SellLandingScreen: View {
                                 AndroidLabel(key: "enter_car_details_manually", size: 14, weight: .semibold).underline().frame(maxWidth: .infinity, minHeight: 40)
                             }.buttonStyle(.plain).foregroundStyle(Color(hex: 0x15803D))
                         }
-                    }.padding(.horizontal, 16)
+                    }.overlay(RoundedRectangle(cornerRadius: 20).stroke(SankrantiStyle.gold.opacity(0.8))).padding(.horizontal, 16)
                 }
                 VStack(alignment: .leading, spacing: 14) {
-                    AndroidLabel(key: "sell_how", size: 20, weight: .bold)
+                    AndroidLabel(key: "sell_how", size: 20, weight: .bold).foregroundStyle(SankrantiStyle.maroon)
                     HStack(spacing: 10) {
                         sellStep(1, title: "step_car_details", subtitle: "sell_enter_info", icon: "directions_car")
                         sellStep(2, title: "step_share_photos", subtitle: "sell_upload_photos", icon: "search")
@@ -109,7 +112,7 @@ struct SellLandingScreen: View {
             AndroidLabel(key: title, size: 12, weight: .bold).multilineTextAlignment(.center).foregroundStyle(number == 1 ? Cars365Style.green : Cars365Style.ink)
             AndroidLabel(key: subtitle, size: 10).foregroundStyle(Cars365Style.secondary).multilineTextAlignment(.center)
         }.padding(.horizontal, 8).padding(.vertical, 10).frame(maxWidth: .infinity).frame(height: 108)
-            .background(number == 1 ? Color(hex: 0xE8F5EB) : Color(hex: 0xF1F5F9), in: RoundedRectangle(cornerRadius: 14))
+            .background(number == 1 ? Color(hex: 0xE8F5D9) : Color(hex: 0xFFF0DA), in: RoundedRectangle(cornerRadius: 14))
     }
 }
 
@@ -127,7 +130,7 @@ struct LoansLandingScreen: View {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 4) {
-                            AndroidLabel(key: "loan_headline", size: 30, weight: .bold).lineLimit(1)
+                            AndroidLabel(key: "loan_headline", size: 30, weight: .bold).lineLimit(1).foregroundStyle(SankrantiStyle.green)
                             AndroidLabel(key: "loan_tagline", size: 14).foregroundStyle(Cars365Style.secondary)
                         }
                         Spacer(minLength: 0)
@@ -138,7 +141,9 @@ struct LoansLandingScreen: View {
                     }
                     if checking { ProgressView("Checking your request…").frame(maxWidth: .infinity).padding() }
                     if let latest { ApplicationStatusCard(request: latest, kind: "loan") }
-                    NavigationLink { LoansScreen(auth: auth) } label: { AndroidBanner(slot: "loan_banner", fallback: "loan_banner_new_logo").clipShape(RoundedRectangle(cornerRadius: 18)) }.buttonStyle(.plain).disabled(checking || locked)
+                    NavigationLink { LoansScreen(auth: auth) } label: {
+                        SankrantiHero(title: "Car loans", subtitle: "Drive into brighter journeys")
+                    }.buttonStyle(.plain).disabled(checking || locked)
                     if !checking && !locked {
                         NavigationLink { LoansScreen(auth: auth) } label: { AndroidLabel(key: "loan_check", size: 16, weight: .bold) }.buttonStyle(BrandButtonStyle())
                     }
@@ -158,7 +163,7 @@ struct LoansLandingScreen: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
                                 ForEach(inventory.cars.filter { $0.status == "published" }) { car in
-                                    NavigationLink { CarDetailScreen(car: car, inventory: inventory, auth: auth) } label: { CarRow(car: car).frame(width: 260) }.buttonStyle(.plain)
+                                    NavigationLink { CarDetailScreen(car: car, inventory: inventory, auth: auth) } label: { CarRow(car: car, width: 260) }.buttonStyle(.plain)
                                 }
                             }
                         }

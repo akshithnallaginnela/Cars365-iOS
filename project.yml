@@ -74,6 +74,7 @@ targets:
     info:
       path: build/NotificationService-Info.plist
       properties:
+        CFBundleDisplayName: CARS 365 Notifications
         NSExtension:
           NSExtensionPointIdentifier: com.apple.usernotifications.service
           NSExtensionPrincipalClass: '$(PRODUCT_MODULE_NAME).NotificationService'

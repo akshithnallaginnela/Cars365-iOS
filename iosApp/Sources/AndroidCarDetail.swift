@@ -38,6 +38,7 @@ struct CarDetailScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                SankrantiGarland().background(Cars365Style.canvas)
                 hero
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -49,8 +50,12 @@ struct CarDetailScreen: View {
                     }.padding(.horizontal, 16).padding(.vertical, 10)
                 }
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(shownCar.priceText).font(Cars365Style.font(24, .bold))
-                    Text(shownCar.year.map { "\($0) \(shownCar.name)" } ?? shownCar.name).font(Cars365Style.font(16)).foregroundStyle(Cars365Style.secondary)
+                    HStack(alignment: .center) {
+                        Text(shownCar.priceText).font(Cars365Style.font(27, .bold)).foregroundStyle(SankrantiStyle.green)
+                        Spacer()
+                        SankrantiKite(size: 22)
+                    }
+                    Text(shownCar.year.map { "\($0) \(shownCar.name)" } ?? shownCar.name).font(Cars365Style.font(17, .bold)).foregroundStyle(SankrantiStyle.maroon)
                     if shownCar.isSold {
                         Text(AndroidCopy.text("car_sold_notice")).font(Cars365Style.font(16, .bold)).foregroundStyle(Color(hex: 0xDC2626))
                         Text(AndroidCopy.text("sold_future_contact" )).font(Cars365Style.font(13)).foregroundStyle(Cars365Style.secondary)
@@ -62,7 +67,7 @@ struct CarDetailScreen: View {
                     }
                     if let detailError { Text(detailError).font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary) }
                     if let error = auth.errorMessage { Text(error).font(Cars365Style.font(12)).foregroundStyle(.red) }
-                    AndroidLabel(key: "vehicle_overview", size: 16, weight: .bold).padding(.top, 4)
+                    AndroidLabel(key: "vehicle_overview", size: 19, weight: .bold).foregroundStyle(SankrantiStyle.maroon).padding(.top, 4)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 8) {
                         fact("Manufacture year", value: shownCar.year.map(String.init), icon: "directions_car")
                         fact("Kilometres", value: shownCar.mileageText, icon: "speed")
@@ -71,6 +76,7 @@ struct CarDetailScreen: View {
                         fact("Ownership", value: shownCar.ownership, icon: "person")
                         fact("Body type", value: shownCar.bodyType, icon: "directions_car")
                     }
+                    SankrantiDivider()
                     ledger
                     if let url = shownCar.engineVideoURL {
                         AndroidCard {
@@ -92,7 +98,7 @@ struct CarDetailScreen: View {
                     }
                 }.padding(16)
             }
-        }.background(Color.white).toolbar(.hidden, for: .navigationBar)
+        }.background(Cars365Style.canvas).toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 HStack(spacing: 12) {
                     Button { contact() } label: { HStack { MaterialIcon(name: "phone", size: 20); Text("Call") } }.buttonStyle(BrandButtonStyle(outlined: true))
@@ -144,6 +150,7 @@ struct CarDetailScreen: View {
                     .padding(.horizontal, 10).padding(.vertical, 5).background(.black.opacity(0.55), in: Capsule())
                     .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             }
+            SankrantiRangoli(size: 40).padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         }
     }
     private var ledger: some View {
@@ -174,7 +181,7 @@ struct CarDetailScreen: View {
             Text(value ?? missing).font(Cars365Style.font(12, .semibold)).lineLimit(2)
             Text(title).font(Cars365Style.font(10)).foregroundStyle(Cars365Style.secondary)
         }.multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, 12)
-            .background(Color(hex: 0xF5F5F5), in: RoundedRectangle(cornerRadius: 12))
+            .background(Color(hex: 0xFFF0DF), in: RoundedRectangle(cornerRadius: 12))
     }
     @ViewBuilder private func detailLine(_ title: String, _ value: String?) -> some View {
         if let value, !value.isEmpty {

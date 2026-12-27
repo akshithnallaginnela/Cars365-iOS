@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct CarFilters: Equatable {
     var brands: Set<String> = []
@@ -30,6 +31,7 @@ struct BuyCarsScreen: View {
     @State private var filters = CarFilters()
     @State private var sorting = "sort_default"
     @State private var showingFilters = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var auth: AuthStore
     private let sortKeys = ["sort_default", "sort_price_low_high", "sort_price_high_low", "sort_year_newest", "sort_km_lowest"]
     private let prices: [(String, Int?, Int?)] = [("all_prices", nil, nil), ("under_3l", nil, 300_000), ("price_3l_5l", 300_000, 500_000), ("price_5l_10l", 500_000, 1_000_000), ("price_10l_20l", 1_000_000, 2_000_000), ("above_20l", 2_000_000, nil)]
@@ -48,8 +50,11 @@ struct BuyCarsScreen: View {
     }
 
     var body: some View {
+        GeometryReader { geometry in
+        let contentWidth = min(geometry.size.width, UIScreen.main.bounds.width)
         VStack(spacing: 0) {
             AndroidHeader(title: AndroidCopy.text("buy_cars_title"), onBack: onBack, background: Color(hex: 0xFFFAF0), contentColor: Color(hex: 0x17452F), height: 64)
+            SankrantiGarland().background(Cars365Style.canvas)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {
                     VStack(spacing: 8) {
@@ -59,25 +64,28 @@ struct BuyCarsScreen: View {
                                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                             if !query.isEmpty { Button { query = "" } label: { MaterialIcon(name: "close", size: 20) }.accessibilityLabel("Clear search") }
                         }.padding(.horizontal, 16).frame(height: 56)
-                            .background(Color.white, in: Capsule()).overlay(Capsule().stroke(Cars365Style.border))
-                            .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
+                            .background(Color.white, in: Capsule()).overlay(Capsule().stroke(SankrantiStyle.gold.opacity(0.8)))
+                            .shadow(color: SankrantiStyle.gold.opacity(0.16), radius: 4, y: 2)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 4) {
                                 ForEach(Array(prices.enumerated()), id: \.offset) { _, price in
                                     let active = filters.priceMin == price.1 && filters.priceMax == price.2
                                     Button {
-                                        filters.priceMin = active ? nil : price.1
-                                        filters.priceMax = active ? nil : price.2
+                                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
+                                            filters.priceMin = active ? nil : price.1
+                                            filters.priceMax = active ? nil : price.2
+                                        }
                                     } label: { filterChip(AndroidCopy.text(price.0), selected: active) }.buttonStyle(.plain)
                                 }
                             }
                         }
                     }
-                    AndroidLabel(key: "browse_by_brand", size: 16, weight: .bold)
+                    AndroidLabel(key: "browse_by_brand", size: 19, weight: .bold).foregroundStyle(SankrantiStyle.maroon)
                     AndroidBrandRail(selection: $filters.brands)
+                    SankrantiDivider()
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(cars.count) cars").font(Cars365Style.font(16, .bold))
+                            Text("\(cars.count) cars").font(Cars365Style.font(19, .bold)).foregroundStyle(SankrantiStyle.maroon)
                             Text("Browsing as \(auth.customer?.city?.isEmpty == false ? auth.customer!.city! : "Hyderabad")").font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary)
                             if let date = inventory.lastSuccessfulSyncAt {
                                 Text(Date().timeIntervalSince(date) < 60 ? "Synced just now" : "Updated \(date.formatted(.relative(presentation: .numeric)))").font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary)
@@ -98,26 +106,27 @@ struct BuyCarsScreen: View {
                     } else if cars.isEmpty {
                         EmptyState(title: AndroidCopy.text("no_cars_found"), symbol: "car.side", message: AndroidCopy.text("try_adjusting_filters"))
                     } else {
-                        ForEach(cars.filter { !$0.isSold }) { car in inventoryLink(car) }
+                        ForEach(cars.filter { !$0.isSold }) { car in inventoryLink(car, width: contentWidth - 32) }
                         if cars.contains(where: \.isSold) {
                             Text("Sold cars").font(Cars365Style.font(18, .bold)).padding(.top, 20)
-                            ForEach(cars.filter(\.isSold)) { car in inventoryLink(car) }
+                            ForEach(cars.filter(\.isSold)) { car in inventoryLink(car, width: contentWidth - 32) }
                         }
                         if inventory.hasMore {
                             Button("Load more cars") { Task { await inventory.loadNextPage() } }.buttonStyle(BrandButtonStyle(outlined: true)).disabled(inventory.isLoadingMore)
                         }
                     }
-                }.padding(16)
+                }.padding(16).frame(width: contentWidth, alignment: .leading)
             }.refreshable { await inventory.refresh() }
-        }.background(Color.white).toolbar(.hidden, for: .navigationBar)
+        }.background(Cars365Style.canvas).toolbar(.hidden, for: .navigationBar)
             .task { await inventory.loadIfNeeded() }
             .sheet(isPresented: $showingFilters) {
                 CarFilterSheet(cars: inventory.cars, committed: filters) { filters = $0; showingFilters = false }
             }
+        }
     }
 
-    private func inventoryLink(_ car: Car) -> some View {
-        NavigationLink(value: car) { CarRow(car: car) }.buttonStyle(.plain)
+    private func inventoryLink(_ car: Car, width: CGFloat) -> some View {
+        NavigationLink(value: car) { CarRow(car: car, width: width) }.buttonStyle(.plain)
             .task { await inventory.loadMore(whenShowing: car) }
     }
 }
@@ -125,18 +134,22 @@ struct BuyCarsScreen: View {
 func filterChip(_ title: String, selected: Bool) -> some View {
     Text(title).font(Cars365Style.font(12)).foregroundStyle(Cars365Style.ink)
         .padding(.horizontal, 12).frame(minHeight: 32)
-        .background(selected ? Cars365Style.softGreen : .white, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(selected ? Cars365Style.green : Cars365Style.border))
+        .background(selected ? Cars365Style.paleGreen : .white, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? Cars365Style.green : Cars365Style.border))
 }
 
 struct CarRow: View {
     let car: Car
+    var width: CGFloat? = nil
     @EnvironmentObject private var auth: AuthStore
     @State private var signingIn = false
     var body: some View {
+        let cardWidth = min(width ?? UIScreen.main.bounds.width - 36, UIScreen.main.bounds.width - 32)
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topTrailing) {
-                CarPhoto(url: car.coverImage?.thumbnailURL).aspectRatio(4 / 3, contentMode: .fit).clipped()
+                CarPhoto(url: car.coverImage?.thumbnailURL, contentMode: .fit)
+                    .frame(width: cardWidth, height: cardWidth * 0.75)
+                    .background(Color(hex: 0xF8F2E8)).clipped()
                 if car.isSold {
                     Color.black.opacity(0.28)
                     Image("sold_out_badge").resizable().scaledToFit().frame(width: 174, height: 72).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -149,7 +162,7 @@ struct CarRow: View {
                         .foregroundStyle(auth.savedCarIds.contains(car.id) ? Color(hex: 0xDC2626) : .white)
                         .frame(width: 44, height: 44).background(Color.black.opacity(0.22), in: Circle())
                 }.buttonStyle(.plain).padding(8).accessibilityLabel(auth.savedCarIds.contains(car.id) ? "Remove saved car" : "Save car")
-            }
+            }.frame(width: cardWidth, height: cardWidth * 0.75).clipped()
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(car.priceText).font(Cars365Style.font(20, .bold))
@@ -164,7 +177,7 @@ struct CarRow: View {
                     HStack(spacing: 6) {
                         ForEach([car.mileageText, car.fuelType, car.transmission, car.ownership, car.bodyType].compactMap { $0 }, id: \.self) { value in
                             Text(value).font(Cars365Style.font(11)).padding(.horizontal, 8).padding(.vertical, 5)
-                                .background(Color(hex: 0xF3F4F6), in: RoundedRectangle(cornerRadius: 6))
+                                .background(Color(hex: 0xF8EDDF), in: RoundedRectangle(cornerRadius: 6))
                         }
                     }
                 }
@@ -175,9 +188,10 @@ struct CarRow: View {
                         if car.engineWarranty { Image("engine_warranty_badge").resizable().scaledToFit().frame(width: 72, height: 72) }
                     }
                 }
-            }.padding(12)
-        }.foregroundStyle(Cars365Style.ink).background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 16)).overlay(RoundedRectangle(cornerRadius: 16).stroke(Cars365Style.border))
+            }.frame(width: cardWidth - 24, alignment: .leading).padding(12)
+        }.frame(width: cardWidth, alignment: .leading)
+            .foregroundStyle(Cars365Style.ink).background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 16)).overlay(RoundedRectangle(cornerRadius: 16).stroke(SankrantiStyle.gold.opacity(0.7)))
             .sheet(isPresented: $signingIn) { SignInScreen(auth: auth) { signingIn = false } }
     }
 }

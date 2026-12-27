@@ -34,6 +34,7 @@ struct ProfileScreen: View {
                         NavigationLink { SavedCarsScreen(auth: auth, inventory: inventory) } label: { stat(String(auth.savedCarIds.count), key: "profile_saved_title", icon: "favorite", tint: 0xE11D48, fill: 0xFFE4E6) }
                         NavigationLink { CustomerDocumentsScreen() } label: { stat("—", key: "profile_documents", icon: "description", tint: 0x0284C7, fill: 0xE0F2FE) }
                     }.buttonStyle(.plain)
+                    SankrantiDivider()
                     section("profile_account", trailing: "profile_activity")
                     AndroidCard(padding: 0, radius: 18, elevation: 2) {
                         VStack(spacing: 0) {
@@ -77,8 +78,10 @@ struct ProfileScreen: View {
     }
 
     private var header: some View {
+        VStack(spacing: 0) {
+        SankrantiGarland()
         ZStack(alignment: .topTrailing) {
-            LinearGradient(colors: [Color(hex: 0xFFF4D8), Color(hex: 0xF5FAEF), Cars365Style.surface], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [SankrantiStyle.cream, SankrantiStyle.paleGold, Cars365Style.surface], startPoint: .top, endPoint: .bottom)
             Image("bg_reg_car").resizable().scaledToFill().frame(width: 230, height: 230).clipped().opacity(0.28)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
@@ -86,15 +89,20 @@ struct ProfileScreen: View {
                     Spacer()
                     NavigationLink { EditProfileScreen(auth: auth) } label: { MaterialIcon(name: "settings", size: 22).frame(width: 44, height: 44) }.accessibilityLabel("Settings")
                 }
+                HStack(spacing: 4) {
+                    Text("Happy Sankranti").font(.system(size: 23, weight: .bold, design: .serif)).foregroundStyle(SankrantiStyle.maroon)
+                    SankrantiKite(size: 21)
+                }.padding(.top, 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     AndroidLabel(key: "profile_quality", size: 9, weight: .bold).tracking(1)
                     AndroidLabel(key: "profile_journeys", size: 9, weight: .bold).tracking(1)
                     AndroidLabel(key: "profile_move", size: 17, weight: .bold).italic().foregroundStyle(Color(hex: 0x15803D))
                 }.foregroundStyle(Color(hex: 0x64748B)).frame(maxWidth: .infinity, alignment: .trailing)
-                AndroidLabel(key: "profile_title", size: 28, weight: .bold).foregroundStyle(Color(hex: 0x17452F)).padding(.top, 14)
+                AndroidLabel(key: "profile_title", size: 28, weight: .bold).foregroundStyle(Color(hex: 0x17452F)).padding(.top, 8)
                 AndroidLabel(key: "profile_manage", size: 14).foregroundStyle(Color(hex: 0x64748B))
             }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 16)
         }.clipped()
+        }
     }
     private func stat(_ value: String, key: String, icon: String, tint: UInt32, fill: UInt32) -> some View {
         VStack(spacing: 6) {

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct HomeScreen: View {
     @ObservedObject var inventory: InventoryStore
@@ -8,6 +9,7 @@ struct HomeScreen: View {
     let openLoans: () -> Void
     @ObservedObject private var dealer = DealerStore.shared
     @State private var selectedBrand: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var brands: [String] {
         let featured = ["Maruti Suzuki", "Hyundai", "Honda", "Tata", "Toyota", "Kia", "Mahindra", "MG"]
         return featured + androidCarBrands.filter { !featured.contains($0) }
@@ -19,8 +21,10 @@ struct HomeScreen: View {
     }
 
     var body: some View {
+        GeometryReader { geometry in
+        let contentWidth = min(geometry.size.width, UIScreen.main.bounds.width)
         ScrollView {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 14) {
                 VStack(spacing: 8) {
                     BrandTopBar(auth: auth, inventory: inventory)
                     HomeCampaigns(auth: auth, inventory: inventory, openBuy: openBuy)
@@ -41,14 +45,14 @@ struct HomeScreen: View {
                                     MaterialIcon(name: "keyboard_arrow_right", size: 19).foregroundStyle(Cars365Style.green)
                                         .frame(width: 23, height: 23).background(Cars365Style.green.opacity(0.1), in: Circle())
                                 }.padding(.horizontal, 10).padding(.bottom, 5)
-                            }.frame(maxWidth: .infinity, minHeight: 84).background(Color(hex: 0xECF8F2), in: RoundedRectangle(cornerRadius: 16))
+                            }.frame(maxWidth: .infinity, minHeight: 92).background(Color(hex: 0xEAF3DE), in: RoundedRectangle(cornerRadius: 16))
                         }.buttonStyle(.plain)
                         NavigationLink { AuctionsScreen(auth: auth, inventory: inventory) } label: {
                             VStack(alignment: .leading, spacing: 5) {
                                 MaterialIcon(name: "timer", size: 19).foregroundStyle(Color(hex: 0xC36B00))
                                 Text("Auction Cars").font(Cars365Style.font(14, .bold))
                                 Text("Book fast · Limited time").font(Cars365Style.font(10)).foregroundStyle(Cars365Style.secondary)
-                            }.padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
+                            }.padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
                                 .background(Color(hex: 0xFFF1BD), in: RoundedRectangle(cornerRadius: 16))
                         }.buttonStyle(.plain)
                     }
@@ -56,7 +60,10 @@ struct HomeScreen: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     sectionHeading("browse_by_brand", action: openBuy)
-                    AndroidBrandRail(selection: Binding(get: { selectedBrand.map { Set([$0]) } ?? [] }, set: { selectedBrand = $0.first }), brands: brands, singleSelection: true)
+                    AndroidBrandRail(selection: Binding(get: { selectedBrand.map { Set([$0]) } ?? [] }, set: { value in
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) { selectedBrand = value.first }
+                    }), brands: brands, singleSelection: true)
+                    SankrantiDivider()
                 }.padding(.horizontal, 16)
 
                 VStack(alignment: .leading, spacing: 12) {
@@ -81,20 +88,22 @@ struct HomeScreen: View {
                                     }
                                     Spacer(minLength: 0)
                                     MaterialIcon(name: "keyboard_arrow_right", size: 18).foregroundStyle(Cars365Style.green).padding(.trailing, 8)
-                                }.background(Color.white, in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Cars365Style.border)).clipShape(RoundedRectangle(cornerRadius: 12))
+                                }.frame(width: contentWidth - 32, alignment: .leading)
+                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(SankrantiStyle.gold.opacity(0.7))).clipShape(RoundedRectangle(cornerRadius: 12))
                             }.buttonStyle(.plain).id(first.id)
                         }
                         ForEach(Array(homeCars.dropFirst())) { car in
-                            NavigationLink(value: car) { CarRow(car: car) }.buttonStyle(.plain)
+                            NavigationLink(value: car) { CarRow(car: car, width: contentWidth - 32) }.buttonStyle(.plain)
                         }
                     }
                     if let error = inventory.errorMessage { ErrorNotice(message: error) { Task { await inventory.refresh() } } }
                 }.padding(.horizontal, 16)
                 HomeDealerContent(openBuy: openBuy).padding(.horizontal, 16)
-            }.padding(.bottom, 24)
-        }.clipped().background(Color.white).toolbar(.hidden, for: .navigationBar)
+            }.frame(width: contentWidth, alignment: .leading).padding(.bottom, 24)
+        }.clipped().background(Cars365Style.canvas).toolbar(.hidden, for: .navigationBar)
             .task { await inventory.loadIfNeeded() }.refreshable { await inventory.refresh() }
+        }
     }
 
     private func utility(_ key: String, detail: String, art: String, fill: UInt32, action: @escaping () -> Void) -> some View {
@@ -104,15 +113,15 @@ struct HomeScreen: View {
                     AndroidLabel(key: key, size: 12, weight: .bold).lineLimit(1)
                     AndroidLabel(key: detail, size: 10).foregroundStyle(Cars365Style.secondary).lineLimit(1)
                 }.frame(maxWidth: .infinity, alignment: .leading)
-                Image(art).resizable().scaledToFit().frame(width: 40, height: 40)
-            }.padding(.horizontal, 9).frame(maxWidth: .infinity).frame(height: 58)
-                .background(Color(hex: fill), in: RoundedRectangle(cornerRadius: 12))
+                Image(art).resizable().scaledToFit().frame(width: 50, height: 50)
+            }.padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 90)
+                .background(Color(hex: fill), in: RoundedRectangle(cornerRadius: 16))
         }.buttonStyle(.plain)
     }
 
     private func sectionHeading(_ key: String, action: @escaping () -> Void) -> some View {
         HStack {
-            AndroidLabel(key: key, size: 18, weight: .bold)
+            AndroidLabel(key: key, size: 20, weight: .bold).foregroundStyle(SankrantiStyle.green)
             Spacer()
             Button(action: action) {
                 HStack(spacing: 4) { AndroidLabel(key: "view_all", size: 14, weight: .bold); MaterialIcon(name: "arrow_forward", size: 16) }
@@ -139,18 +148,7 @@ private struct HomeCampaigns: View {
         VStack(spacing: 0) {
             TabView(selection: $page) {
                 NavigationLink { AuctionsScreen(auth: auth, inventory: inventory) } label: {
-                    ZStack(alignment: .leading) {
-                        LinearGradient(colors: [Color(hex: 0x053C1F), Color(hex: 0x087D38), Color(hex: 0x07512A)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                        Image("home_buy_cars").resizable().scaledToFit().frame(width: 140, height: 140).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                        MaterialIcon(name: "timer", size: 24).foregroundStyle(Color(hex: 0xFFD84C)).padding(10).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("RAPID").font(Cars365Style.font(20, .black)).italic().foregroundStyle(.white)
-                            Text("AUCTION CARS").font(Cars365Style.font(17, .black)).italic().foregroundStyle(Color(hex: 0xFFDC53)).lineLimit(1)
-                            Text("Book fast · Fixed price").font(Cars365Style.font(10)).foregroundStyle(.white)
-                            Text("Explore now  →").font(Cars365Style.font(10, .bold)).padding(.horizontal, 10).padding(.vertical, 4)
-                                .foregroundStyle(Color(hex: 0x103820)).background(Color(hex: 0xFFD84C), in: RoundedRectangle(cornerRadius: 7)).padding(.top, 5)
-                        }.padding(.leading, 16).padding(.trailing, 112)
-                    }.clipShape(RoundedRectangle(cornerRadius: 14))
+                    SankrantiHero(title: "Auction cars", subtitle: "Fresh starts, brighter journeys")
                 }.buttonStyle(.plain).tag(0).accessibilityLabel("Explore auction cars")
                 ForEach(1..<count, id: \.self) { index in
                     if remote.isEmpty {
@@ -162,7 +160,7 @@ private struct HomeCampaigns: View {
                         }.buttonStyle(.plain).tag(index)
                     }
                 }
-            }.tabViewStyle(.page(indexDisplayMode: .never)).frame(height: 128).padding(.horizontal, 16)
+            }.tabViewStyle(.page(indexDisplayMode: .never)).frame(height: 152).padding(.horizontal, 16)
             HStack(spacing: 5) {
                 ForEach(0..<count, id: \.self) { index in
                     Capsule().fill(page == index ? Cars365Style.green : Cars365Style.border).frame(width: page == index ? 14 : 6, height: 5)
@@ -171,7 +169,7 @@ private struct HomeCampaigns: View {
         }.onChange(of: count) { page = min(page, $0 - 1) }.task(id: page) {
             guard !reduceMotion, !ProcessInfo.processInfo.arguments.contains("--ui-public-capture") else { return }
             try? await Task.sleep(nanoseconds: 4_500_000_000)
-            if !Task.isCancelled { withAnimation { page = (page + 1) % count } }
+            if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.3)) { page = (page + 1) % count } }
         }
     }
 }

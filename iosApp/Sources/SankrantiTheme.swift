@@ -182,17 +182,17 @@ struct SankrantiScreenHeader: View {
             SankrantiGarland()
             ZStack(alignment: .bottom) {
                 LinearGradient(colors: [SankrantiStyle.cream, Color(hex: 0xFFE7B2)], startPoint: .top, endPoint: .bottom)
-                HStack(alignment: .center, spacing: 5) {
+                HStack(alignment: .center, spacing: 3) {
                     Button { if let onBack { onBack() } else { dismiss() } } label: {
                         MaterialIcon(name: "arrow_back", size: 23).frame(width: 44, height: 44)
                     }.accessibilityLabel("Navigate back")
-                    Text(title).font(Cars365Style.font(18, .bold)).lineLimit(1)
+                    Text(title).font(Cars365Style.font(17, .bold)).lineLimit(1).minimumScaleFactor(0.85)
                     Spacer(minLength: 0)
-                    SankrantiFloatingKite(size: 17).frame(width: 24, height: 44)
-                    Text("Happy\nSankranti").font(.system(size: 19, weight: .bold, design: .serif))
+                    SankrantiFloatingKite(size: 17).frame(width: 20, height: 44)
+                    Text("Happy\nSankranti").font(.system(size: 17, weight: .bold, design: .serif))
                         .foregroundStyle(SankrantiStyle.maroon).multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.8).frame(width: 91)
-                    SankrantiPot().scaleEffect(0.62).frame(width: 34, height: 55)
+                        .lineLimit(2).minimumScaleFactor(0.75).frame(width: 108)
+                    SankrantiPot().scaleEffect(0.58).frame(width: 30, height: 55)
                 }
                 .foregroundStyle(SankrantiStyle.green)
                 .padding(.horizontal, 9).padding(.bottom, 12)
@@ -216,9 +216,6 @@ struct FestivalUtilityCard: View {
             RoundedRectangle(cornerRadius: 17).fill(fill)
             SankrantiCorner().rotationEffect(.degrees(180))
                 .frame(width: 46, height: 46).opacity(0.8)
-            SankrantiCorner().frame(width: 46, height: 46)
-                .rotationEffect(.degrees(0)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .opacity(0.65)
             VStack(alignment: .leading, spacing: 4) {
                 Spacer(minLength: 0)
                 Text(title).font(Cars365Style.font(16, .bold)).foregroundStyle(accent)
@@ -239,6 +236,7 @@ struct FestivalUtilityCard: View {
             }.padding(.top, 4).padding(.trailing, 10)
         }
         .frame(height: 90)
+        .clipShape(RoundedRectangle(cornerRadius: 17))
         .overlay(RoundedRectangle(cornerRadius: 17).stroke(SankrantiStyle.gold.opacity(0.35), lineWidth: 0.8))
         .contentShape(RoundedRectangle(cornerRadius: 17))
     }

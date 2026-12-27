@@ -95,27 +95,29 @@ struct Cars365App: App {
             NavigationStack {
                 HomeScreen(inventory: inventory, auth: auth,
                     openBuy: { tab = .buy }, openSell: { tab = .sell }, openLoans: { tab = .loans })
+                    .safeAreaInset(edge: .bottom, spacing: 0) { FestivalTabBar(selection: $tab) }
                     .navigationDestination(for: Car.self) { CarDetailScreen(car: $0, inventory: inventory, auth: auth) }
             }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.home.label, systemImage: "house") }.tag(AppTab.home)
             NavigationStack {
                 BuyCarsScreen(inventory: inventory, onBack: { tab = .home })
+                    .safeAreaInset(edge: .bottom, spacing: 0) { FestivalTabBar(selection: $tab) }
                     .navigationDestination(for: Car.self) { CarDetailScreen(car: $0, inventory: inventory, auth: auth) }
             }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.buy.label, systemImage: "magnifyingglass") }.tag(AppTab.buy)
             NavigationStack {
                 ServiceGate(enabled: dealer.config.sellEnabled, message: dealer.config.maintenanceMessage) {
                     SellLandingScreen(auth: auth)
-                }
+                }.safeAreaInset(edge: .bottom, spacing: 0) { FestivalTabBar(selection: $tab) }
             }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.sell.label, systemImage: "tag") }.tag(AppTab.sell)
             NavigationStack {
                 ServiceGate(enabled: dealer.config.loansEnabled, message: dealer.config.maintenanceMessage) {
                     LoansLandingScreen(auth: auth, inventory: inventory, openBuy: { tab = .buy })
-                }
+                }.safeAreaInset(edge: .bottom, spacing: 0) { FestivalTabBar(selection: $tab) }
             }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.loans.label, systemImage: "banknote") }.tag(AppTab.loans)
             NavigationStack {
                 ProfileScreen(auth: auth, inventory: inventory)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { FestivalTabBar(selection: $tab) }
             }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.profile.label, systemImage: "person.crop.circle") }.tag(AppTab.profile)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { FestivalTabBar(selection: $tab) }
         .onChange(of: tab) { selected in
             if selected == .home || selected == .buy { Task { await inventory.refresh() } }
         }

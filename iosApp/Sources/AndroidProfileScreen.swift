@@ -95,11 +95,11 @@ struct ProfileScreen: View {
                     }
                     AndroidLabel(key: "profile_title", size: 27, weight: .bold).foregroundStyle(SankrantiStyle.green).padding(.top, 3)
                     AndroidLabel(key: "profile_manage", size: 13).foregroundStyle(Cars365Style.secondary)
-                        .frame(maxWidth: 210, alignment: .leading)
+                        .frame(width: 210, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                 }.padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 18)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Capsule().fill(SankrantiStyle.gold).frame(height: 4).frame(maxHeight: .infinity, alignment: .bottom)
-            }.frame(height: 173).clipped()
+            }.frame(height: 184).clipped()
         }
     }
     private func stat(_ value: String, key: String, icon: String, tint: UInt32, fill: UInt32) -> some View {

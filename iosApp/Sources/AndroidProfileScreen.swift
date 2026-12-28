@@ -91,7 +91,7 @@ struct ProfileScreen: View {
                     }
                     HStack(spacing: 4) {
                         Text("Happy Sankranti").font(.system(size: 22, weight: .bold, design: .serif)).foregroundStyle(SankrantiStyle.maroon)
-                        SankrantiFloatingKite(size: 19).frame(width: 25, height: 30)
+                        SankrantiFloatingKite(size: 21, variant: 3).frame(width: 27, height: 32)
                     }
                     AndroidLabel(key: "profile_title", size: 27, weight: .bold).foregroundStyle(SankrantiStyle.green).padding(.top, 3)
                     AndroidLabel(key: "profile_manage", size: 13).foregroundStyle(Cars365Style.secondary)

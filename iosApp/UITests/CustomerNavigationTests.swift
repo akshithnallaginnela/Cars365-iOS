@@ -38,6 +38,24 @@ final class CustomerNavigationTests: XCTestCase {
         capture(app, "01-Android-matched-login")
     }
 
+    func testCarDetailPreview() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-public-capture"]
+        app.launch()
+        XCTAssertTrue(app.buttons["tab.buy"].waitForExistence(timeout: 20))
+        app.buttons["tab.buy"].tap()
+        let car = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "inventory.car.")).firstMatch
+        for _ in 0..<4 {
+            if car.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(car.waitForExistence(timeout: 10))
+        XCTAssertTrue(car.isHittable)
+        car.tap()
+        XCTAssertTrue(app.buttons["Share car"].waitForExistence(timeout: 10))
+        capture(app, "03b-Car-detail")
+    }
+
     func testPublicNavigationFiltersAndAccountEntryPoints() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-public-capture"]

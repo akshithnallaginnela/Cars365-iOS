@@ -141,6 +141,7 @@ struct BuyCarsScreen: View {
 
     private func inventoryLink(_ car: Car, width: CGFloat) -> some View {
         NavigationLink(value: car) { CarRow(car: car, width: width) }.buttonStyle(.plain)
+            .accessibilityIdentifier("inventory.car.\(car.id)")
             .task { await inventory.loadMore(whenShowing: car) }
     }
 }

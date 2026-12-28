@@ -51,6 +51,77 @@ struct SankrantiGarland: View {
 
 struct SankrantiKite: View {
     var size: CGFloat = 34
+    var variant = 0
+
+    private var palette: [Color] {
+        switch variant % 4 {
+        case 1: return [Color(hex: 0x1865C1), SankrantiStyle.gold, Color(hex: 0xFFF9E8), Color(hex: 0x1865C1)]
+        case 2: return [Color(hex: 0x7020B5), Color(hex: 0xF6BD25), Color(hex: 0xFFF9E8), Color(hex: 0x7020B5)]
+        case 3: return [Color(hex: 0x098C70), SankrantiStyle.gold, Color(hex: 0xFFF9E8), Color(hex: 0x098C70)]
+        default: return [Color(hex: 0xDA4338), Color(hex: 0xF6BD25), Color(hex: 0xFFF9E8), Color(hex: 0xDA4338)]
+        }
+    }
+
+    private func panel(_ a: CGPoint, _ b: CGPoint, _ c: CGPoint) -> Path {
+        Path { path in
+            path.move(to: a)
+            path.addLine(to: b)
+            path.addLine(to: c)
+            path.closeSubpath()
+        }
+    }
+
+    var body: some View {
+        let top = CGPoint(x: size * 0.5, y: size * 0.05)
+        let right = CGPoint(x: size * 0.92, y: size * 0.51)
+        let bottom = CGPoint(x: size * 0.5, y: size * 0.98)
+        let left = CGPoint(x: size * 0.08, y: size * 0.51)
+        let center = CGPoint(x: size * 0.5, y: size * 0.51)
+        ZStack(alignment: .topLeading) {
+            Path { path in
+                path.move(to: bottom)
+                path.addCurve(to: CGPoint(x: size * 0.7, y: size * 1.42), control1: CGPoint(x: size * 0.88, y: size * 1.1), control2: CGPoint(x: size * 0.2, y: size * 1.2))
+                path.addQuadCurve(to: CGPoint(x: size * 0.45, y: size * 1.65), control: CGPoint(x: size * 0.25, y: size * 1.51))
+            }.stroke(Color(hex: 0x7B348B), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+            panel(top, left, center).fill(palette[0])
+            panel(top, center, right).fill(palette[1])
+            panel(left, bottom, center).fill(palette[2])
+            panel(center, bottom, right).fill(palette[3])
+            Path { path in
+                path.move(to: top); path.addLine(to: right); path.addLine(to: bottom)
+                path.addLine(to: left); path.closeSubpath()
+            }.stroke(Color.white, lineWidth: 1.2)
+            Path { path in
+                path.move(to: top); path.addLine(to: bottom)
+                path.move(to: left); path.addLine(to: right)
+            }.stroke(Color(hex: 0x7B348B).opacity(0.7), lineWidth: 0.7)
+            Circle().fill(Color(hex: 0x7B348B)).frame(width: max(2.5, size * 0.1), height: max(2.5, size * 0.1))
+                .position(center)
+        }.frame(width: size, height: size * 1.7).accessibilityHidden(true)
+    }
+}
+
+struct SankrantiFloatingKite: View {
+    var size: CGFloat = 20
+    var variant = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var floating = false
+
+    var body: some View {
+        SankrantiKite(size: size, variant: variant)
+            .offset(y: floating ? -5 : 2)
+            .rotationEffect(.degrees(floating ? 5 : -4))
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { floating = true }
+            }
+            .onDisappear { floating = false }
+            .accessibilityHidden(true)
+    }
+}
+
+private struct SankrantiBannerKite: View {
+    var size: CGFloat
     var body: some View {
         ZStack {
             Path { path in
@@ -63,24 +134,6 @@ struct SankrantiKite: View {
                 .overlay { Rectangle().fill(SankrantiStyle.gold).frame(width: 1, height: size * 0.65).rotationEffect(.degrees(45)) }
                 .position(x: size * 0.5, y: size * 0.3)
         }.frame(width: size, height: size * 1.6).accessibilityHidden(true)
-    }
-}
-
-struct SankrantiFloatingKite: View {
-    var size: CGFloat = 20
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var floating = false
-
-    var body: some View {
-        SankrantiKite(size: size)
-            .offset(y: floating ? -5 : 2)
-            .rotationEffect(.degrees(floating ? 5 : -4))
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { floating = true }
-            }
-            .onDisappear { floating = false }
-            .accessibilityHidden(true)
     }
 }
 
@@ -166,7 +219,7 @@ struct SankrantiPageHeading: View {
     var body: some View {
         HStack(alignment: .center, spacing: 7) {
             Text(title).font(Cars365Style.font(20, .bold)).foregroundStyle(SankrantiStyle.maroon)
-            SankrantiFloatingKite(size: 17).frame(width: 22, height: 27)
+            SankrantiFloatingKite(size: 17, variant: 1).frame(width: 22, height: 27)
             Spacer(minLength: 0)
         }
     }
@@ -188,7 +241,7 @@ struct SankrantiScreenHeader: View {
                     }.accessibilityLabel("Navigate back")
                     Text(title).font(Cars365Style.font(17, .bold)).lineLimit(1).minimumScaleFactor(0.85)
                     Spacer(minLength: 0)
-                    SankrantiFloatingKite(size: 17).frame(width: 20, height: 44)
+                    SankrantiFloatingKite(size: 21).frame(width: 24, height: 44)
                     Text("Happy\nSankranti").font(.system(size: 17, weight: .bold, design: .serif))
                         .foregroundStyle(SankrantiStyle.maroon).multilineTextAlignment(.center)
                         .lineLimit(2).minimumScaleFactor(0.75).frame(width: 108)
@@ -263,7 +316,7 @@ struct SankrantiHero: View {
             LinearGradient(colors: [SankrantiStyle.cream, SankrantiStyle.paleGold], startPoint: .topLeading, endPoint: .bottomTrailing)
             Circle().fill(Color.white.opacity(0.5)).frame(width: 130, height: 130)
                 .position(x: geometry.size.width - 28, y: 12)
-            SankrantiKite(size: 24).position(x: geometry.size.width * 0.53, y: appeared ? 45 : 53)
+            SankrantiBannerKite(size: 24).position(x: geometry.size.width * 0.53, y: appeared ? 45 : 53)
                 .opacity(appeared || reduceMotion ? 1 : 0)
             HStack(alignment: .bottom, spacing: 0) {
                 VStack(alignment: .leading, spacing: 4) {

@@ -55,7 +55,7 @@ struct CarDetailScreen: View {
                     HStack(alignment: .center) {
                         Text(shownCar.priceText).font(Cars365Style.font(27, .bold)).foregroundStyle(SankrantiStyle.green)
                         Spacer()
-                        SankrantiFloatingKite(size: 22).frame(width: 28, height: 32)
+                        SankrantiFloatingKite(size: 24, variant: 1).frame(width: 30, height: 36)
                     }
                     Text(shownCar.year.map { "\($0) \(shownCar.name)" } ?? shownCar.name).font(Cars365Style.font(17, .bold)).foregroundStyle(SankrantiStyle.maroon)
                     if shownCar.isSold {

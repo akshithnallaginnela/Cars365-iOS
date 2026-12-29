@@ -6,7 +6,7 @@ final class CustomerNavigationTests: XCTestCase {
         app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-public-capture", "--ui-splash-capture"]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["festival.splash"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Happy Sankranti"].exists)
+        XCTAssertTrue(app.staticTexts["Happy Sankranti"].waitForExistence(timeout: 3))
         capture(app, "00-Sankranti-launch")
     }
 
@@ -51,8 +51,8 @@ final class CustomerNavigationTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-public-capture"]
         app.launch()
-        XCTAssertTrue(app.buttons["tab.buy"].waitForExistence(timeout: 20))
-        app.buttons["tab.buy"].tap()
+        XCTAssertTrue(tabButton(app, id: "tab.buy", label: "Buy Cars").waitForExistence(timeout: 20))
+        tabButton(app, id: "tab.buy", label: "Buy Cars").tap()
         let car = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "inventory.car.")).firstMatch
         for _ in 0..<4 {
             if car.isHittable { break }
@@ -69,7 +69,7 @@ final class CustomerNavigationTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-public-capture"]
         app.launch()
-        XCTAssertTrue(app.buttons["tab.home"].waitForExistence(timeout: 20))
+        XCTAssertTrue(tabButton(app, id: "tab.home", label: "Home").waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["Explore auction cars"].waitForExistence(timeout: 10))
         capture(app, "02-Home-with-glass-tabs")
         app.swipeUp()
@@ -83,7 +83,8 @@ final class CustomerNavigationTests: XCTestCase {
         capture(app, "02c-Customer-handover-gallery")
         app.buttons["Close"].tap()
 
-        app.buttons["tab.buy"].tap()
+        tabButton(app, id: "tab.buy", label: "Buy Cars").tap()
+        XCTAssertTrue(tabButton(app, id: "tab.buy", label: "Buy Cars").isSelected)
         XCTAssertTrue(app.textFields["Search brand or model (e.g. Swift, Creta)"].waitForExistence(timeout: 10))
         capture(app, "03-Buy-Cars")
         app.buttons["inventory.filters"].tap()
@@ -95,7 +96,8 @@ final class CustomerNavigationTests: XCTestCase {
         XCTAssertTrue(app.buttons["inventory.filters"].label.contains("(1)"))
         app.buttons["Clear all"].tap()
 
-        app.buttons["tab.sell"].tap()
+        tabButton(app, id: "tab.sell", label: "Sell").tap()
+        XCTAssertTrue(tabButton(app, id: "tab.sell", label: "Sell").isSelected)
         XCTAssertTrue(app.textFields["TS09 AB 1234"].waitForExistence(timeout: 10))
         capture(app, "05-Sell-landing")
         app.textFields["TS09 AB 1234"].tap()
@@ -108,10 +110,12 @@ final class CustomerNavigationTests: XCTestCase {
         capture(app, "06-Contextual-sign-in")
         app.buttons["Close"].tap()
 
-        app.buttons["tab.loans"].tap()
+        tabButton(app, id: "tab.loans", label: "Loans").tap()
+        XCTAssertTrue(tabButton(app, id: "tab.loans", label: "Loans").isSelected)
         XCTAssertTrue(app.staticTexts["Car Loans"].waitForExistence(timeout: 10))
         capture(app, "07-Loans-landing")
-        app.buttons["tab.profile"].tap()
+        tabButton(app, id: "tab.profile", label: "Profile").tap()
+        XCTAssertTrue(tabButton(app, id: "tab.profile", label: "Profile").isSelected)
         XCTAssertTrue(app.staticTexts["My Profile"].waitForExistence(timeout: 10))
         capture(app, "08-Profile")
         app.swipeUp()
@@ -121,6 +125,12 @@ final class CustomerNavigationTests: XCTestCase {
         faq.tap()
         XCTAssertTrue(app.staticTexts["Buying a car"].waitForExistence(timeout: 10))
         capture(app, "09-FAQ")
+    }
+
+    private func tabButton(_ app: XCUIApplication, id: String, label: String) -> XCUIElement {
+        let custom = app.buttons[id]
+        if custom.exists { return custom }
+        return app.tabBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
     }
 
     private func capture(_ app: XCUIApplication, _ name: String) {

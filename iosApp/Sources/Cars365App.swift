@@ -81,11 +81,13 @@ struct Cars365App: App {
             .environment(\.locale, Locale(identifier: language)).id(language)
             .task {
                 guard showingSplash, !splashCapture else { return }
-                try? await Task.sleep(nanoseconds: 2_300_000_000)
+                try? await Task.sleep(nanoseconds: 1_700_000_000)
                 guard !Task.isCancelled else { return }
-                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.55)) {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.5)) {
                     showingSplash = false
                 }
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                guard !Task.isCancelled else { return }
                 // UI tests pass --ui-testing so system permission alerts do not cover the screens they drive.
                 if !ProcessInfo.processInfo.arguments.contains("--ui-testing") { await push.askAtLaunch() }
             }
@@ -107,33 +109,64 @@ struct Cars365App: App {
     }
 
     private var customerTabs: some View {
+        Group {
+            if #available(iOS 26.0, *) {
+                appTabView
+                    .tint(SankrantiStyle.green)
+            } else {
+                VStack(spacing: 0) {
+                    appTabView
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    FestivalTabBar(selection: $tab)
+                }
+            }
+        }
+        .onChange(of: tab) { selected in
+            if selected == .home || selected == .buy { Task { await inventory.refresh() } }
+        }
+    }
+
+    private var appTabView: some View {
         TabView(selection: $tab) {
             NavigationStack {
                 HomeScreen(inventory: inventory, auth: auth,
                     openBuy: { tab = .buy }, openSell: { tab = .sell }, openLoans: { tab = .loans })
-                    .navigationDestination(for: Car.self) { CarDetailScreen(car: $0, inventory: inventory, auth: auth) }
-            }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.home.label, systemImage: "house") }.tag(AppTab.home)
+                    .navigationDestination(for: Car.self) {
+                        CarDetailScreen(car: $0, inventory: inventory, auth: auth)
+                            .toolbar(.hidden, for: .tabBar)
+                    }
+            }.modifier(LegacyTabBarVisibility()).tabItem { Label(AppTab.home.label, systemImage: "house") }.tag(AppTab.home)
             NavigationStack {
                 BuyCarsScreen(inventory: inventory, onBack: { tab = .home })
-                    .navigationDestination(for: Car.self) { CarDetailScreen(car: $0, inventory: inventory, auth: auth) }
-            }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.buy.label, systemImage: "magnifyingglass") }.tag(AppTab.buy)
+                    .navigationDestination(for: Car.self) {
+                        CarDetailScreen(car: $0, inventory: inventory, auth: auth)
+                            .toolbar(.hidden, for: .tabBar)
+                    }
+            }.modifier(LegacyTabBarVisibility()).tabItem { Label(AppTab.buy.label, systemImage: "magnifyingglass") }.tag(AppTab.buy)
             NavigationStack {
                 ServiceGate(enabled: dealer.config.sellEnabled, message: dealer.config.maintenanceMessage) {
                     SellLandingScreen(auth: auth)
                 }
-            }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.sell.label, systemImage: "tag") }.tag(AppTab.sell)
+            }.modifier(LegacyTabBarVisibility()).tabItem { Label(AppTab.sell.label, systemImage: "tag") }.tag(AppTab.sell)
             NavigationStack {
                 ServiceGate(enabled: dealer.config.loansEnabled, message: dealer.config.maintenanceMessage) {
                     LoansLandingScreen(auth: auth, inventory: inventory, openBuy: { tab = .buy })
                 }
-            }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.loans.label, systemImage: "banknote") }.tag(AppTab.loans)
+            }.modifier(LegacyTabBarVisibility()).tabItem { Label(AppTab.loans.label, systemImage: "banknote") }.tag(AppTab.loans)
             NavigationStack {
                 ProfileScreen(auth: auth, inventory: inventory)
-            }.toolbar(.hidden, for: .tabBar).tabItem { Label(AppTab.profile.label, systemImage: "person.crop.circle") }.tag(AppTab.profile)
+            }.modifier(LegacyTabBarVisibility()).tabItem { Label(AppTab.profile.label, systemImage: "person.crop.circle") }.tag(AppTab.profile)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { FestivalTabBar(selection: $tab) }
-        .onChange(of: tab) { selected in
-            if selected == .home || selected == .buy { Task { await inventory.refresh() } }
+    }
+}
+
+private struct LegacyTabBarVisibility: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+        } else {
+            content.toolbar(.hidden, for: .tabBar)
         }
     }
 }

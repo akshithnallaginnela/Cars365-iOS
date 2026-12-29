@@ -70,7 +70,7 @@ struct HomeScreen: View {
                                     Spacer(minLength: 0)
                                     MaterialIcon(name: "keyboard_arrow_right", size: 18).foregroundStyle(Cars365Style.green).padding(.trailing, 8)
                                 }.frame(width: contentWidth - 32, alignment: .leading)
-                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                                    .background(Color(hex: 0xFFF9EF), in: RoundedRectangle(cornerRadius: 12))
                                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(SankrantiStyle.gold.opacity(0.7))).clipShape(RoundedRectangle(cornerRadius: 12))
                             }.buttonStyle(.plain).id(first.id)
                         }

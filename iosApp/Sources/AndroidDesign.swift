@@ -187,7 +187,7 @@ struct BrandButtonStyle: ButtonStyle {
         configuration.label.font(Cars365Style.font(16, .semibold))
             .frame(maxWidth: .infinity).frame(minHeight: 52)
             .foregroundStyle(outlined ? Cars365Style.green : enabled ? .white : disabledText ?? .white)
-            .background(outlined ? Color.white : enabled ? Cars365Style.green : disabledColor ?? Cars365Style.green.opacity(0.45), in: RoundedRectangle(cornerRadius: radius))
+            .background(outlined ? Color(hex: 0xFFF9EF) : enabled ? Cars365Style.green : disabledColor ?? Cars365Style.green.opacity(0.45), in: RoundedRectangle(cornerRadius: radius))
             .overlay(RoundedRectangle(cornerRadius: radius).stroke(outlined ? Cars365Style.green : .clear))
             .opacity(configuration.isPressed ? 0.8 : 1)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
@@ -198,7 +198,7 @@ struct BrandButtonStyle: ButtonStyle {
 struct BrandFieldStyle: TextFieldStyle {
     func _body(configuration: TextField<Self._Label>) -> some View {
         configuration.font(Cars365Style.font(16)).padding(.horizontal, 14).frame(minHeight: 56)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 14))
+            .background(Color(hex: 0xFFFCF5), in: RoundedRectangle(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(Cars365Style.border))
     }
 }
@@ -275,7 +275,7 @@ struct AndroidBrandRail: View {
                         VStack(spacing: 4) {
                             ZStack(alignment: .topTrailing) {
                                 Image(brandAsset(brand)).resizable().scaledToFit().padding(4).frame(width: 54, height: 54)
-                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                                    .background(Color(hex: 0xFFFCF5), in: RoundedRectangle(cornerRadius: 12))
                                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? SankrantiStyle.gold : Cars365Style.border, lineWidth: selected ? 2 : 1))
                                 if selected {
                                     MaterialIcon(name: "check", size: 9).foregroundStyle(.white).frame(width: 13, height: 13)

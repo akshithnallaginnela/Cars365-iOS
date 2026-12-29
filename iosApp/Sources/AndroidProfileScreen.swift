@@ -66,7 +66,7 @@ struct ProfileScreen: View {
                     if auth.session != nil {
                         Button { loggingOut = true } label: {
                             AndroidMenuRow(title: "Logout", subtitle: AndroidCopy.text("profile_signout"), icon: "logout", tint: Color(hex: 0xDC2626), fill: Color(hex: 0xFEE2E2))
-                                .padding(.horizontal, 14).background(Color.white, in: RoundedRectangle(cornerRadius: 16))
+                                .padding(.horizontal, 14).background(Color(hex: 0xFFF9EF), in: RoundedRectangle(cornerRadius: 16))
                         }.buttonStyle(.plain).padding(.top, 14)
                     }
                 }.padding(.horizontal, 16).padding(.bottom, 28)

@@ -63,7 +63,7 @@ struct BuyCarsScreen: View {
                                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                             if !query.isEmpty { Button { query = "" } label: { MaterialIcon(name: "close", size: 20) }.accessibilityLabel("Clear search") }
                         }.padding(.horizontal, 16).frame(height: 56)
-                            .background(Color.white, in: Capsule()).overlay(Capsule().stroke(SankrantiStyle.gold.opacity(0.8)))
+                            .background(Color(hex: 0xFFFCF5), in: Capsule()).overlay(Capsule().stroke(SankrantiStyle.gold.opacity(0.8)))
                             .shadow(color: SankrantiStyle.gold.opacity(0.16), radius: 4, y: 2)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 4) {
@@ -149,7 +149,7 @@ struct BuyCarsScreen: View {
 func filterChip(_ title: String, selected: Bool) -> some View {
     Text(title).font(Cars365Style.font(12)).foregroundStyle(Cars365Style.ink)
         .padding(.horizontal, 12).frame(minHeight: 32)
-        .background(selected ? Cars365Style.paleGreen : .white, in: RoundedRectangle(cornerRadius: 10))
+        .background(selected ? Cars365Style.paleGreen : Color(hex: 0xFFF9EF), in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? Cars365Style.green : Cars365Style.border))
 }
 
@@ -262,7 +262,7 @@ private struct CarFilterSheet: View {
                 }.padding(20)
             }
             Button("Apply filters") { apply(draft) }.buttonStyle(BrandButtonStyle()).padding(16)
-        }.background(Color.white).tint(Cars365Style.green)
+        }.background(SankrantiStyle.cream).tint(Cars365Style.green)
     }
     private func choices(_ title: String, values: [String], selection: Binding<Set<String>>) -> some View {
         VStack(alignment: .leading, spacing: 10) {

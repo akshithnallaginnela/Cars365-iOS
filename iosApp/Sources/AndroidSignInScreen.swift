@@ -85,14 +85,19 @@ struct SignInScreen: View {
                 Image("login_welcome_founder_new_logo").resizable().scaledToFill()
                     .frame(width: geometry.size.width, height: heroHeight, alignment: .top).clipped()
                     .accessibilityLabel("CARS 365 welcome").accessibilityIdentifier("auth.hero")
-                    .overlay(alignment: .top) { SankrantiGarland().background(SankrantiStyle.cream.opacity(0.82)) }
+                    .overlay(alignment: .top) {
+                        LinearGradient(stops: [
+                            .init(color: SankrantiStyle.cream, location: 0),
+                            .init(color: SankrantiStyle.cream, location: 0.68),
+                            .init(color: SankrantiStyle.cream.opacity(0), location: 1)
+                        ], startPoint: .top, endPoint: .bottom)
+                        .frame(height: min(160, geometry.size.width * 0.41))
+                    }
+                    .overlay(alignment: .top) { SankrantiGarland() }
                     .overlay(alignment: .topLeading) {
                         let scale = geometry.size.width / 390
                         SankrantiBrandLogo(height: min(57, 52 * scale))
-                            .frame(width: min(230, 214 * scale), height: 92 * scale)
-                            .background(SankrantiStyle.cream, in: RoundedRectangle(cornerRadius: 14 * scale))
-                            .overlay(RoundedRectangle(cornerRadius: 14 * scale).stroke(SankrantiStyle.gold.opacity(0.42)))
-                            .padding(.leading, 12 * scale).padding(.top, 34 * scale)
+                            .padding(.leading, 20 * scale).padding(.top, 42 * scale)
                     }
                     .overlay(alignment: .bottom) { LinearGradient(colors: [SankrantiStyle.cream.opacity(0), SankrantiStyle.cream], startPoint: .top, endPoint: .bottom).frame(height: 66) }
             }.frame(height: heroHeight)
@@ -113,7 +118,7 @@ struct SignInScreen: View {
                         .keyboardType(.phonePad).textContentType(.telephoneNumber).font(Cars365Style.font(16))
                         .onChange(of: phone) { phone = String($0.filter { "0123456789".contains($0) }.prefix(10)) }
                 }.padding(.horizontal, 14).frame(height: 56)
-                    .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 14))
+                    .background(Color(hex: 0xFFFBF2), in: RoundedRectangle(cornerRadius: 14))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(phone.isEmpty ? SankrantiStyle.gold.opacity(0.65) : Cars365Style.green))
                     .padding(.top, 20)
                 Button { Task { await sendCode() } } label: {

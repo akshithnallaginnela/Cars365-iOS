@@ -6,7 +6,7 @@ final class CustomerNavigationTests: XCTestCase {
         app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-public-capture", "--ui-splash-capture"]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["festival.splash"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Happy Sankranti"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.descendants(matching: .any)["splash.greeting"].waitForExistence(timeout: 3))
         capture(app, "00-Sankranti-launch")
     }
 

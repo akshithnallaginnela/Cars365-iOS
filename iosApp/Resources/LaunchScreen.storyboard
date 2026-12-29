@@ -20,7 +20,7 @@
                         </subviews>
                         <color key="backgroundColor" red="1" green="0.97255" blue="0.92549" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="launch-logo" firstAttribute="centerX" secondItem="launch-root" secondAttribute="centerX" id="logo-center-x"/>
+                            <constraint firstItem="launch-logo" firstAttribute="centerX" secondItem="launch-root" secondAttribute="centerX" constant="9" id="logo-center-x"/>
                             <constraint firstItem="launch-logo" firstAttribute="centerY" secondItem="launch-root" secondAttribute="centerY" id="logo-center-y"/>
                             <constraint firstItem="launch-logo" firstAttribute="width" constant="200" id="logo-width"/>
                             <constraint firstItem="launch-logo" firstAttribute="height" constant="100" id="logo-height"/>

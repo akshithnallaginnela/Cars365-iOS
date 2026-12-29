@@ -81,7 +81,7 @@ struct Cars365App: App {
             .environment(\.locale, Locale(identifier: language)).id(language)
             .task {
                 guard showingSplash, !splashCapture else { return }
-                try? await Task.sleep(nanoseconds: 1_700_000_000)
+                try? await Task.sleep(nanoseconds: 2_100_000_000)
                 guard !Task.isCancelled else { return }
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.5)) {
                     showingSplash = false

@@ -34,7 +34,7 @@ struct SankrantiSplashScreen: View {
                 kite(size: 27, variant: 0, x: width * 0.18, y: height * 0.29, tilt: -7)
                 kite(size: 22, variant: 1, x: width * 0.83, y: height * 0.25, tilt: 8)
 
-                BrandLogo(height: 100)
+                SankrantiBrandLogo(height: 100, decorationsVisible: revealed)
                     .frame(width: 280, height: 150)
                     .background(.white, in: RoundedRectangle(cornerRadius: revealed ? 22 : 0))
                     .overlay {

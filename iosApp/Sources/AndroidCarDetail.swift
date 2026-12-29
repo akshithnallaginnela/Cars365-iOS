@@ -10,6 +10,7 @@ struct CarDetailScreen: View {
     @ObservedObject private var dealer = DealerStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var detail: Car?
+    @State private var detailReceivedAt: Date?
     @State private var detailError: String?
     @State private var showingSignIn = false
     @State private var showingContact = false
@@ -18,7 +19,14 @@ struct CarDetailScreen: View {
     @State private var page = 0
     @State private var gallery: GallerySelection?
     @State private var engineVideo = false
-    private var shownCar: Car { inventory.cars.first(where: { $0.id == car.id }) ?? detail ?? car }
+    private var shownCar: Car {
+        let listed = inventory.cars.first(where: { $0.id == car.id })
+        guard let detail else { return listed ?? car }
+        // The detail response has the complete current offer. A later inventory sync can supersede it.
+        if let listed, let listSyncedAt = inventory.lastSuccessfulSyncAt,
+           let detailReceivedAt, listSyncedAt > detailReceivedAt { return listed }
+        return detail
+    }
     private var shareURL: URL { URL(string: "https://cars365.co/inventory/\(shownCar.slug ?? shownCar.id)/")! }
     private var images: [CarImage] { shownCar.images.sorted { ($0.sortOrder ?? 0) < ($1.sortOrder ?? 0) } }
     private var groups: [(String, String)] {
@@ -61,9 +69,12 @@ struct CarDetailScreen: View {
                     if shownCar.isSold {
                         Text(AndroidCopy.text("car_sold_notice")).font(Cars365Style.font(16, .bold)).foregroundStyle(Color(hex: 0xDC2626))
                         Text(AndroidCopy.text("sold_future_contact" )).font(Cars365Style.font(13)).foregroundStyle(Cars365Style.secondary)
-                    } else {
+                    } else if detail != nil && (shownCar.engineWarranty || shownCar.loanAvailable) {
                         HStack(spacing: 12) {
-                            if shownCar.engineWarranty { Image("engine_warranty_badge").resizable().scaledToFit().frame(width: 84, height: 84) }
+                            if shownCar.engineWarranty {
+                                Image("engine_warranty_badge").resizable().scaledToFit().frame(width: 84, height: 84)
+                                    .accessibilityLabel("1 year engine warranty. Ask CARS 365 for terms.")
+                            }
                             if shownCar.loanAvailable { Label(AndroidCopy.text("loan_available"), systemImage: "building.columns").font(Cars365Style.font(13)).foregroundStyle(Cars365Style.green) }
                         }
                     }
@@ -120,7 +131,14 @@ struct CarDetailScreen: View {
             .fullScreenCover(item: $gallery) { FullCarGallery(selection: $0) }
             .onChange(of: category) { _ in page = 0 }
             .task(id: car.id) {
-                do { detail = try await inventory.detail(for: car); detailError = nil }
+                detail = nil
+                detailReceivedAt = nil
+                do {
+                    let latest = try await inventory.detail(for: car)
+                    detail = latest
+                    detailReceivedAt = Date()
+                    detailError = nil
+                }
                 catch is CancellationError { }
                 catch { detailError = "Latest details are unavailable. Showing the listing information." }
                 if photos("exterior").isEmpty && !photos("other").isEmpty { category = "other" }

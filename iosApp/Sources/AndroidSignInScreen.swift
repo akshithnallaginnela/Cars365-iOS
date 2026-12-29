@@ -86,6 +86,14 @@ struct SignInScreen: View {
                     .frame(width: geometry.size.width, height: heroHeight, alignment: .top).clipped()
                     .accessibilityLabel("CARS 365 welcome").accessibilityIdentifier("auth.hero")
                     .overlay(alignment: .top) { SankrantiGarland().background(SankrantiStyle.cream.opacity(0.82)) }
+                    .overlay(alignment: .topLeading) {
+                        let scale = geometry.size.width / 390
+                        SankrantiBrandLogo(height: min(57, 52 * scale))
+                            .frame(width: min(230, 214 * scale), height: 92 * scale)
+                            .background(SankrantiStyle.cream, in: RoundedRectangle(cornerRadius: 14 * scale))
+                            .overlay(RoundedRectangle(cornerRadius: 14 * scale).stroke(SankrantiStyle.gold.opacity(0.42)))
+                            .padding(.leading, 12 * scale).padding(.top, 34 * scale)
+                    }
                     .overlay(alignment: .bottom) { LinearGradient(colors: [SankrantiStyle.cream.opacity(0), SankrantiStyle.cream], startPoint: .top, endPoint: .bottom).frame(height: 66) }
             }.frame(height: heroHeight)
             VStack(spacing: 0) {

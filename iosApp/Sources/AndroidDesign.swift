@@ -37,9 +37,7 @@ struct AndroidLabel: View {
 struct BrandLogo: View {
     var height: CGFloat = 42
     var body: some View {
-        Image("cars365_launch_logo").resizable().scaledToFill()
-            .frame(width: height * 2.3, height: height).clipped().blendMode(.multiply)
-            .accessibilityLabel("CARS 365 logo")
+        SankrantiBrandLogo(height: height)
     }
 }
 

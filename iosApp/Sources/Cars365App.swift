@@ -39,6 +39,7 @@ struct Cars365App: App {
     @StateObject private var auth = AuthStore()
     @ObservedObject private var dealer = DealerStore.shared
     @ObservedObject private var push = PushNotifications.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tab: AppTab = .home
     @State private var showingSplash = true
     @AppStorage("app.language") private var language = "en"
@@ -52,24 +53,39 @@ struct Cars365App: App {
         #endif
     }
 
+    private var splashCapture: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("--ui-splash-capture")
+        #else
+        return false
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
-            Group {
+            ZStack {
+                Group {
+                    if !publicCapture && (auth.session == nil || auth.customer?.profileComplete == false) {
+                        SignInScreen(auth: auth, canDismiss: false) { }
+                    } else { customerTabs }
+                }
                 if showingSplash {
-                    Image("cars365_launch_logo").resizable().scaledToFit()
-                        .frame(maxWidth: 320).padding(.horizontal, 40)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.white)
-                } else if !publicCapture && (auth.session == nil || auth.customer?.profileComplete == false) {
-                    SignInScreen(auth: auth, canDismiss: false) { }
-                } else { customerTabs }
+                    SankrantiSplashScreen()
+                        .transition(.opacity)
+                        .zIndex(1)
+                }
             }
             .font(Cars365Style.font()).foregroundStyle(Cars365Style.ink)
             .tint(Cars365Style.green).preferredColorScheme(.light)
             .environmentObject(auth).environmentObject(inventory)
             .environment(\.locale, Locale(identifier: language)).id(language)
             .task {
-                try? await Task.sleep(nanoseconds: 1_200_000_000)
-                showingSplash = false
+                guard showingSplash, !splashCapture else { return }
+                try? await Task.sleep(nanoseconds: 2_300_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.55)) {
+                    showingSplash = false
+                }
                 // UI tests pass --ui-testing so system permission alerts do not cover the screens they drive.
                 if !ProcessInfo.processInfo.arguments.contains("--ui-testing") { await push.askAtLaunch() }
             }
@@ -119,40 +135,5 @@ struct Cars365App: App {
         .onChange(of: tab) { selected in
             if selected == .home || selected == .buy { Task { await inventory.refresh() } }
         }
-    }
-}
-
-private struct FestivalTabBar: View {
-    @Binding var selection: AppTab
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        HStack(spacing: 1) {
-            ForEach(AppTab.allCases, id: \.self) { item in
-                let selected = selection == item
-                Button {
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { selection = item }
-                } label: {
-                    VStack(spacing: 2) {
-                        MaterialIcon(name: item.icon, size: 24)
-                        Text(item.label).font(Cars365Style.font(11, selected ? .bold : .medium))
-                            .lineLimit(1).minimumScaleFactor(0.75)
-                    }
-                    .foregroundStyle(selected ? SankrantiStyle.green : Color(hex: 0x3E4145))
-                    .frame(maxWidth: .infinity).frame(height: 62)
-                    .background(selected ? Color(hex: 0xDFF0C8) : .clear, in: Capsule())
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(FestivalPressStyle())
-                .accessibilityIdentifier("tab.\(item.rawValue)")
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-        .padding(5)
-        .background(Color(hex: 0xFFF9EE), in: Capsule())
-        .overlay(Capsule().stroke(Color(hex: 0xDDCDAE), lineWidth: 1))
-        .shadow(color: SankrantiStyle.maroon.opacity(0.14), radius: 9, y: 4)
-        .padding(.horizontal, 9).padding(.top, 5).padding(.bottom, 3)
-        .background(Cars365Style.canvas.opacity(0.97))
     }
 }

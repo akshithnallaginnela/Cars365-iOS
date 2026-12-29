@@ -57,7 +57,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: CARS 365
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: NO
+        INFOPLIST_KEY_UILaunchStoryboardName: LaunchScreen
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UIAppFonts: [Roboto-Regular.ttf, MaterialIcons-Regular.ttf]
         INFOPLIST_KEY_NSCameraUsageDescription: Take vehicle photos and an engine video for your sell request.

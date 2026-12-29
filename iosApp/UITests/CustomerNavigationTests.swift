@@ -1,6 +1,15 @@
 import XCTest
 
 final class CustomerNavigationTests: XCTestCase {
+    func testSankrantiLaunchSplash() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-public-capture", "--ui-splash-capture"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["festival.splash"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Happy Sankranti"].exists)
+        capture(app, "00-Sankranti-launch")
+    }
+
     func testOTPAndRegistrationLayoutsWithoutSendingSMS() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "-app.language", "en", "--ui-otp-capture"]

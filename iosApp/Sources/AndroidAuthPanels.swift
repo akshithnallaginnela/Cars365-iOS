@@ -12,12 +12,15 @@ struct AndroidOTPPanel: View {
         VStack(spacing: 0) {
             ZStack(alignment: .leading) {
                 Image("bg_otp_car").resizable().scaledToFill().frame(width: 220, height: focused ? 240 : 310).clipped()
-                    .overlay(LinearGradient(stops: [.init(color: Color(hex: 0xF9FAF9), location: 0), .init(color: .clear, location: 0.45)], startPoint: .leading, endPoint: .trailing))
+                    .overlay(LinearGradient(stops: [.init(color: SankrantiStyle.cream, location: 0), .init(color: .clear, location: 0.45)], startPoint: .leading, endPoint: .trailing))
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 VStack(alignment: .leading, spacing: focused ? 6 : 8) {
-                    Button(action: onBack) { MaterialIcon(name: "arrow_back").frame(width: focused ? 36 : 42, height: focused ? 36 : 42).background(.white, in: Circle()).shadow(color: .black.opacity(0.16), radius: 4, y: 2) }.accessibilityLabel("Change number")
-                    BrandLogo(height: focused ? 36 : 44)
-                    (Text("Verify your\n").foregroundColor(Cars365Style.ink) + Text("number").foregroundColor(Cars365Style.green)).font(Cars365Style.font(focused ? 24 : 26, .heavy))
+                    Button(action: onBack) { MaterialIcon(name: "arrow_back").frame(width: focused ? 36 : 42, height: focused ? 36 : 42).background(SankrantiStyle.cream, in: Circle()).shadow(color: SankrantiStyle.maroon.opacity(0.12), radius: 4, y: 2) }.accessibilityLabel("Change number")
+                    HStack(spacing: 8) {
+                        BrandLogo(height: focused ? 36 : 44)
+                        SankrantiFloatingKite(size: 16, variant: 1).frame(width: 20, height: 27)
+                    }
+                    (Text("Verify your\n").foregroundColor(SankrantiStyle.maroon) + Text("number").foregroundColor(SankrantiStyle.green)).font(Cars365Style.font(focused ? 24 : 26, .heavy))
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Enter the 4-digit code sent to").font(Cars365Style.font(12)).foregroundStyle(Cars365Style.secondary)
                         Text("+91 \(phone)").font(Cars365Style.font(13, .bold))
@@ -42,7 +45,7 @@ struct AndroidOTPPanel: View {
                             ForEach(0..<4) { index in
                                 Text(code.count > index ? String(Array(code)[index]) : "").font(Cars365Style.font(24, .bold))
                                     .frame(maxWidth: .infinity).frame(height: 64)
-                                    .background(code.count == index ? Cars365Style.softGreen : Color(hex: 0xF9FAF9), in: RoundedRectangle(cornerRadius: 14))
+                                    .background(code.count == index ? Cars365Style.softGreen : Color(hex: 0xFFFCF5), in: RoundedRectangle(cornerRadius: 14))
                                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(code.count == index ? Cars365Style.green : Cars365Style.border, lineWidth: code.count == index ? 1.5 : 1))
                             }
                         }.accessibilityHidden(true)
@@ -72,14 +75,17 @@ struct AndroidRegistrationPanel: View {
         VStack(spacing: 0) {
             ZStack(alignment: .leading) {
                 Image("bg_reg_car").resizable().scaledToFill().frame(width: 220, height: 280).clipped()
-                    .overlay(LinearGradient(colors: [Color(hex: 0xF9FAF9), .clear], startPoint: .leading, endPoint: .trailing)).frame(maxWidth: .infinity, alignment: .trailing)
+                    .overlay(LinearGradient(colors: [SankrantiStyle.cream, .clear], startPoint: .leading, endPoint: .trailing)).frame(maxWidth: .infinity, alignment: .trailing)
                 VStack(alignment: .leading, spacing: 8) {
                     Button(action: onBack) {
-                        MaterialIcon(name: "arrow_back", size: 20).frame(width: 42, height: 42).background(.white, in: Circle())
-                            .compositingGroup().shadow(color: .black.opacity(0.16), radius: 4, y: 2)
+                        MaterialIcon(name: "arrow_back", size: 20).frame(width: 42, height: 42).background(SankrantiStyle.cream, in: Circle())
+                            .compositingGroup().shadow(color: SankrantiStyle.maroon.opacity(0.12), radius: 4, y: 2)
                     }.buttonStyle(.plain).disabled(busy).accessibilityLabel("Back to mobile number").accessibilityIdentifier("auth.registration.back")
-                    BrandLogo(height: 44)
-                    (Text("Complete\nYour ") + Text("Profile").foregroundColor(Cars365Style.green)).font(Cars365Style.font(28, .bold))
+                    HStack(spacing: 8) {
+                        BrandLogo(height: 44)
+                        SankrantiFloatingKite(size: 16, variant: 2).frame(width: 20, height: 27)
+                    }
+                    (Text("Complete\nYour ").foregroundColor(SankrantiStyle.maroon) + Text("Profile").foregroundColor(Cars365Style.green)).font(Cars365Style.font(28, .bold))
                     AndroidLabel(key: "personalize_experience", size: 14).foregroundStyle(Cars365Style.secondary).frame(width: 180, alignment: .leading)
                 }.padding(.leading, 20).frame(maxWidth: .infinity, alignment: .leading)
             }.frame(height: 280)
@@ -111,7 +117,7 @@ struct AndroidRegistrationPanel: View {
                                     Image(brandAsset(brand)).resizable().scaledToFit().frame(height: 30)
                                     Text(brand).font(Cars365Style.font(11, selected ? .bold : .medium)).lineLimit(1)
                                 }.frame(maxWidth: .infinity).frame(height: 76)
-                                    .background(selected ? Cars365Style.paleGreen : .white, in: RoundedRectangle(cornerRadius: 14))
+                                    .background(selected ? Cars365Style.paleGreen : SankrantiStyle.cream, in: RoundedRectangle(cornerRadius: 14))
                                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(selected ? Cars365Style.green : Cars365Style.border, lineWidth: selected ? 1.8 : 1))
                                     .overlay(alignment: .topTrailing) { if selected { MaterialIcon(name: "check", size: 11).foregroundStyle(.white).frame(width: 16, height: 16).background(Cars365Style.green, in: Circle()).padding(6) } }
                             }.buttonStyle(.plain).accessibilityLabel(brand).accessibilityAddTraits(selected ? .isSelected : [])

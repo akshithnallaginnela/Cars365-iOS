@@ -3,6 +3,7 @@ import UIKit
 
 struct SignInScreen: View {
     @ObservedObject var auth: AuthStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var canDismiss = true
     let onDone: () -> Void
     @State private var phone = ""
@@ -16,6 +17,7 @@ struct SignInScreen: View {
     @State private var registrationEmail = ""
     @State private var preferredBrands: Set<String> = ["Maruti Suzuki"]
     private var validPhone: Bool { phone.count == 10 && phone.first.map { "6789".contains($0) } == true }
+    private var heroHeight: CGFloat { min(390, max(330, UIScreen.main.bounds.width * 0.94)) }
     init(auth: AuthStore, canDismiss: Bool = true, onDone: @escaping () -> Void) {
         self.auth = auth; self.canDismiss = canDismiss; self.onDone = onDone
         #if DEBUG
@@ -34,9 +36,9 @@ struct SignInScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
-                    if completingProfile { registration }
-                    else if challenge != nil { verification }
-                    else { mobileEntry }
+                    if completingProfile { registration.transition(.opacity) }
+                    else if challenge != nil { verification.transition(.opacity) }
+                    else { mobileEntry.transition(.opacity) }
                     if let errorMessage {
                         Text(errorMessage).font(Cars365Style.font(13)).foregroundStyle(.red)
                             .frame(maxWidth: .infinity, alignment: .leading).padding(24)
@@ -45,12 +47,12 @@ struct SignInScreen: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .clipped()
-            .background(completingProfile || challenge != nil ? Color(hex: 0xF9FAF9) : .white)
+            .background(SankrantiStyle.cream)
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {
                 if canDismiss {
                     HStack { Spacer(); Button("Close", action: onDone).font(Cars365Style.font(14, .medium)).frame(minHeight: 44) }
-                        .padding(.horizontal, 20).background(Color.white)
+                        .padding(.horizontal, 20).background(SankrantiStyle.cream)
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -59,7 +61,7 @@ struct SignInScreen: View {
                         ZStack { AndroidLabel(key: "verify_and_continue", size: 16, weight: .bold); HStack { Spacer(); if busy { ProgressView() } else { MaterialIcon(name: "arrow_forward", size: 22) } }.padding(.horizontal, 16) }
                     }.buttonStyle(BrandButtonStyle(radius: 14, disabledColor: Color(hex: 0xE4E9E6), disabledText: Color(hex: 0x7B8982)))
                         .disabled(code.count != 4 || busy).accessibilityIdentifier("auth.verify")
-                        .padding(16).background(Color(hex: 0xF9FAF9))
+                        .padding(16).background(SankrantiStyle.cream)
                 }
             }
             .task(id: resendRemaining) {
@@ -81,13 +83,18 @@ struct SignInScreen: View {
         VStack(spacing: 0) {
             GeometryReader { geometry in
                 Image("login_welcome_founder_new_logo").resizable().scaledToFill()
-                    .frame(width: geometry.size.width, height: 430, alignment: .top).clipped()
+                    .frame(width: geometry.size.width, height: heroHeight, alignment: .top).clipped()
                     .accessibilityLabel("CARS 365 welcome").accessibilityIdentifier("auth.hero")
-                    .overlay(alignment: .bottom) { LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom).frame(height: 72) }
-            }.frame(height: 430)
+                    .overlay(alignment: .top) { SankrantiGarland().background(SankrantiStyle.cream.opacity(0.82)) }
+                    .overlay(alignment: .bottom) { LinearGradient(colors: [SankrantiStyle.cream.opacity(0), SankrantiStyle.cream], startPoint: .top, endPoint: .bottom).frame(height: 66) }
+            }.frame(height: heroHeight)
             VStack(spacing: 0) {
-                Capsule().fill(Color(hex: 0xDDE3EA)).frame(width: 48, height: 4)
-                AndroidLabel(key: "enter_mobile_number", size: 22, weight: .bold).multilineTextAlignment(.center).padding(.top, 20)
+                Capsule().fill(SankrantiStyle.gold).frame(width: 48, height: 4)
+                HStack(spacing: 7) {
+                    Text("Happy Sankranti").font(.system(size: 16, weight: .semibold, design: .serif)).foregroundStyle(SankrantiStyle.maroon)
+                    SankrantiFloatingKite(size: 17, variant: 1).frame(width: 22, height: 26)
+                }.padding(.top, 10).accessibilityElement(children: .combine)
+                AndroidLabel(key: "enter_mobile_number", size: 22, weight: .bold).foregroundStyle(SankrantiStyle.green).multilineTextAlignment(.center).padding(.top, 8)
                 AndroidLabel(key: "verification_code_intro", size: 14).foregroundStyle(Cars365Style.secondary).multilineTextAlignment(.center).padding(.top, 6)
                 HStack(spacing: 8) {
                     Text("🇮🇳").font(.system(size: 20))
@@ -98,8 +105,9 @@ struct SignInScreen: View {
                         .keyboardType(.phonePad).textContentType(.telephoneNumber).font(Cars365Style.font(16))
                         .onChange(of: phone) { phone = String($0.filter { "0123456789".contains($0) }.prefix(10)) }
                 }.padding(.horizontal, 14).frame(height: 56)
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(phone.isEmpty ? Cars365Style.border : Cars365Style.green))
-                    .padding(.top, 22)
+                    .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(phone.isEmpty ? SankrantiStyle.gold.opacity(0.65) : Cars365Style.green))
+                    .padding(.top, 20)
                 Button { Task { await sendCode() } } label: {
                     ZStack { AndroidLabel(key: "action_continue", size: 16, weight: .bold); HStack { Spacer(); if busy { ProgressView() } else { MaterialIcon(name: "arrow_forward", size: 22) } }.padding(.horizontal, 16) }
                 }.buttonStyle(BrandButtonStyle(radius: 14, disabledColor: Color(hex: 0xE4E9E6), disabledText: Color(hex: 0x7B8982))).disabled(!validPhone || busy).padding(.top, 16).accessibilityIdentifier("auth.send")
@@ -112,21 +120,22 @@ struct SignInScreen: View {
                 }.padding(.top, 22)
                 legalText.padding(.top, 24).padding(.bottom, 12)
             }.padding(.horizontal, 24).padding(.vertical, 20)
-                .background(Color.white, in: UnevenRoundedRectangleCompat(radius: 32))
+                .background(SankrantiStyle.cream, in: UnevenRoundedRectangleCompat(radius: 32))
+                .shadow(color: SankrantiStyle.maroon.opacity(0.08), radius: 12, y: -3)
                 .padding(.top, -24)
         }
     }
 
     private var verification: some View {
         AndroidOTPPanel(phone: phone, code: $code, remaining: resendRemaining, busy: busy,
-            onBack: { challenge = nil; code = ""; errorMessage = nil },
+            onBack: { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.32)) { challenge = nil }; code = ""; errorMessage = nil },
             onResend: { Task { await resendCode() } })
     }
     private var registration: some View {
         AndroidRegistrationPanel(name: $registrationName, email: $registrationEmail, preferred: $preferredBrands,
             canSubmit: registrationName.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 && validEmail,
             busy: auth.isBusy, onContinue: { Task { await saveRegistration() } }, onBack: {
-                completingProfile = false; challenge = nil; code = ""; errorMessage = nil
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.32)) { completingProfile = false; challenge = nil }; code = ""; errorMessage = nil
                 registrationName = ""; registrationEmail = ""; preferredBrands = ["Maruti Suzuki"]
             })
     }
@@ -142,7 +151,11 @@ struct SignInScreen: View {
     private func sendCode() async {
         guard validPhone, !busy else { return }
         busy = true; defer { busy = false }
-        do { challenge = try await auth.send(phone: phone); resendRemaining = challenge?.resendAfterSeconds ?? 30; errorMessage = nil }
+        do {
+            let value = try await auth.send(phone: phone)
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.32)) { challenge = value }
+            resendRemaining = value.resendAfterSeconds ?? 30; errorMessage = nil
+        }
         catch { errorMessage = error.localizedDescription }
     }
     private func verifyCode() async {
@@ -153,7 +166,8 @@ struct SignInScreen: View {
             if auth.customer?.profileComplete == true { onDone() }
             else {
                 registrationName = auth.customer?.name ?? ""; registrationEmail = auth.customer?.email ?? ""
-                preferredBrands = ["Maruti Suzuki"]; completingProfile = true
+                preferredBrands = ["Maruti Suzuki"]
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.32)) { completingProfile = true }
             }
         } catch { code = ""; errorMessage = error.localizedDescription }
     }

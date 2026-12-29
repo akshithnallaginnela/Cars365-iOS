@@ -36,7 +36,7 @@ struct SankrantiSplashScreen: View {
 
                 BrandLogo(height: 100)
                     .frame(width: 280, height: 150)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 22))
+                    .background(.white, in: RoundedRectangle(cornerRadius: revealed ? 22 : 0))
                     .overlay {
                         RoundedRectangle(cornerRadius: 22)
                             .stroke(SankrantiStyle.gold.opacity(revealed ? 0.48 : 0), lineWidth: 1)

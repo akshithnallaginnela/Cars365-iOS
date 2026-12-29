@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir -p build/iphone-package/Payload
           cp -R build/xcode/Build/Products/Staging-iphoneos/Cars365.app build/iphone-package/Payload/
-          /usr/libexec/PlistBuddy -c 'Print :UILaunchScreen' build/iphone-package/Payload/Cars365.app/Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :UILaunchStoryboardName' build/iphone-package/Payload/Cars365.app/Info.plist
           cd build/iphone-package
           zip -qr ../Cars365-Staging-unsigned.ipa Payload
           cd ../..

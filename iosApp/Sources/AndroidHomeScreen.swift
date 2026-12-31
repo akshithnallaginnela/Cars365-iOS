@@ -26,7 +26,7 @@ struct HomeScreen: View {
             VStack(alignment: .leading, spacing: 11) {
                 VStack(spacing: 8) {
                     BrandTopBar(auth: auth, inventory: inventory)
-                    HomeCampaigns(auth: auth, inventory: inventory, openBuy: openBuy)
+                    HomeCampaigns(auth: auth, inventory: inventory, openBuy: openBuy, width: contentWidth - 32)
                 }
                 VStack(spacing: 8) {
                     HStack(spacing: 8) {
@@ -113,35 +113,33 @@ private struct HomeCampaigns: View {
     @ObservedObject var auth: AuthStore
     @ObservedObject var inventory: InventoryStore
     let openBuy: () -> Void
-    @ObservedObject private var dealer = DealerStore.shared
+    let width: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = 0
-    private let bundled = ["home_banner_cars_new_logo", "home_banner_inventory_new_logo", "home_banner_offers_new_logo"]
-    private var remote: [DealerMedia] { dealer.media.filter { $0.slot == "home_banner" }.sorted { ($0.sortOrder, $0.id) < ($1.sortOrder, $1.id) } }
-    private var count: Int { (remote.isEmpty ? bundled.count : remote.count) + 1 }
+    private let bundled = ["home_banner_offers_new_logo", "home_banner_cars_new_logo", "home_banner_inventory_new_logo"]
+    private var count: Int { bundled.count + 1 }
+    private var bannerHeight: CGFloat { width / 3.08 }
     var body: some View {
-        VStack(spacing: 0) {
-            TabView(selection: $page) {
-                NavigationLink { AuctionsScreen(auth: auth, inventory: inventory) } label: {
-                    SankrantiHero(title: "Auction cars", subtitle: "Fresh starts, brighter journeys")
-                }.buttonStyle(.plain).tag(0).accessibilityLabel("Explore auction cars")
-                ForEach(1..<count, id: \.self) { index in
-                    if remote.isEmpty {
-                        Button(action: openBuy) { Image(bundled[index - 1]).resizable().scaledToFit() }.buttonStyle(.plain).tag(index)
-                    } else {
-                        Button(action: openBuy) {
-                            AsyncImage(url: URL(string: remote[index - 1].url)) { image in image.resizable().scaledToFit() }
-                                placeholder: { Color.white }
-                        }.buttonStyle(.plain).tag(index)
-                    }
+        TabView(selection: $page) {
+            NavigationLink { AuctionsScreen(auth: auth, inventory: inventory) } label: {
+                SankrantiAuctionBanner(width: width)
+            }.buttonStyle(.plain).tag(0).accessibilityLabel("Explore auction cars")
+            ForEach(1..<count, id: \.self) { index in
+                Button(action: openBuy) {
+                    Image(bundled[index - 1])
+                        .resizable().scaledToFill()
+                        .frame(width: width, height: bannerHeight)
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
                 }
-            }.tabViewStyle(.page(indexDisplayMode: .never)).frame(height: 152).padding(.horizontal, 16)
-            HStack(spacing: 5) {
-                ForEach(0..<count, id: \.self) { index in
-                    Capsule().fill(page == index ? Cars365Style.green : Cars365Style.border).frame(width: page == index ? 14 : 6, height: 5)
-                }
-            }.frame(height: 20).accessibilityHidden(true)
-        }.onChange(of: count) { page = min(page, $0 - 1) }.task(id: page) {
+                .buttonStyle(.plain)
+                .tag(index)
+                .accessibilityLabel(index == 1 ? "View car offers" : "Browse cars")
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .frame(height: bannerHeight)
+        .padding(.horizontal, 16)
+        .task(id: page) {
             guard !reduceMotion, !ProcessInfo.processInfo.arguments.contains("--ui-public-capture") else { return }
             try? await Task.sleep(nanoseconds: 4_500_000_000)
             if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.3)) { page = (page + 1) % count } }

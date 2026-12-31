@@ -148,8 +148,12 @@ struct LoansLandingScreen: View {
                     if checking { ProgressView("Checking your request…").frame(maxWidth: .infinity).padding() }
                     if let latest { ApplicationStatusCard(request: latest, kind: "loan") }
                     NavigationLink { LoansScreen(auth: auth) } label: {
-                        SankrantiHero(title: "Car loans", subtitle: "Drive into brighter journeys")
-                    }.buttonStyle(.plain).disabled(checking || locked)
+                        Image("loan_banner_new_logo")
+                            .resizable()
+                            .aspectRatio(932.0 / 295.0, contentMode: .fit)
+                            .clipShape(RoundedRectangle(cornerRadius: 18))
+                            .overlay(RoundedRectangle(cornerRadius: 18).stroke(SankrantiStyle.gold.opacity(0.65)))
+                    }.buttonStyle(.plain).disabled(checking || locked).accessibilityLabel("Check car loan eligibility")
                     if !checking && !locked {
                         NavigationLink { LoansScreen(auth: auth) } label: { AndroidLabel(key: "loan_check", size: 16, weight: .bold) }.buttonStyle(BrandButtonStyle())
                     }

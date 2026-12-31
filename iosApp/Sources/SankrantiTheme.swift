@@ -339,3 +339,71 @@ struct SankrantiHero: View {
         }
     }
 }
+
+struct SankrantiAuctionBanner: View {
+    let width: CGFloat
+    var showsAction = true
+
+    var body: some View {
+        let scale = min(1, width / 361)
+        let height = width / 3.08
+
+        ZStack(alignment: .topLeading) {
+            Image("home_banner_auction_sankranti")
+                .resizable()
+                .scaledToFill()
+                .frame(width: width, height: height)
+                .clipped()
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2 * scale) {
+                HStack(alignment: .center, spacing: 5 * scale) {
+                    SankrantiBrandLogo(height: 30 * scale)
+                    Text("Happy\nSankranti")
+                        .font(.system(size: 10 * scale, weight: .bold, design: .serif))
+                        .foregroundStyle(SankrantiStyle.maroon)
+                        .lineLimit(2)
+                }
+                Text("AUCTION CARS")
+                    .font(Cars365Style.font(18 * scale, .black))
+                    .foregroundStyle(SankrantiStyle.green)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Text("Better cars. Better bids.")
+                    .font(Cars365Style.font(9 * scale, .semibold))
+                    .foregroundStyle(SankrantiStyle.maroon)
+                    .lineLimit(1)
+                if showsAction {
+                    HStack(spacing: 4 * scale) {
+                        Text("VIEW AUCTIONS")
+                        Image(systemName: "arrow.right")
+                    }
+                    .font(Cars365Style.font(9 * scale, .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 9 * scale)
+                    .frame(height: 20 * scale)
+                    .background(SankrantiStyle.green, in: Capsule())
+                    .padding(.top, 3 * scale)
+                }
+            }
+            .padding(.leading, 13 * scale)
+            .padding(.top, 14 * scale)
+
+            if showsAction {
+                HStack(spacing: 4 * scale) {
+                    ForEach(0..<4, id: \.self) { index in
+                        Circle()
+                            .fill(index == 0 ? SankrantiStyle.green : Color.white.opacity(0.9))
+                            .frame(width: 5 * scale, height: 5 * scale)
+                    }
+                }
+                .position(x: width * 0.5, y: height - 8 * scale)
+                .accessibilityHidden(true)
+            }
+        }
+        .frame(width: width, height: height)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(SankrantiStyle.gold.opacity(0.65), lineWidth: 0.8))
+        .accessibilityElement(children: .combine)
+    }
+}

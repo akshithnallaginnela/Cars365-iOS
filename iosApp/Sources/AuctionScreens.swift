@@ -11,6 +11,10 @@ struct AuctionsScreen: View {
 
     var body: some View {
         List {
+            SankrantiAuctionBanner(width: UIScreen.main.bounds.width - 32, showsAction: false)
+                .listRowInsets(EdgeInsets(top: 14, leading: 16, bottom: 8, trailing: 16))
+                .listRowBackground(SankrantiStyle.cream)
+                .listRowSeparator(.hidden)
             Picker("Auctions", selection: $upcoming) {
                 Text("Live").tag(false)
                 Text("Upcoming").tag(true)
@@ -44,6 +48,8 @@ struct AuctionsScreen: View {
             }
             if !loading && errorMessage == nil && auctions.isEmpty { Text("No auctions available right now.") }
         }
+        .scrollContentBackground(.hidden)
+        .background(SankrantiStyle.cream)
         .navigationTitle("Auctions")
         .toolbar { NavigationLink("My bookings") { AuctionBookingsScreen(auth: auth) } }
         .task { await load() }
